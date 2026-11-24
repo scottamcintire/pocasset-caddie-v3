@@ -17,7 +17,7 @@ window.ADVISOR_CONFIG = {
     { name: '9-Iron',    full: 120 },
     { name: '48° Wedge', quarter: [15, 25], half: [40, 50], three_quarter: [65, 75], full: 100 },
     { name: '52° Wedge', quarter: [10, 20], half: [30, 40], three_quarter: [50, 65], full: 90 },
-    { name: '56° Wedge', quarter: [5, 10],  half: [15, 20], three_quarter: 35,       full: null }
+    { name: '56° Wedge', quarter: [5, 10],  half: [15, 20], three_quarter: 35,       full: 70 }   // full 70: owner 24 Nov 2026
   ],
 
   /* The owner's stated preferences. No dispersion numbers or reliability percentages are stored (none were given). */
@@ -30,7 +30,11 @@ window.ADVISOR_CONFIG = {
     ],
     balance: 'sensible balance between distance and safety',
     auto_driver_on_par4: false,     // never star Driver just because it is a par 4
-    auto_closest_club: false        // Play Smart is never simply the club closest to the pin
+    auto_closest_club: false,       // Play Smart is never simply the club closest to the pin
+    /* Owner, 24 Nov 2026: below 90 yd (her last full-swing club, 52° = 90) show TIGHT LIE and ROUGH instead of
+       Attack / Play Smart. Tight lie: the 52° when one of its swings covers the distance, else the closest club.
+       Rough: the closest club and swing. When a ¾ and a full swing both cover the distance, take the ¾. */
+    short_game: { below_yd: 90, tight_lie_club: '52° Wedge', prefer_three_quarter_over_full: true }
   },
 
   /* The owner's per-hole strategy (20 Nov 2026). Applies to approach / second shots (and the tee on par 3s).
