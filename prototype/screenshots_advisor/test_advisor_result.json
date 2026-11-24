@@ -287,76 +287,171 @@
   "Owner rule boundary (Move Me ~124 yd: go for it): recommendation updated from previous position": {
    "pass": true
   },
-  "Partial wedge (Move Me ~45 yd): two cards shown": {
+  "Short game 35 yd (Move Me): TIGHT LIE + ROUGH cards, no ⭐": {
    "pass": true,
    "detail": {
-    "mv": {
-     "errYd": 0.7,
-     "mode": "sim"
+    "t": {
+     "star": false,
+     "club": "52° WEDGE · ½",
+     "n": "30–40 yd · at target",
+     "note": "Your 52° from tight lies"
+    },
+    "r": {
+     "star": false,
+     "club": "52° WEDGE · ½",
+     "n": "30–40 yd · at target",
+     "note": "Same as tight lie"
+    },
+    "center": "36"
+   }
+  },
+  "Short game 35 yd (Move Me): tight lie /^52° WEDGE · ½$/": {
+   "pass": true,
+   "detail": {
+    "star": false,
+    "club": "52° WEDGE · ½",
+    "n": "30–40 yd · at target",
+    "note": "Your 52° from tight lies"
+   }
+  },
+  "Short game 35 yd (Move Me): tight-lie note": {
+   "pass": true,
+   "detail": "Your 52° from tight lies"
+  },
+  "Short game 35 yd (Move Me): labelled SHORT GAME, centre target": {
+   "pass": true,
+   "detail": "To centre 36 yd (no pin today) · SHORT GAME · use the card for your lie · carry vs total not confirmed"
+  },
+  "Short game 35 yd (Move Me): updated from previous position": {
+   "pass": true
+  },
+  "Short game 70 yd (Move Me): ¾ over full: TIGHT LIE + ROUGH cards, no ⭐": {
+   "pass": true,
+   "detail": {
+    "t": {
+     "star": false,
+     "club": "48° WEDGE · ¾",
+     "n": "65–75 yd · at target",
+     "note": "No 52° swing fits: closest club"
+    },
+    "r": {
+     "star": false,
+     "club": "48° WEDGE · ¾",
+     "n": "65–75 yd · at target",
+     "note": "Same as tight lie"
+    },
+    "center": "71"
+   }
+  },
+  "Short game 70 yd (Move Me): ¾ over full: tight lie /^48° WEDGE · ¾$/": {
+   "pass": true,
+   "detail": {
+    "star": false,
+    "club": "48° WEDGE · ¾",
+    "n": "65–75 yd · at target",
+    "note": "No 52° swing fits: closest club"
+   }
+  },
+  "Short game 70 yd (Move Me): ¾ over full: rough /^48° WEDGE · ¾$/": {
+   "pass": true,
+   "detail": {
+    "star": false,
+    "club": "48° WEDGE · ¾",
+    "n": "65–75 yd · at target",
+    "note": "Same as tight lie"
+   }
+  },
+  "Short game 70 yd (Move Me): ¾ over full: labelled SHORT GAME, centre target": {
+   "pass": true,
+   "detail": "To centre 71 yd (no pin today) · SHORT GAME · use the card for your lie · carry vs total not confirmed"
+  },
+  "Short game 70 yd (Move Me): ¾ over full: updated from previous position": {
+   "pass": true
+  },
+  "Partial wedge (Move Me ~45 yd): TIGHT LIE + ROUGH cards, no ⭐": {
+   "pass": true,
+   "detail": {
+    "t": {
+     "star": false,
+     "club": "48° WEDGE · ½",
+     "n": "40–50 yd · at target",
+     "note": "No 52° swing fits: closest club"
+    },
+    "r": {
+     "star": false,
+     "club": "48° WEDGE · ½",
+     "n": "40–50 yd · at target",
+     "note": "Same as tight lie"
     },
     "center": "46"
    }
   },
-  "Partial wedge (Move Me ~45 yd): Attack /WEDGE · (½|¾|¼)$/": {
+  "Partial wedge (Move Me ~45 yd): tight lie /WEDGE · (½|¾|¼)$/": {
    "pass": true,
    "detail": {
-    "star": true,
+    "star": false,
     "club": "48° WEDGE · ½",
     "n": "40–50 yd · at target",
-    "note": "Your rule: go for it from 130 or closer"
+    "note": "No 52° swing fits: closest club"
    }
   },
-  "Partial wedge (Move Me ~45 yd): ⭐ on attack": {
-   "pass": true
-  },
-  "Partial wedge (Move Me ~45 yd): labelled distance-based / unverified": {
-   "pass": true,
-   "detail": "To centre 46 yd (no pin today) · DISTANCE-BASED · hazards unverified · carry vs total not confirmed"
-  },
-  "Partial wedge (Move Me ~45 yd): target = centre (no pin today), matches header": {
-   "pass": true,
-   "detail": "To centre 46 yd (no pin today) · DISTANCE-BASED · hazards unverified · carry vs total not confirmed"
-  },
-  "Partial wedge (Move Me ~45 yd): no \"carry\"/\"safe\" claims": {
-   "pass": true
-  },
-  "Partial wedge (Move Me ~45 yd): recommendation updated from previous position": {
-   "pass": true
-  },
-  "Beyond the green (Move Me ~30 yd past centre): two cards shown": {
+  "Partial wedge (Move Me ~45 yd): rough /WEDGE/": {
    "pass": true,
    "detail": {
-    "mv": {
-     "errYd": 1.3,
-     "mode": "sim"
+    "star": false,
+    "club": "48° WEDGE · ½",
+    "n": "40–50 yd · at target",
+    "note": "Same as tight lie"
+   }
+  },
+  "Partial wedge (Move Me ~45 yd): labelled SHORT GAME, centre target": {
+   "pass": true,
+   "detail": "To centre 46 yd (no pin today) · SHORT GAME · use the card for your lie · carry vs total not confirmed"
+  },
+  "Partial wedge (Move Me ~45 yd): updated from previous position": {
+   "pass": true
+  },
+  "Beyond the green (Move Me ~30 yd past centre): TIGHT LIE + ROUGH cards, no ⭐": {
+   "pass": true,
+   "detail": {
+    "t": {
+     "star": false,
+     "club": "52° WEDGE · ½",
+     "n": "30–40 yd · ~2 past",
+     "note": "Your 52° from tight lies"
+    },
+    "r": {
+     "star": false,
+     "club": "52° WEDGE · ½",
+     "n": "30–40 yd · ~2 past",
+     "note": "Same as tight lie"
     },
     "center": "33"
    }
   },
-  "Beyond the green (Move Me ~30 yd past centre): Attack /WEDGE · (½|¼)$/": {
+  "Beyond the green (Move Me ~30 yd past centre): tight lie /WEDGE · (½|¼)$/": {
    "pass": true,
    "detail": {
-    "star": true,
+    "star": false,
     "club": "52° WEDGE · ½",
     "n": "30–40 yd · ~2 past",
-    "note": "Your rule: go for it from 130 or closer"
+    "note": "Your 52° from tight lies"
    }
   },
-  "Beyond the green (Move Me ~30 yd past centre): ⭐ on attack": {
-   "pass": true
-  },
-  "Beyond the green (Move Me ~30 yd past centre): labelled distance-based / unverified": {
+  "Beyond the green (Move Me ~30 yd past centre): rough /WEDGE/": {
    "pass": true,
-   "detail": "To centre 33 yd (no pin today) · DISTANCE-BASED · hazards unverified · carry vs total not confirmed"
+   "detail": {
+    "star": false,
+    "club": "52° WEDGE · ½",
+    "n": "30–40 yd · ~2 past",
+    "note": "Same as tight lie"
+   }
   },
-  "Beyond the green (Move Me ~30 yd past centre): target = centre (no pin today), matches header": {
+  "Beyond the green (Move Me ~30 yd past centre): labelled SHORT GAME, centre target": {
    "pass": true,
-   "detail": "To centre 33 yd (no pin today) · DISTANCE-BASED · hazards unverified · carry vs total not confirmed"
+   "detail": "To centre 33 yd (no pin today) · SHORT GAME · use the card for your lie · carry vs total not confirmed"
   },
-  "Beyond the green (Move Me ~30 yd past centre): no \"carry\"/\"safe\" claims": {
-   "pass": true
-  },
-  "Beyond the green (Move Me ~30 yd past centre): recommendation updated from previous position": {
+  "Beyond the green (Move Me ~30 yd past centre): updated from previous position": {
    "pass": true
   },
   "rule follows the header centre: ⭐ Play Smart beyond 130, Attack at 130 or closer (all positions)": {
@@ -390,16 +485,6 @@
     {
      "name": "Owner rule boundary (Move Me ~124 yd: go for it)",
      "c": 126,
-     "star": "attack"
-    },
-    {
-     "name": "Partial wedge (Move Me ~45 yd)",
-     "c": 46,
-     "star": "attack"
-    },
-    {
-     "name": "Beyond the green (Move Me ~30 yd past centre)",
-     "c": 33,
      "star": "attack"
     }
    ]

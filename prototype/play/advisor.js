@@ -57,6 +57,23 @@
       return Object.assign({}, o, { remaining: Math.round(rem), past: o.mid > D + 0.5, risks: risks, lr: risks.filter(function (r) { return r.line; }), range: rangeTxt(o) });
     }
     var ev = all.filter(function (o) { return !o.teeOnly || onTee; }).map(evalShot);
+    var SG = cfg.preferences.short_game;
+    if (SG && D < SG.below_yd) {   // short game: TIGHT LIE vs ROUGH, no star (the golfer sees the lie; the app can't)
+      var gapOf = function (e) { return D < e.lo ? e.lo - D : D > e.hi ? D - e.hi : 0; };
+      var best = function (list) { return list.slice().sort(function (x, y) {
+        return gapOf(x) - gapOf(y) ||
+          (SG.prefer_three_quarter_over_full ? (x.swing === 'full' && y.swing === 'three_quarter' ? 1 : x.swing === 'three_quarter' && y.swing === 'full' ? -1 : 0) : 0) ||
+          Math.abs(x.mid - D) - Math.abs(y.mid - D); })[0]; };
+      var why34 = function (e, list) { return e.swing === 'three_quarter' && list.some(function (o) { return o.swing === 'full' && gapOf(o) === 0; }) ? ' · ¾ rather than full' : ''; };
+      var hz = function (e) { return e.lr.length ? ' · ' + e.lr[0].text : ''; };
+      var tlName = SG.tight_lie_club, tlOwn = ev.filter(function (e) { return e.club === tlName && gapOf(e) === 0; });
+      var tight = tlOwn.length ? best(tlOwn) : best(ev), rough = best(ev);
+      var tShort = tlName.replace(' Wedge', '');
+      var tNote = (tlOwn.length ? 'Your ' + tShort + ' from tight lies' : tight.club === tlName ? 'Your ' + tShort + ', nearest swing (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : 'No ' + tShort + ' swing fits: closest club') + why34(tight, tlOwn.length ? tlOwn : ev) + hz(tight);
+      var rNote = (rough === tight ? 'Same as tight lie' : 'Closest club and swing' + why34(rough, ev)) + hz(rough);
+      function sc(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
+      return Object.assign(base, { mode: 'short', tight: sc(tight, tNote), rough: sc(rough, rNote) });
+    }
     var maxHi = Math.max.apply(null, ev.map(function (e) { return e.hi; })), reach = D <= maxHi + R.reach_tolerance_yd;
     function closest(list, yd) { return list.slice().sort(function (x, y) { return Math.abs(x.mid - yd) - Math.abs(y.mid - yd) || (y.full - x.full) || (y.mid - x.mid); })[0]; }
     function longest(list) { return list.slice().sort(function (x, y) { return y.mid - x.mid || (y.full - x.full); })[0]; }

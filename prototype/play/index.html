@@ -391,9 +391,9 @@ function renderFly(){
    typed today or from a CURRENT pin sheet and placed without error; otherwise the green centre. */
 var ADV=store.get('advisor')||{};if(typeof ADV.on!=='boolean')ADV.on=true;if(ADV.v!==2){ADV.open=false;ADV.v=2}   // v5.5.2: suggestion hidden until the golfer taps SHOW (owner)
 function saveAdv(){store.set('advisor',ADV)}
-function advCard(c,k,star){var lbl=k==='attack'?'🎯 ATTACK':'🛡️ PLAY SMART',rem=c.past?'~'+c.remaining+' past':c.remaining<3?'at target':'~'+c.remaining+' left';
+function advCard(c,k,star){var lbl={attack:'🎯 ATTACK',smart:'🛡️ PLAY SMART',tight:'TIGHT LIE',rough:'ROUGH'}[k],rem=c.past?'~'+c.remaining+' past':c.remaining<3?'at target':'~'+c.remaining+' left';
   return '<div class="advc'+(star?' star':'')+'" data-k="'+k+'"><div class="advk">'+(star?'⭐ ':'')+lbl+'</div><div class="advclub">'+esc(c.club.toUpperCase())+' · '+c.swingText+'</div>'+
-    '<div class="advn"><b>'+c.range.replace(' yd','')+'</b> yd · <b>'+rem+'</b></div><div class="advnote'+(k==='attack'&&c.warn?' warn':'')+'">'+(k==='attack'&&c.warn?'⚠ ':'')+esc(c.note)+'</div></div>'}
+    '<div class="advn"><b>'+c.range.replace(' yd','')+'</b> yd · <b>'+rem+'</b></div><div class="advnote'+(k!=='smart'&&c.warn?' warn':'')+'">'+(k!=='smart'&&c.warn?'⚠ ':'')+esc(c.note)+'</div></div>'}
 function renderAdvisor(n,hd,r){
   var el=$('adv'),cfg=window.ADVISOR_CONFIG,show=ADV.on&&S.tab==='fly'&&!!cfg&&cfg.holes.indexOf(n)>=0;
   el.hidden=!show;S.adv=null;if(!show)return;
@@ -406,6 +406,7 @@ function renderAdvisor(n,hd,r){
     teeUVs:hd.tees.map(function(t){return t.uv}),cfg:cfg,posText:PFly.posText,strategy:(cfg.hole_strategy||{})[n]||null});
   S.adv=a;var tgt=pinOK?'To flag '+r.flag+' yd':'To centre '+r.center+' yd'+why;
   if(a.mode==='green'){$('advBody').innerHTML='<p class="advmsg">'+esc(a.message)+' '+esc(tgt)+'.</p>';return}
+  if(a.mode==='short'){$('advBody').innerHTML='<div class="advgrid">'+advCard(a.tight,'tight',false)+advCard(a.rough,'rough',false)+'</div><p class="advfine">'+esc(tgt)+' · <b>SHORT GAME</b> · use the card for your lie · carry vs total not confirmed</p>';return}
   $('advBody').innerHTML='<div class="advgrid">'+advCard(a.attack,'attack',a.star==='attack')+advCard(a.smart,'smart',a.star==='smart')+'</div>'+
     '<p class="advfine">'+esc(tgt)+' · <b>'+(a.basis==='hazard-checked'?'HAZARD-CHECKED':'DISTANCE-BASED')+'</b>'+(a.hazardCount&&!a.hazardsVerified?' · hazards unverified':'')+' · carry vs total not confirmed</p>';
 }

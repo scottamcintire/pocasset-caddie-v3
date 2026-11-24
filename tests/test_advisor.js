@@ -7,7 +7,7 @@ const ROOT=path.resolve(__dirname,'..'),PLAY=path.join(ROOT,'prototype','play'),
 const R={checks:{},errors:[]};let fails=0;function ok(n,p,d){R.checks[n]={pass:!!p,detail:d};if(!p)fails++;console.error((p?'PASS ':'FAIL ')+n+(d!==undefined?' '+JSON.stringify(d).slice(0,300):''));return !!p}
 const srv=http.createServer((q,res)=>{let f=path.join(PLAY,decodeURIComponent(q.url.split('?')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404);return res.end()}res.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}).listen(8831);
 const readAdv=pg=>pg.evaluate(()=>{const el=document.getElementById('adv'),c=k=>{const d=document.querySelector('.advc[data-k="'+k+'"]');return d?{star:d.classList.contains('star'),club:d.querySelector('.advclub').textContent,n:d.querySelector('.advn').textContent,note:d.querySelector('.advnote').textContent}:null};
-  return {shown:!el.hidden,attack:c('attack'),smart:c('smart'),fine:(document.querySelector('.advfine')||{}).textContent||'',msg:(document.querySelector('.advmsg')||{}).textContent||'',center:document.getElementById('yC').textContent,mode:__play.S.mode,adv:__play.S.adv}});
+  return {shown:!el.hidden,attack:c('attack'),smart:c('smart'),tight:c('tight'),rough:c('rough'),fine:(document.querySelector('.advfine')||{}).textContent||'',msg:(document.querySelector('.advmsg')||{}).textContent||'',center:document.getElementById('yC').textContent,mode:__play.S.mode,adv:__play.S.adv}});
 async function open(b,init){const ctx=await b.newContext({...devices['iPhone 13']});if(init)await ctx.addInitScript(init);const pg=await ctx.newPage();pg.on('pageerror',e=>R.errors.push(e.message));pg.on('console',m=>{if(m.type()==='error')R.errors.push(m.text())});
   await pg.goto('http://localhost:8831/');await pg.waitForTimeout(400);await pg.click('#teeGo');await pg.evaluate(()=>__play.goHole(2,true));await pg.waitForTimeout(700);return pg}
 const preset=async(pg,label)=>{await pg.evaluate(()=>{if(document.getElementById('simBox').hidden)document.getElementById('simBtn').click()});const b=pg.locator('#presets button',{hasText:label}).first();await b.click();await pg.waitForTimeout(250)};
@@ -24,7 +24,7 @@ const moveMe=(pg,uv)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2];document.g
  await preset(pg,'Green tee');ok('still hidden after a position is set; no club on screen',await pg.locator('#advBody').isHidden()&&!/DRIVER|HYBRID|IRON|WEDGE/.test(await pg.locator('#adv').innerText()),await pg.locator('#adv').innerText());
  await pg.click('#advToggle');ok('SHOW reveals the two cards',await pg.locator('.advc[data-k="attack"]').isVisible()&&(await pg.textContent('#advChev'))==='HIDE ▾');
  await pg.reload();await pg.waitForTimeout(600);await pg.evaluate(()=>__play.goHole(2,true));await pg.waitForTimeout(500);ok('stays shown after reload once turned on',await pg.locator('#advBody').isVisible());
- const U=await pg.evaluate(()=>{const h=__play.HD[2].hole,c=h.centerUV,a=h.alongFromGreen(45);return {w140:h.alongFromGreen(140),w124:h.alongFromGreen(124),w45:a,beyond:[c[0]+(c[0]-h.alongFromGreen(30)[0]),c[1]+(c[1]-h.alongFromGreen(30)[1])]}});
+ const U=await pg.evaluate(()=>{const h=__play.HD[2].hole,c=h.centerUV,a=h.alongFromGreen(45);return {w35:h.alongFromGreen(35),w70:h.alongFromGreen(70),w140:h.alongFromGreen(140),w124:h.alongFromGreen(124),w45:a,beyond:[c[0]+(c[0]-h.alongFromGreen(30)[0]),c[1]+(c[1]-h.alongFromGreen(30)[1])]}});
  const RULE=[];const CASES=[
   ['Tee box (Green tee preset)',()=>preset(pg,'Green tee'),{a:'DRIVER · FULL',s:'5-HYBRID · FULL',star:'smart',sNote:/in range for shot 2/}],
   ['Long fairway shot (250 yd preset)',()=>preset(pg,'250 yd out'),{a:'7-HYBRID · FULL',s:'8-IRON · FULL',star:'smart',aWarn:/pond/,sNote:/Your rule: lay up beyond 130/}],
@@ -32,12 +32,18 @@ const moveMe=(pg,uv)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2];document.g
   ['100-yard approach (preset)',()=>preset(pg,'100 yd out'),{a:'48° WEDGE · FULL',s:'48° WEDGE · FULL',star:'attack',same:true,aNote:/Your rule: go for it from 130/}],
   ['Owner rule boundary (Move Me ~140 yd: lay up)',()=>moveMe(pg,U.w140),{a:/IRON · FULL/,s:/WEDGE/,star:'smart',sNote:/Your rule: lay up beyond 130/}],
   ['Owner rule boundary (Move Me ~124 yd: go for it)',()=>moveMe(pg,U.w124),{a:/IRON · FULL/,star:'attack',aNote:/Your rule: go for it from 130/}],
-  ['Partial wedge (Move Me ~45 yd)',()=>moveMe(pg,U.w45),{a:/WEDGE · (½|¾|¼)$/,star:'attack'}],
-  ['Beyond the green (Move Me ~30 yd past centre)',()=>moveMe(pg,U.beyond),{a:/WEDGE · (½|¼)$/,star:'attack'}]];
+  ['Short game 35 yd (Move Me)',()=>moveMe(pg,U.w35),{short:true,t:/^52° WEDGE · ½$/,tn:/Your 52° from tight lies/}],
+  ['Short game 70 yd (Move Me): ¾ over full',()=>moveMe(pg,U.w70),{short:true,t:/^48° WEDGE · ¾$/,r:/^48° WEDGE · ¾$/}],
+  ['Partial wedge (Move Me ~45 yd)',()=>moveMe(pg,U.w45),{short:true,t:/WEDGE · (½|¾|¼)$/,r:/WEDGE/}],
+  ['Beyond the green (Move Me ~30 yd past centre)',()=>moveMe(pg,U.beyond),{short:true,t:/WEDGE · (½|¼)$/,r:/WEDGE/}]];
  let prev=null;
  for(const [name,go,exp] of CASES){const mv=await go();await pg.waitForTimeout(300);const r=await readAdv(pg);
   await pg.evaluate(()=>window.scrollTo(0,0));await pg.waitForTimeout(100);await pg.screenshot({path:path.join(SHOTS,name.replace(/[^a-z0-9]+/gi,'_').toLowerCase()+'.png')});
   const m=(x,e)=>e instanceof RegExp?e.test(x):x===e;
+  if(exp.short){ok(name+': TIGHT LIE + ROUGH cards, no ⭐',r.shown&&r.tight&&r.rough&&!r.tight.star&&!r.rough.star&&!r.attack,{t:r.tight,r:r.rough,center:r.center});
+   if(exp.t)ok(name+': tight lie '+exp.t,r.tight&&exp.t.test(r.tight.club),r.tight);if(exp.r)ok(name+': rough '+exp.r,r.rough&&exp.r.test(r.rough.club),r.rough);
+   if(exp.tn)ok(name+': tight-lie note',exp.tn.test(r.tight.note),r.tight.note);ok(name+': labelled SHORT GAME, centre target',/SHORT GAME/.test(r.fine)&&new RegExp('To centre '+r.center+' yd').test(r.fine),r.fine);
+   const sig=JSON.stringify([r.tight,r.rough,r.center]);if(prev)ok(name+': updated from previous position',sig!==prev);prev=sig;continue}
   RULE.push({name,c:+r.center,star:r.attack&&r.attack.star?'attack':'smart'});
   ok(name+': two cards shown',r.shown&&r.attack&&r.smart,{mv,center:r.center});
   ok(name+': Attack '+exp.a,r.attack&&m(r.attack.club,exp.a),r.attack);
@@ -67,7 +73,7 @@ const moveMe=(pg,uv)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2];document.g
   const pick=L.find(t=>/150 yd out/.test(t))||L.find(t=>/100 yd out/.test(t))||L[0];await preset(pg,pick);const q=await readAdv(pg);
   const vis=await pg.locator('#advBody').isVisible();
   ok('Hole '+n+' ('+pick+'): advisor on without tapping SHOW again, Attack + Play Smart, one ⭐',q.shown&&vis&&q.attack&&q.smart&&(q.attack.star!==q.smart.star),{a:q.attack&&q.attack.club,s:q.smart&&q.smart.club,center:q.center});
-  const tee=L.find(t=>/ tee/.test(t)&&!/sim/.test(t));if(tee){await preset(pg,tee);const t=await readAdv(pg);ok('Hole '+n+' ('+tee+'): tee recommendation',t.attack&&t.smart,{a:t.attack&&t.attack.club,s:t.smart&&t.smart.club,star:t.attack&&t.attack.star?'attack':'smart'})}}
+  const tee=L.find(t=>/ tee/.test(t)&&!/sim/.test(t));if(tee){await preset(pg,tee);const t=await readAdv(pg);ok('Hole '+n+' ('+tee+'): tee recommendation',(t.attack&&t.smart)||(t.tight&&t.rough),{a:t.attack&&t.attack.club,s:t.smart&&t.smart.club,star:t.attack&&t.attack.star?'attack':'smart'})}}
  await pg.evaluate(()=>__play.goHole(2,true));await pg.waitForTimeout(400);
  // on / off from the Holes menu (persisted)
  await pg.click('#holesBtn');await pg.click('#advOnOff');await pg.click('#menuClose');ok('switched off',(await readAdv(pg)).shown===false);
