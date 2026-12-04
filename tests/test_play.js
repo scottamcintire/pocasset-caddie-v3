@@ -57,11 +57,14 @@ const FAKE_GEO=`(()=>{const w={};let id=0;window.__geo={w,opens:0,send(lon,lat,a
 
  // B. automatic hole on a walk through the course
  const walk=await pg.evaluate(()=>{const c=__play.course,o=[];for(let n=1;n<=18;n++){const P=c.HOLE_PATHS[n].concat([c.GREEN_MAP[n].center]);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],m=Math.hypot((b[0]-a[0])*83000,(b[1]-a[1])*111000),k=Math.max(1,Math.round(m/15));for(let j=0;j<k;j++)o.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}}return o});
- const aPlay=await pg.evaluate(w=>{__play.prefs.autoHole=true;__play.auto.reset();__play.goHole(1,false);__play.prefs.autoHole=true;return w.map(p=>{__play.fix(p[0],p[1],5);return __play.R().hole})},walk);
+ /* v5.9.0: Auto hole is hidden and switched off; its code is kept. B1 checks the kept code (driven directly), B3 that live fixes never change the hole. */
+ const aPlay=await pg.evaluate(w=>{const A=__play.auto;A.reset();let h=1;return w.map(p=>{const nh=A.step(p,h,true,'live');if(nh)h=nh;return h})},walk);
+ const aLive=await pg.evaluate(w=>{__play.prefs.autoHole=true;__play.auto.reset();__play.goHole(1,false);__play.prefs.autoHole=true;return w.map(p=>{__play.fix(p[0],p[1],5);return __play.R().hole})},walk);
  const aProd=await pp.evaluate(w=>{state.hole=1;state.autoHole=true;stableHole=0;stableCount=0;return w.map(p=>{__app.setGps(p[0],p[1]);return state.hole})},walk);
  const am=aPlay.map((h,i)=>h===aProd[i]?null:[i,h,aProd[i]]).filter(Boolean);
  ok('B1 automatic hole identical to V2.3.1 after each of '+walk.length+' fixes',!am.length,am.slice(0,5));
  ok('B2 automatic selection reached hole 18 and visited all holes',new Set(aPlay).size===18,[...new Set(aPlay)]);
+ ok('B3 v5.9.0: live GPS fixes never change the hole automatically',aLive.every(h=>h===1),[...new Set(aLive)]);
  await pg.evaluate(()=>{__play.gps.stop(true)});
 
  // C. EZLocator placement vs V2.3.1
@@ -157,7 +160,7 @@ const FAKE_GEO=`(()=>{const w={};let id=0;window.__geo={w,opens:0,send(lon,lat,a
  ok('H1 Hole 6: Green tee not mapped is stated; no Green tee start; Gold labelled simulated',!h6.chips.includes('Green tee')&&/Green tee position isn’t mapped/.test(h6.note)&&h6.chips.includes('Gold tee (sim)'),h6);
  await pg.click('#presets button:first-child');await pg.waitForTimeout(150);
  const st=await pg.evaluate(()=>({tag:srcTag.textContent,status:gpsStatus.textContent,kind:liveKind.textContent}));
- ok('H2 simulated Gold start says so (tag, status, header)',st.tag==='SIMULATED'&&/SIMULATED from the Gold tee — not your tee/.test(st.status)&&st.kind==='SIMULATED',st);
+ ok('H2 simulated Gold start says so (status, header); GPS button stays OFF',st.tag==='GPS OFF'&&/SIMULATED from the Gold tee — not your tee/.test(st.status)&&st.kind==='SIMULATED',st);
  await pg.evaluate(()=>window.scrollTo(0,0));await pg.screenshot({path:path.join(SHOTS,'5_hole6_sim_gold.png')});
  const NOFLY=[...Array(18).keys()].map(i=>i+1).filter(n=>!FLY.includes(n));
  if(NOFLY.length){const nf=NOFLY[NOFLY.length-1];await pg.evaluate(n=>__play.goHole(n,true),nf);await pg.waitForTimeout(150);
@@ -174,15 +177,15 @@ const FAKE_GEO=`(()=>{const w={};let id=0;window.__geo={w,opens:0,send(lon,lat,a
 
  // I. GPS controller behaviour (fake iPhone location)
  ({ctx,pg}=await newPlay(FAKE_GEO));await pg.click('#teeGo');
- await pg.click('#gpsBtn');let gs=await pg.evaluate(()=>gpsStatus.textContent);ok('I1 start asks for location',/Requesting iPhone location/.test(gs),gs);
+ await pg.click('#srcTag');let gs=await pg.evaluate(()=>({s:gpsStatus.textContent,tag:srcTag.textContent,cls:srcTag.className}));ok('I1 header GPS button starts GPS: asks for location, amber ACQUIRING',/Requesting iPhone location/.test(gs.s)&&gs.tag==='GPS ACQUIRING'&&/acq/.test(gs.cls),gs);
  const p1=await pg.evaluate(()=>__play.course.alongFromGreen(1,200));await pg.evaluate(p=>__geo.send(p[0],p[1],6),p1);await pg.waitForTimeout(100);
- gs=await pg.evaluate(()=>({s:gpsStatus.textContent,tag:srcTag.textContent,c:yC.textContent,btn:gpsBtn.textContent}));ok('I2 live fix shows LIVE, accuracy and yardage',/LIVE GPS · accuracy approximately ±7 yd/.test(gs.s)&&/LIVE ±7/.test(gs.tag)&&+gs.c>150&&gs.btn==='Stop GPS',gs);
+ gs=await pg.evaluate(()=>({s:gpsStatus.textContent,tag:srcTag.textContent,cls:srcTag.className,c:yC.textContent}));ok('I2 live fix: green GPS ON, accuracy and yardage',/LIVE GPS · accuracy approximately ±7 yd/.test(gs.s)&&/^GPS ON ±7/.test(gs.tag)&&/live/.test(gs.cls)&&+gs.c>150,gs);
  await pg.evaluate(()=>__geo.fail(2));gs=await pg.evaluate(()=>({s:gpsStatus.textContent,c:yC.textContent}));ok('I3 weak signal keeps GPS on and last yardages, retries',/Weak GPS signal — retrying/.test(gs.s)&&gs.c!=='—',gs);
  await pg.waitForTimeout(3300);ok('I4 watch reopened after 3 s',await pg.evaluate(()=>__geo.opens>=2));
  await pg.evaluate(()=>__geo.send(-71.0589,42.3601,8));gs=await pg.evaluate(()=>({s:gpsStatus.textContent,c:yC.textContent}));ok('I5 away from the course: no yardages, says so',gs.c==='—'&&/away from Pocasset/.test(gs.s),gs);
- await pg.reload();await pg.waitForTimeout(400);gs=await pg.evaluate(()=>({s:gpsStatus.textContent,o:__geo.opens}));ok('I6 GPS resumes after reload (within 3 h)',/Resuming live GPS/.test(gs.s)&&gs.o===1,gs);
- await pg.evaluate(()=>__geo.fail(1));gs=await pg.evaluate(()=>({s:gpsStatus.textContent,b:gpsBtn.textContent,on:JSON.parse(localStorage.getItem('pocasset_v3:gps')).on}));
- ok('I7 permission denied: stops and shows iPhone settings help',/permission denied/.test(gs.s)&&/Settings → Privacy/.test(gs.s)&&gs.on===false&&gs.b==='Start live GPS',gs);
+ await pg.reload();await pg.waitForTimeout(400);gs=await pg.evaluate(()=>({tag:srcTag.textContent,o:__geo.opens,on:JSON.parse(localStorage.getItem('pocasset_v3:gps')).on}));ok('I6 v5.9.0: reload starts with GPS OFF (no watch opened, saved state off)',gs.tag==='GPS OFF'&&gs.o===0&&gs.on===false,gs);
+ await pg.click('#srcTag');await pg.evaluate(()=>__geo.fail(1));gs=await pg.evaluate(()=>({s:gpsStatus.textContent,tag:srcTag.textContent,cls:srcTag.className,on:JSON.parse(localStorage.getItem('pocasset_v3:gps')).on}));
+ ok('I7 permission denied: stops, red GPS ERROR, shows iPhone settings help',/permission denied/.test(gs.s)&&/Settings → Privacy/.test(gs.s)&&gs.on===false&&gs.tag==='GPS ERROR'&&/err/.test(gs.cls),gs);
  await ctx.close();
 
  await b.close();srv.close();

@@ -22,7 +22,7 @@ const moveMe=(pg,pt)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2],uv=hd.hole
    if(!best)return false;
    document.getElementById('stage').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:best.X,clientY:best.Y}));return true};
   document.getElementById('mMe').click();S.target=null;let how='tapped on '+S.view+' view';
-  if(!tap()){document.getElementById('vTee').click();how='switched to Tee view, tapped';if(!tap())return null}
+  if(!tap()){__play.S.view='tee';__play.S.mid=false;__play.S.viewManual=true;__play.render();how='switched to Tee view, tapped';if(!tap())return null}
   document.getElementById('mTarget').click();const m=hd.hole.frame.toUV(S.me[0],S.me[1]);
   return {how,errYd:+(Math.hypot(m[0]-uv[0],m[1]-uv[1])/0.9144).toFixed(2),me:S.me,mode:S.mode,view:S.view,manual:S.viewManual}},pt);
 // the same spot as a live GPS fix, or (previous release) as a simulated position with the same view
@@ -42,7 +42,7 @@ const state=pg=>pg.evaluate(()=>{const P=__play,S=P.S,hd=P.HD[2],me=hd.hole.fram
    tags:document.querySelectorAll('#haz .tag').length,
    me:document.getElementById('ov').innerHTML.includes('#1d6fe0')||document.getElementById('ov').innerHTML.includes('▼ You'),
    box:S.box?[S.box.x,S.box.y,S.box.w,S.box.h].map(v=>+v.toFixed(3)):null,tf:document.getElementById('img').style.transform,vb:document.getElementById('ov').getAttribute('viewBox'),
-   nav:['prev','next','autoBtn','vTee','vApp','tFly','tGreen','tScore'].every(vis)}});
+   nav:['prev','next','nextView','tFly','tGreen','tScore'].every(vis)&&!document.getElementById('autoBtn')&&!document.getElementById('vTee')&&!document.getElementById('gpsBtn')}});
 const nm=h=>h.txt+' '+(h.cls==='water'?'pond':'bunker');
 (async()=>{const b=await chromium.launch(),pn=await open(b,8811),po=await open(b,8812);
  const pts={};for(const d of DIST)pts[d]=await pn.evaluate(([f,d])=>eval(f)(2,d),[findPt.toString(),d]);
@@ -79,9 +79,9 @@ const nm=h=>h.txt+' '+(h.cls==='water'?'pond':'bunker');
    return {target:!!__play.S.target,label:[...document.querySelectorAll('#ov .lbl text')].some(x=>/to green$/.test(x.textContent))}});
   ok('tap-to-measure works at '+d+' yd',t.target&&t.label,t)}
  // manual Tee / Approach switching
- await asSim(pn,pts[300],'tee',false);await pn.waitForTimeout(200);await pn.click('#vApp');let v=await state(pn);const v1=v.view==='approach'&&/approach/.test(v.img)&&v.min;
- await asSim(pn,pts[300],'tee',true);await pn.waitForTimeout(200);await pn.click('#vApp');await pn.click('#vTee');v=await state(pn);
- ok('manual Tee/Approach switching preserved (beyond 250: header stays centre-only)',v1&&v.view==='tee'&&/tee/.test(v.img),{v1});
+ await asSim(pn,pts[300],'tee',false);await pn.waitForTimeout(200);await pn.click('#nextView');await pn.click('#nextView');let v=await state(pn);const v1=v.view==='approach'&&/approach/.test(v.img)&&v.min;
+ await pn.click('#nextView');await pn.click('#nextView');v=await state(pn);
+ ok('manual view switching via the next-view button (Tee → Mid → Approach → Green → Tee; beyond 250: header stays centre-only)',v1&&v.view==='tee'&&/tee/.test(v.img),{v1});
  // SIMULATE collapse
  const sim=async()=>pn.evaluate(()=>({btn:!simBtn.hidden&&simBtn.offsetParent!==null,txt:simBtn.textContent,exp:simBtn.getAttribute('aria-expanded'),box:simBox.offsetParent!==null,chips:[...document.querySelectorAll('#presets button')].map(b=>b.textContent)}));
  await pn.evaluate(()=>__play.goHole(2,true));await pn.waitForTimeout(200);if(await pn.isVisible('#presets'))await pn.click('#simBtn');const c0=await sim();
@@ -91,7 +91,7 @@ const nm=h=>h.txt+' '+(h.cls==='water'?'pond':'bunker');
  await pn.evaluate(()=>__play.goHole(1,true));await pn.waitForTimeout(500);const h1=await sim();
  ok('SIMULATE starts collapsed on Hole 2',c0.btn&&/^SIMULATE/.test(c0.txt)&&!c0.box&&c0.exp==='false',c0);
  ok('SIMULATE expands and shows every simulation button',c1.box&&c1.exp==='true'&&/▾/.test(c1.txt)&&c1.chips.length>=7,c1);
- ok('simulated position still works from the expanded panel',sp.tag==='SIMULATED'&&sp.me,sp);
+ ok('simulated position still works from the expanded panel (GPS stays OFF)',sp.tag==='GPS OFF'&&sp.me,sp);
  ok('SIMULATE collapses again',!c2.box&&c2.exp==='false',c2);
  ok('other holes unchanged: no SIMULATE button, controls shown as before (Hole 1)',!h1.btn&&h1.box,h1);
  // other holes byte-identical overlay/header/table to the previous release

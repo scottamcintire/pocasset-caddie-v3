@@ -20,7 +20,7 @@ const preset=async(pg,label)=>{await pg.evaluate(()=>{if(document.getElementById
 const moveMe=(pg,uv)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2];document.getElementById('mMe').click();
   const tap=()=>{const v=hd.views[S.view],q=v.V.project(p[0],p[1]);if(!q)return false;const bx=S.box||{x:0,y:0,w:v.width,h:v.height},fx=(q[0]-bx.x)/bx.w,fy=(q[1]-bx.y)/bx.h;if(fx<.01||fx>.99||fy<.01||fy>.99)return false;
     const st=document.getElementById('stage').getBoundingClientRect();document.getElementById('stage').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:st.left+fx*st.width,clientY:st.top+fy*st.height}));return true};
-  if(!tap()){document.getElementById('vApp').click();if(!tap()){document.getElementById('vTee').click();if(!tap())return null}}
+  if(!tap()){__play.S.view='approach';__play.S.mid=false;__play.S.viewManual=true;__play.render();if(!tap()){__play.S.view='tee';__play.S.mid=false;__play.S.viewManual=true;__play.render();if(!tap())return null}}   // v5.9.0: no Tee/Approach selector
   document.getElementById('mTarget').click();const m=hd.hole.frame.toUV(S.me[0],S.me[1]);return {errYd:+(Math.hypot(m[0]-p[0],m[1]-p[1])/0.9144).toFixed(1),mode:S.mode}},uv);
 (async()=>{
  const b=await chromium.launch();
