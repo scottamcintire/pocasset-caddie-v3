@@ -46,7 +46,7 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
  await pg.click('#srcTag');await pg.evaluate(()=>__geo.fail(1));s=await st(pg);ok('5c permission denied: red GPS ERROR with iPhone help',s.gps==='GPS ERROR'&&/err/.test(s.cls)&&/permission denied/i.test(await pg.textContent('#gpsStatus')),s);
  await pg.click('#srcTag');s=await st(pg);ok('5d tap GPS ERROR retries (ACQUIRING)',s.gps==='GPS ACQUIRING'&&await pg.evaluate(()=>__geo.active()===1),s);
  await pg.click('#srcTag');ok('5e Start Live GPS button and Auto hole removed; header button only',await pg.evaluate(()=>!document.getElementById('gpsBtn')&&!document.getElementById('autoBtn')&&!document.getElementById('vTee')&&!/Start live GPS/i.test(document.body.innerText)));
- ok('5f version shown in the header',/v5\.9\.0/.test(await pg.textContent('.brand small')));
+ ok('5f version shown in the header',/v5\.10\.0/.test(await pg.textContent('.brand small')));
  await ctx.close();
 
  // 7-11. Simulation: Move Me by default; tap moves the player; Measure a Spot doesn't; GPS stays off
@@ -77,7 +77,7 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
  ok('13 all 18 holes: Tee → Mid-Hole (Tee picture framed, z>1, overlay registered to the same box, green in frame) → Approach → Green (heat map, correct hole) → Tee; yardage and recommendation present',H.every(x=>x.ok),H.filter(x=>!x.ok));
  console.log('   Mid-Hole zoom by hole: '+H.map(x=>x.h+':'+x.z).join(' '));
  await pg.evaluate(()=>__play.goHole(4,true));await pg.waitForTimeout(400);await preset(pg);await pg.click('#nextView');await pg.waitForTimeout(100);await pg.click('#next');await pg.waitForTimeout(450);s=await st(pg);
- ok('14 Next hole from Mid-Hole: new hole and picture, Mid-Hole reset, simulated position cleared (existing rule)',s.hole===5&&!s.mid&&/hole05_/.test(s.img)&&!s.me&&s.nv==='Mid-Hole ↻',s);
+ ok('14 Next hole from Mid-Hole (v5.10.0): new hole and picture, Tee View, Simulation stays on, Move Me, player at the new tee, GPS OFF',s.hole===5&&!s.mid&&s.view==='tee'&&/hole05_/.test(s.img)&&s.mode==='sim'&&!!s.me&&s.tap==='me'&&s.meOn&&s.gps==='GPS OFF'&&s.nv==='Mid-Hole ↻',s);
 
  // 15. approach zoom unchanged (edge-distance formula) at 100 / 50 / 25 yd, in Approach view
  await pg.evaluate(()=>__play.goHole(2,true));await pg.waitForTimeout(400);await preset(pg,'150 yd out');

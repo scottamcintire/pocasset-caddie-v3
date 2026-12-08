@@ -19,7 +19,7 @@ const s=http.createServer((q,res)=>{let f=path.join(DIR,decodeURIComponent(q.url
    const meC=[...document.querySelectorAll('#ov circle')].filter(c=>c.getAttribute('fill')==='#1d6fe0').map(c=>c.getBoundingClientRect()).map(r=>[r.left+r.width/2,r.top+r.height/2])[0];
    const gi=viaImg(g),mi=m?viaImg(m):null;
    const inside=(p,mg)=>p[0]>=box.x+mg*box.w&&p[0]<=box.x+box.w*(1-mg)&&p[1]>=box.y+mg*box.h&&p[1]<=box.y+box.h*(1-mg);
-   const r=P.course.readout(n,S.me,'sim',null,null),hz=hd.hole.hazards(me,{corridor_m:40*0.9144,max:4}).map(h=>[Math.round(h.reach/0.9144),Math.round(h.carry/0.9144)]);
+   const r=P.course.readout(n,S.me,'sim',null,null),hz=P.labelHole(hd.hole,P.hzLimitYd(n,hd),n===2).hazards(me,{corridor_m:40*0.9144,max:4}).map(h=>[Math.round(h.reach/0.9144),Math.round(h.carry/0.9144)]);
    const rows=[...document.querySelectorAll('#haz tr')].slice(1).map(tr=>[...tr.querySelectorAll('td.n')].map(td=>+td.textContent)).filter(x=>x.length);
    const lbls=[...document.querySelectorAll('#ov .lbl rect')].map(e=>e.getBoundingClientRect());const t=document.querySelector('#ov .lbl text');
    return {view:S.view,z:+(v.width/box.w).toFixed(3),edge:+P.edgeYards(n,S.me).toFixed(1),zoomYd:+S.zoom.yd.toFixed(1),

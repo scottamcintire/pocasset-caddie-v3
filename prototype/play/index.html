@@ -19,6 +19,10 @@ button{cursor:pointer}
 .pillbtn{font-size:11px;border:1px solid #3d6bb0;color:#cfe0ff;border-radius:999px;padding:5px 10px;white-space:nowrap;background:none;text-decoration:none}
 .src{font-size:11px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap;background:#2b3f5e;color:#cfe0ff}
 .src.live{background:#0f7a3c;color:#fff}.src.sim{background:#5a3b10;color:var(--amber)}
+/* v5.9.0: the header GPS indicator is the single GPS button (gray OFF · amber ACQUIRING · green ON · red ERROR) */
+button.src{border:0;font-family:inherit;line-height:inherit;min-height:32px;cursor:pointer}
+button.src.acq{background:#8a5a00;color:#fff}
+button.src.err{background:#a3261c;color:#fff}
 .yard{display:grid;grid-template-columns:78px 1fr 1fr 1fr;align-items:stretch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .hole{background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .hole small{font-size:11px;font-weight:800;letter-spacing:1px;margin-top:3px}
@@ -35,7 +39,7 @@ button{cursor:pointer}
 .nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 10px;background:var(--navy)}
 .nav button{background:#18345d;border:1px solid #2c5591;border-radius:10px;padding:9px 6px;font-weight:800;font-size:14px}
 .nav button:disabled{opacity:.35}
-.nav .auto{font-size:12px;padding:9px 10px}.nav .auto.on{background:#0f4f2a;border-color:#1f8a4c}
+.nav .nextv{font-size:13px;padding:9px 12px;min-width:118px;white-space:nowrap}   /* v5.9.0 next-view button (replaces Auto hole) */
 main{min-height:calc(100svh - 260px)}
 .stage{position:relative;overflow:hidden;margin:0 auto;line-height:0;user-select:none;-webkit-user-select:none;width:min(100vw,640px);aspect-ratio:var(--ar,1170/1800)}
 .stage img{width:100%;height:100%;display:block;transform-origin:0 0;-webkit-touch-callout:none;pointer-events:none}
@@ -109,26 +113,31 @@ main{min-height:calc(100svh - 260px)}
 .pserr{color:#ff9a8a;font-size:13px;line-height:1.45;margin:8px 0 0;padding-left:18px}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#132a4a;border:1px solid #3d6bb0;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;z-index:30;pointer-events:none;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
-/* AI Caddie Shot Advisor (v5.5.0, Hole 2 test) */
-.adv{background:#0d2140;border-bottom:1px solid var(--line);padding:0 10px 7px}
-.advh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:7px 2px 5px;text-align:left;font-size:12px;font-weight:800;letter-spacing:1.2px;color:#cfe0ff}
-.advh small{font-size:9.5px;color:#9fb3cf;letter-spacing:1.4px}.advh .sum{flex:1;text-align:right;font-size:12px;letter-spacing:.4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.advh .chev{color:#cfe0ff;font-size:11px;letter-spacing:1px;border:1px solid #3d6bb0;border-radius:999px;padding:4px 10px;white-space:nowrap}
-.advgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.advc{background:#132a4a;border:1px solid #2c5591;border-radius:12px;padding:7px 9px;min-width:0}
-.advc.star{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
-.advk{font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:#9fb3cf}.advc.star .advk{color:var(--amber)}
-.advclub{font-size:15px;font-weight:800;margin-top:3px;line-height:1.15}
-.advn{font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums;color:#d8e4f6}.advn b{color:#fff}
-.advnote{font-size:11.5px;line-height:1.3;margin-top:4px;color:#a9c3e6}.advnote.warn{color:var(--amber)}
-.advfine{font-size:10.5px;color:#94a9c8;line-height:1.4;margin:6px 2px 0}
-.advmsg{font-size:13px;color:#d8e4f6;padding:2px 2px 4px}
+/* AI Caddie Shot Advisor: compact green bar below the image (v5.8.0, from Falmouth Osprey v0.9.1); sits just above the tab bar */
+#adv{position:sticky;bottom:0;z-index:4;background:#123a26;border-top:1px solid #2f7a52;box-shadow:0 -4px 14px rgba(0,0,0,.35)}
+.advbar{display:grid;grid-template-columns:30px 1fr 1px 1fr 22px;align-items:center;gap:8px;width:100%;min-height:52px;padding:4px 10px;background:none;border:0;color:#fff;text-align:left}
+.advbar svg{width:24px;height:30px}
+.advc{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.advc small{font-size:9.5px;font-weight:800;letter-spacing:1.1px;color:#9fd8b4}
+.advc b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.advdiv{width:1px;height:32px;background:#2f7a52}
+.advchev{font-size:16px;color:#9fd8b4;text-align:center}
+#advBody{position:relative;padding:4px 12px 6px;font-size:13.5px;line-height:1.4;color:#e4f3ea;max-height:min(58vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#advBody .advx{position:sticky;top:0;float:right;margin:2px -4px 0 8px;width:44px;height:44px;border-radius:12px;border:1px solid #2f7a52;background:#0e2e1e;color:#fff;font-size:26px;line-height:1;font-weight:700;z-index:1}
+#advBody .rem{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;margin:2px 0}
+#advBody .rem strong{font-size:26px;font-weight:800;color:#fff;white-space:nowrap}
+#advBody .rem span{font-size:12.5px;color:#9fd8b4}
+#advBody .ac{border-top:1px solid #1f5a3b;padding:8px 0}
+#advBody .ac b{font-size:15px}
+#advBody .k{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#9fd8b4}
+#advBody .lim{color:#ffd58a;font-size:12px;margin-top:4px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test · play the round</small></div>
-    <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><span class="src" id="srcTag">GPS OFF</span></span></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.10.0 · play the round</small></div>
+    <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
     <div class="yc f"><strong id="yF">—</strong><span>FRONT</span></div>
@@ -140,21 +149,16 @@ main{min-height:calc(100svh - 260px)}
     <span style="text-align:right"><span class="kind" id="liveKind">LIVE GPS</span><br><span class="flag" id="flagTxt"></span></span>
   </div>
 </div>
-<section class="adv" id="adv" hidden aria-label="AI Caddie shot advisor">
-  <button class="advh" id="advToggle" aria-expanded="true" aria-controls="advBody"><span>🏌️ AI CADDIE <small>SHOT ADVISOR</small></span><span class="sum" id="advSum"></span><span class="chev" id="advChev">▾</span></button>
-  <div id="advBody"></div>
-</section>
-<div class="nav"><button id="prev">‹ Prev</button><button id="autoBtn" class="auto">Auto hole</button><button id="next">Next ›</button></div>
+<div class="nav"><button id="prev">‹ Prev</button><button id="nextView" class="nextv" aria-label="Next view">Mid-Hole ↻</button><button id="next">Next ›</button></div>
 <main>
   <section id="pFly">
     <div id="flyWrap">
-      <div class="vseg"><div class="seg"><button id="vTee" class="on">TEE VIEW</button><button id="vApp">APPROACH</button></div></div>
       <div class="stage" id="stage"><img id="img" alt="Hole flyover"><svg id="ov" viewBox="0 0 1170 1800"></svg></div>
+      <div id="adv" hidden aria-label="AI Caddie shot advisor"><div id="advBody" hidden></div><button class="advbar" id="advBar" aria-expanded="false" aria-label="Club advice"><svg viewBox="0 0 24 30" aria-hidden="true"><circle cx="13" cy="4" r="3" fill="#cfeedd"/><path d="M12 8l-3 9 4 2-2 10M12 8l4 6 4 1M10 13l-5 3M13 19l4 10" stroke="#cfeedd" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15l2 13" stroke="#9fd8b4" stroke-width="1.4"/></svg><span class="advc"><small id="advL1">ATTACK</small><b id="advC1">—</b></span><span class="advdiv"></span><span class="advc" id="advCell2"><small id="advL2">PLAY SMART</small><b id="advC2">—</b></span><span class="advchev" id="advChev">▴</span></button></div>
     </div>
     <div class="nofly" id="noFly" hidden></div>
     <div class="panel">
-      <button class="big" id="gpsBtn">Start live GPS</button>
-      <div class="status" id="gpsStatus">GPS off. Live yardages appear when you start GPS on the course.</div>
+      <div class="status" id="gpsStatus">GPS off.</div>
       <div class="list" id="haz"></div>
       <button class="btn2 simbtn" id="simBtn" aria-expanded="false" aria-controls="simBox" hidden>SIMULATE ▸</button>
       <div id="simBox"><h3 style="margin-top:16px">Try it without GPS (simulated)</h3>
@@ -252,8 +256,8 @@ main{min-height:calc(100svh - 260px)}
 <script src="pinsheet.js"></script>
 <script src="flyover.js"></script>
 <script src="caddie.js"></script>
-<script src="advisor_config.js"></script>
-<script src="advisor.js"></script>
+<script src="advisor_config.js?v=5.8.0"></script>
+<script src="advisor.js?v=5.8.0"></script>
 <script src="course.js"></script>
 <script>
 (function(){
@@ -278,20 +282,28 @@ var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee='Green
 function savePrefs(){store.set('prefs',prefs)}
 var R=store.get('round');            // current V3 round (null until started)
 function saveRound(){if(R)store.set('round',R)}
-var S={tab:'fly',view:'tee',viewManual:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
+var S={tab:'fly',view:'tee',mid:false,viewManual:false,gpsErr:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
 var RULE={corridor_m:40*YD,max:4};
 /* Minimalist display (Phase 1: Hole 2 only). Header (v5.3.0): beyond MIN_FAR_YD from the green centre (the header's
    V2.3.1 yardage) → centre only. Hazard labels (v5.3.1), independent of the green distance: a hazard is labelled when its
    near edge is within MIN_HZ_REACH_YD of the golfer, ahead (existing hazard calculation: ahead of you, in the ±40 yd
    corridor, nearest first), at most MIN_HZ_LABELS. Water you are standing inside has no near edge ahead, so it gets no
    front · carry label. Display only: GPS, zoom, hazard geometry/distances and the hazard table are unchanged. */
-var MIN_HOLES=[2],MIN_FAR_YD=250,MIN_HZ_LABELS=3,MIN_HZ_REACH_YD=250;
+var MIN_HOLES=[2],MIN_FAR_YD=250,MIN_HZ_LABELS=3;
 function minFar(n,r){return MIN_HOLES.indexOf(n)>=0&&!!r&&r.onCourse&&r.center>MIN_FAR_YD}
 function inRing(q,ring){var c=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var a=ring[i],b=ring[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function labelHole(h){var o=Object.create(h);   // same hole for the overlay, with only the hazard list for labels filtered
+/* v5.10.0 hazard DISPLAY filter (all holes; display only — hole geometry, hazard calculation and the advisor are untouched).
+   A hazard shows when its NEAR edge (reach) is within a limit set by where the player is: tee box 250 yd; fairway/rough 200;
+   within 100 yd of the green edge 125; on / within 15 yd of the green 50. Carry is never capped. Same list feeds map labels and table. */
+var HZ_TEE_YD=250,HZ_FAIRWAY_YD=200,HZ_NEAR_GREEN_YD=125,HZ_GREEN_YD=50,TEE_ZONE_YD=20,ON_GREEN_YD=15;
+function hzLimitYd(n,hd){var e=S.me?edgeYards(n,S.me):Infinity;
+  if(e<=ON_GREEN_YD)return HZ_GREEN_YD;if(e<=100)return HZ_NEAR_GREEN_YD;
+  var me=meUV(hd);if(me&&hd.tees.some(function(t){return Math.hypot(me[0]-t.uv[0],me[1]-t.uv[1])/YD<=TEE_ZONE_YD}))return HZ_TEE_YD;
+  return HZ_FAIRWAY_YD}
+function labelHole(h,lim,skipInside){var o=Object.create(h);   // same hole for the overlay, with only the hazard list for labels filtered
   o.hazards=function(p,rule){return h.hazards(p,{corridor_m:rule.corridor_m,max:Infinity}).filter(function(z){
-    if(z.reach/YD>MIN_HZ_REACH_YD)return false;
-    if(z.cls==='water'){var f=h.feats.filter(function(x){return x.id===z.id})[0];if(f&&inRing(p,f.uv))return false}
+    if(z.reach/YD>lim)return false;
+    if(skipInside&&z.cls==='water'){var f=h.feats.filter(function(x){return x.id===z.id})[0];if(f&&inRing(p,f.uv))return false}
     return true}).slice(0,rule.max)};
   return o}
 S.simOpen=false;
@@ -331,13 +343,13 @@ function renderHeader(){
   $('cardTxt').innerHTML='<span class="dot" style="background:'+TEE_COLORS[tee]+'"></span>'+tee+' tee <b>'+yardsCard(n)+' yd</b>';
   $('provTag').innerHTML=src==='provisional'?'· <span class="prov">PROVISIONAL</span>':'· PUBLISHED';
   $('prev').disabled=n===1;$('next').disabled=n===18;
-  $('autoBtn').textContent='Auto hole · '+(prefs.autoHole?'ON':'OFF');$('autoBtn').classList.toggle('on',prefs.autoHole);
+  $('nextView').textContent=nextViewName()+' ↻';
   var tag=$('srcTag');
-  if(S.mode==='live'){tag.className='src live';tag.textContent='LIVE'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'')}
-  else if(S.mode==='sim'){tag.className='src sim';tag.textContent='SIMULATED'}
-  else{tag.className='src';tag.textContent='GPS OFF'}
+  if(S.mode==='live'&&gps.wanted()){tag.className='src live';tag.textContent='GPS ON'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'');tag.setAttribute('aria-label','GPS on. Tap to stop live GPS')}
+  else if(gps.wanted()){tag.className='src acq';tag.textContent='GPS ACQUIRING';tag.setAttribute('aria-label','Acquiring GPS. Tap to cancel')}
+  else if(S.gpsErr){tag.className='src err';tag.textContent='GPS ERROR';tag.setAttribute('aria-label','GPS error. Tap to retry')}
+  else{tag.className='src';tag.textContent='GPS OFF';tag.setAttribute('aria-label','GPS off. Tap to start live GPS')}
   $('liveKind').textContent=S.mode==='sim'?'SIMULATED':'LIVE GPS';
-  var on=gps.wanted();$('gpsBtn').textContent=on?'Stop GPS':'Start live GPS';$('gpsBtn').classList.toggle('stop',on);
 }
 // GPS readout (V2.3.1 engine) for the header
 function renderReadout(){
@@ -368,16 +380,16 @@ function renderFly(){
   }
   if(hd){
     var me=meUV(hd)||hd.tees[0].uv;
-    if(!S.viewManual&&r&&r.onCourse)S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';
-    $('vTee').classList.toggle('on',S.view==='tee');$('vApp').classList.toggle('on',S.view==='approach');
+    var tf=S.viewManual?null:S.tf;if(tf&&tf.n===n){if(tf.me===undefined)tf.me=S.me&&S.me.join();if((S.me&&S.me.join())!==tf.me)S.tf=null}else S.tf=null;   // v5.10.0: a new hole opens in Tee View until the player moves
+    if(S.tf){S.view='tee';S.mid=false}else if(!S.viewManual&&r&&r.onCourse){S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';S.mid=false}
     var v=hd.views[S.view];$('img').src=v.image;
     $('stage').style.setProperty('--ar',v.width+'/'+v.height);
-    var zb=zoomTarget(n,hd,v,me,r);
+    var zb=S.mid?midBox(n,hd,v,me,r):zoomTarget(n,hd,v,me,r);
     if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>'}
     else{
-      var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE;
-      var pl=pins.placed(n),o=PFly.overlay(v,mh?labelHole(hd.hole):hd.hole,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
-      (mh?hd.hole.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+(h.status==='unverified'?'<span class="tag">UNVERIFIED</span>':'')+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
+      var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE,fh=labelHole(hd.hole,hzLimitYd(n,hd),mh);
+      var pl=pins.placed(n),o=PFly.overlay(v,fh,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
+      (mh?fh.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+(h.status==='unverified'?'<span class="tag">UNVERIFIED</span>':'')+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
       $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazards ahead (±40 yd of your line), from your position</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
       $('ov').innerHTML=o.svg;applyBox(v,zb);
     }
@@ -391,26 +403,50 @@ function renderFly(){
    typed today or from a CURRENT pin sheet and placed without error; otherwise the green centre. */
 var ADV=store.get('advisor')||{};if(typeof ADV.on!=='boolean')ADV.on=true;if(ADV.v!==2){ADV.open=false;ADV.v=2}   // v5.5.2: suggestion hidden until the golfer taps SHOW (owner)
 function saveAdv(){store.set('advisor',ADV)}
-function advCard(c,k,star){var lbl={attack:'🎯 ATTACK',smart:'🛡️ PLAY SMART',tight:'TIGHT LIE',rough:'ROUGH'}[k],rem=c.past?'~'+c.remaining+' past':c.remaining<3?'at target':'~'+c.remaining+' left';
-  return '<div class="advc'+(star?' star':'')+'" data-k="'+k+'"><div class="advk">'+(star?'⭐ ':'')+lbl+'</div><div class="advclub">'+esc(c.club.toUpperCase())+' · '+c.swingText+'</div>'+
-    '<div class="advn"><b>'+c.range.replace(' yd','')+'</b> yd · <b>'+rem+'</b></div><div class="advnote'+(k!=='smart'&&c.warn?' warn':'')+'">'+(k!=='smart'&&c.warn?'⚠ ':'')+esc(c.note)+'</div></div>'}
+S.advOpen=false;   // v5.8.0: clubs shown on the bar automatically; details expand on tap (owner, 4 Dec 2026). Not stored.
+function clubAbbr(c){var m=/^(\d+)-Hybrid$/.exec(c);if(m)return m[1]+'H';m=/^(\d+)-Iron$/.exec(c);if(m)return m[1]+'I';return c.replace(' Wedge','')}
+function shotAbbr(e){var sw={quarter:'¼',half:'½',three_quarter:'¾',controlled:'Ctrl',full:''}[e.swing];return clubAbbr(e.club)+(sw?' · '+sw:'')}
 function renderAdvisor(n,hd,r){
-  var el=$('adv'),cfg=window.ADVISOR_CONFIG,show=ADV.on&&S.tab==='fly'&&!!cfg&&cfg.holes.indexOf(n)>=0;
-  el.hidden=!show;S.adv=null;if(!show)return;
-  $('advToggle').setAttribute('aria-expanded',String(ADV.open));$('advChev').textContent=ADV.open?'HIDE ▾':'SHOW ▸';$('advBody').hidden=!ADV.open;$('advSum').textContent='';
-  if(!hd||!S.me||!r||!r.onCourse){$('advBody').innerHTML='<p class="advmsg">'+(S.offCourse?'Away from the course: no recommendation.':'Start GPS, or use SIMULATE / move me, for a recommendation.')+'</p>';return}
+  var el=$('adv'),cfg=window.ADVISOR_CONFIG;
+  var ok=ADV.on&&S.tab==='fly'&&!!cfg&&cfg.holes.indexOf(n)>=0&&!!hd&&!!S.me&&!!r&&r.onCourse&&!S.offCourse;
+  el.hidden=!ok;S.adv=null;if(!ok)return;
+  var tb=document.querySelector('.tabs');el.style.bottom=(tb?tb.offsetHeight:0)+'px';   // just above the FLYOVER / GREEN / SCORE bar, which carries the safe-area inset
+  var tp=document.querySelector('.top'),hi=Math.max($('flyWrap').getBoundingClientRect().top,tp?tp.getBoundingClientRect().bottom:0),room=(tb?tb.getBoundingClientRect().top:innerHeight)-hi-60;
+  $('advBody').style.maxHeight=Math.max(120,Math.min(room,0.58*innerHeight,520))+'px';   // the expanded panel fits between the header and the tab bar (iPhone SE)
   var pl=pins.placed(n),st=pl.src==='sheet'?sheetStatus():null,pinOK=(pl.src==='today'||(pl.src==='sheet'&&st==='current'))&&!!pl.ll&&!(pl.res&&pl.res.err)&&r.flag!=null;
   var why=pinOK?'':pl.src==='sheet'&&st!=='current'?' (pin sheet '+(st==='expired'?'expired':'future-dated')+')':' (no pin today)';
   var me=meUV(hd),tuv=pinOK?hd.hole.frame.toUV(pl.ll[0],pl.ll[1]):hd.hole.centerUV;
+  /* Pocasset hole strategy (Holes 2 and 6) takes precedence over the general approach lay-up preference: both apply at the same
+     positions (not off a par 4/5 tee), and the platform engine would otherwise replace the owner's hole rule. */
+  var hs=(cfg.hole_strategy||{})[n]||null,cfgN=hs&&cfg.preferences.approach_layup?Object.assign({},cfg,{preferences:Object.assign({},cfg.preferences,{approach_layup:null})}):cfg;
   var a=PAdvisor.recommend({hole:hd.hole,me:me,targetUV:tuv,targetYd:pinOK?r.flag:r.center,targetKind:pinOK?'flag':'centre',centreYd:r.center,par:PARS[n-1],
-    teeUVs:hd.tees.map(function(t){return t.uv}),cfg:cfg,posText:PFly.posText,strategy:(cfg.hole_strategy||{})[n]||null});
-  S.adv=a;var tgt=pinOK?'To flag '+r.flag+' yd':'To centre '+r.center+' yd'+why;
-  if(a.mode==='green'){$('advBody').innerHTML='<p class="advmsg">'+esc(a.message)+' '+esc(tgt)+'.</p>';return}
-  if(a.mode==='short'){$('advBody').innerHTML='<div class="advgrid">'+advCard(a.tight,'tight',false)+advCard(a.rough,'rough',false)+'</div><p class="advfine">'+esc(tgt)+' · <b>SHORT GAME</b> · use the card for your lie · carry vs total not confirmed</p>';return}
-  $('advBody').innerHTML='<div class="advgrid">'+advCard(a.attack,'attack',a.star==='attack')+advCard(a.smart,'smart',a.star==='smart')+'</div>'+
-    '<p class="advfine">'+esc(tgt)+' · <b>'+(a.basis==='hazard-checked'?'HAZARD-CHECKED':'DISTANCE-BASED')+'</b>'+(a.hazardCount&&!a.hazardsVerified?' · hazards unverified':'')+' · carry vs total not confirmed</p>';
+    teeUVs:hd.tees.map(function(t){return t.uv}),cfg:cfgN,posText:PFly.posText,strategy:hs});
+  S.adv=a;$('advBar').setAttribute('aria-expanded',String(S.advOpen));$('advChev').textContent=S.advOpen?'▾':'▴';$('advBody').hidden=!S.advOpen;   // the panel opens upward
+  var lim='Typical playing yards, not confirmed carry; remaining yards are estimates along the playing line. '+(a.hazardCount?'Hazard positions are not verified — never treat a shot as safe.':'No mapped hazard in range; the hazard map for this hole is incomplete.');
+  function remTxt(c){var lo=Math.min(c.remLo,c.remHi),hi=Math.max(c.remLo,c.remHi),main=c.past?'≈'+c.remaining+' yd past':'≈'+c.remaining+' yd left',
+      spread=c.remLo===c.remHi?'':c.overHi&&c.shortLo?'range: from '+c.remLo+' yd short to '+c.remHi+' yd past':c.overHi?'range: '+c.remLo+'–'+c.remHi+' yd past':lo===hi?'':'range: '+lo+'–'+hi+' yd left';
+    return '<div class="rem"><strong>'+main+'</strong><span>'+(spread?spread+' · ':'')+'estimate</span></div>'}
+  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+esc(c.club)+' · '+esc(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+esc(c.range)+remTxt(c)+esc(c.note||'')+(function(){var rk=(c.risks||[]).filter(function(t){return (c.note||'').indexOf(t)<0});return rk.length?'<br>⚠ '+esc(rk.join(' · ')):''})()+'</div>'}
+  var tgt='<button class="advx" aria-label="Close club advice">×</button><div class="k" style="padding-top:6px">'+(pinOK?'TO FLAG '+r.flag+' YD':'TO GREEN CENTRE '+r.center+' YD'+why.toUpperCase())+'</div>';
+  $('advCell2').hidden=false;
+  if(a.mode==='green'){$('advL1').textContent=/putt/i.test(a.message)?'ON THE GREEN':'SHORT';$('advC1').textContent=/putt/i.test(a.message)?'Putt':'Inside '+(a.message.match(/\d+/)||[''])[0]+' yd';$('advCell2').hidden=true;
+    $('advBody').innerHTML=tgt+'<div class="ac">'+esc(a.message)+'</div>';return}
+  if(a.mode==='short'){$('advL1').textContent='TIGHT LIE';$('advC1').textContent=shotAbbr(a.tight);$('advL2').textContent='ROUGH';$('advC2').textContent=shotAbbr(a.rough);
+    $('advBody').innerHTML=tgt+card(a.tight,'TIGHT LIE')+card(a.rough,'ROUGH')+'<div class="lim">'+lim+' Pick the card for your lie.</div>';return}
+  lim+=' Shots are modelled as straight lines that must stay within '+a.corridorYd+' yd of the playing line or '+a.roughYd+' yd of the mapped fairway; trees and rough are not mapped.'+(a.fairwayMapped?'':' Fairway not mapped on this hole: only the playing-line corridor is used.');
+  var basis=a.basis==='hazard-checked'?'':' Advice is distance-based.';
+  if(a.single&&a.layupRule&&!a.layupRule.found){
+    $('advL1').textContent='ATTACK ★';$('advC1').textContent=shotAbbr(a.attack);$('advL2').textContent='PLAY SMART';$('advC2').textContent='None';
+    $('advBody').innerHTML=tgt+card(a.attack,'ATTACK ★')+'<div class="ac"><div class="k">PLAY SMART</div><b>No viable lay-up.</b> '+esc(a.layupRule.reason)+' No lay-up is suggested.</div><div class="lim">'+lim+basis+'</div>';return}
+  if(a.single){$('advL1').textContent='RECOMMENDED';$('advC1').textContent=shotAbbr(a.attack);$('advCell2').hidden=true;
+    $('advBody').innerHTML=tgt+card(a.attack,'RECOMMENDED')+'<div class="ac">'+esc(a.smart.note)+'</div>'+(a.layupRule&&!a.layupRule.found?'<div class="ac"><b>PLAY SMART lay-up: none.</b> '+esc(a.layupRule.reason)+' No lay-up is suggested.</div>':'')+'<div class="lim">'+lim+basis+'</div>';return}
+  var sr=function(k){return a.star===k?' ★':''};
+  var noLay=a.layupRule&&!a.layupRule.found?'<div class="ac"><b>PLAY SMART lay-up: none.</b> '+esc(a.layupRule.reason)+' No lay-up is suggested.</div>':'';
+  $('advL1').textContent='ATTACK'+sr('attack');$('advC1').textContent=shotAbbr(a.attack);$('advL2').textContent='PLAY SMART'+sr('smart');$('advC2').textContent=shotAbbr(a.smart);
+  $('advBody').innerHTML=tgt+card(a.attack,'ATTACK'+sr('attack'))+card(a.smart,'PLAY SMART'+sr('smart'))+noLay+'<div class="lim">'+lim+basis+'</div>';
 }
-$('advToggle').onclick=function(){ADV.open=!ADV.open;saveAdv();render()};
+$('advBar').onclick=function(){S.advOpen=!S.advOpen;render()};
+$('advBody').addEventListener('click',function(e){if(e.target.closest('.advx')){S.advOpen=false;render()}});
 $('advOnOff').onclick=function(){ADV.on=!ADV.on;saveAdv();this.textContent='AI Caddie Shot Advisor · '+(ADV.on?'ON':'OFF');render()};
 /* ---------- GPS zoom (all flyover holes). The image and its overlay move together: the overlay is redrawn
    in image pixels for the visible box (PFly.overlay box) and the SVG viewBox and the image transform show the same box,
@@ -420,13 +456,25 @@ var DEV=/[?&]dev=1\b/.test(location.search);
 var ZOOM_HOLES=C.flyover_holes, ZOOM_STEP=0.1;   // every hole with a flyover (approved on Hole 2, 17 Nov 2026)
 function zoomTarget(n,hd,v,me,r){
   if(ZOOM_HOLES.indexOf(n)<0||!S.me||!r||!r.onCourse){S.zoom=null;return null}
-  var key=n+'|'+S.view+'|'+S.mode;   // a new hole, view or source (simulated/live) starts fresh
+  var key=n+'|'+S.view+(S.mid?'|mid':'')+'|'+S.mode;   // a new hole, view or source (simulated/live) starts fresh
   var ey=edgeYards(n,S.me);   // nearest green edge (not the centre)
   if(!S.zoom||S.zoom.key!==key||S.mode==='sim')S.zoom={key:key,yd:ey,z:PFly.zoomFor(ey)};   // simulated jumps apply at once
   else{S.zoom.yd+=0.35*(ey-S.zoom.yd);var zt=PFly.zoomFor(S.zoom.yd);if(Math.abs(zt-S.zoom.z)>ZOOM_STEP||(zt===1&&S.zoom.z!==1))S.zoom.z=zt}
   var g=v.V.project(hd.hole.centerUV[0],hd.hole.centerUV[1]),m=v.V.project(me[0],me[1]);
   if(!g)return null;
   return PFly.zoomBox(v.width,v.height,S.zoom.z,g,m);
+}
+/* v5.9.0 Mid-Hole view: the existing Tee picture framed by the existing zoom box (no new imagery). The frame holds the green
+   and the playing line out to MID_REACH_YD from the green (60% of the hole on short holes; or the golfer, when closer), so landing areas, hazards ahead and
+   the green show together; the edge-distance approach zoom still applies when it is closer. Markers, labels and yardages use
+   the same box as the approach zoom, so they stay registered. */
+var MID_Z=1.6,MID_REACH_YD=230;
+function midBox(n,hd,v,me,r){
+  var zb=zoomTarget(n,hd,v,me,r),z=Math.max(MID_Z,S.zoom&&S.zoom.z||1);
+  var reach=Math.min(MID_REACH_YD,0.6*hd.hole.lineLen/YD);   // short holes (par 3s): frame the last 60% of the hole
+  var a=S.me&&r&&r.onCourse&&r.center<=reach?me:hd.hole.alongFromGreen(reach);
+  var g=v.V.project(hd.hole.centerUV[0],hd.hole.centerUV[1]),m=a&&v.V.project(a[0],a[1]);
+  if(!g)return zb;var b=PFly.zoomBox(v.width,v.height,z,g,m);return b.z>1?b:null;
 }
 /* Yards from a point to the NEAREST EDGE of the green (0 on the green), using the same green outline and
    flat-earth metres as the GPS engine (PCaddie.xy). Used only for the zoom; front/centre/back are untouched. */
@@ -458,6 +506,10 @@ function applyBox(v,b){
     setBox(v,u<1?bb:b);if(u<1)zoomAnim=requestAnimationFrame(step);else zoomAnim=null})(t0);
 }
 var presetList=[];
+function simToTee(n,d){var tee=R?R.tee:prefs.tee,mt=d&&mappedTee(d,tee,n),p=null;   // v5.10.0: selected tee box of this hole (else the start of the playing line)
+  if(d){renderPresets(d);p=mt?presetList[0]:null}
+  if(!p&&C.hole_paths[n])p={ll:C.hole_paths[n][0],src:'SIMULATED at the start of the mapped playing line — not a specific tee'};
+  if(p){S.me=p.ll;S.meLabel=p.src;S.acc=null;S.target=null;setStatus(p.src+'. This is not your actual location.','warn')}}
 function renderPresets(hd){
   var n=hole(),tee=R?R.tee:prefs.tee,list=[],note='';
   if(hd){
@@ -481,29 +533,38 @@ function renderPresets(hd){
   $('presets').innerHTML=list.map(function(p,i){return '<button data-i="'+i+'"'+(S.mode==='sim'&&S.meLabel===p.src?' class="on"':'')+'>'+p.label+'</button>'}).join('');
   $('teeNote').innerHTML=note;
 }
-$('simBtn').onclick=function(){S.simOpen=!S.simOpen;renderPresets(S.hd&&S.hd.n===hole()?S.hd.data:null)};
+$('simBtn').onclick=function(){S.simOpen=!S.simOpen;if(S.simOpen)setTap('me');renderPresets(S.hd&&S.hd.n===hole()?S.hd.data:null)};
 $('presets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=presetList[+b.dataset.i];
-  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setStatus(p.src+'. This is not your actual location.','warn');render()});
+  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setTap('me');setStatus(p.src+'. This is not your actual location.','warn');render()});
 $('stage').addEventListener('click',function(e){
   var hd=S.hd&&S.hd.data;if(!hd||!S.me)return;var vv=hd.views[S.view],r=$('stage').getBoundingClientRect(),bx=S.box||{x:0,y:0,w:vv.width,h:vv.height},x=bx.x+(e.clientX-r.left)/r.width*bx.w,y=bx.y+(e.clientY-r.top)/r.height*bx.h;
   var uv=vv.V.unproject(x,y);if(!uv)return;
   if(S.tapMode==='me'){if(gps.wanted())gps.stop(true);S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus(S.meLabel+'.','warn')}else S.target=uv;
   render()});
-$('mTarget').onclick=function(){S.tapMode='target';this.classList.add('on');$('mMe').classList.remove('on')};
-$('mMe').onclick=function(){S.tapMode='me';this.classList.add('on');$('mTarget').classList.remove('on')};
-$('vTee').onclick=function(){S.view='tee';S.viewManual=true;render()};$('vApp').onclick=function(){S.view='approach';S.viewManual=true;render()};
+function setTap(m){S.tapMode=m;$('mMe').classList.toggle('on',m==='me');$('mTarget').classList.toggle('on',m!=='me')}   // v5.9.0: Simulation selects Move Me
+$('mTarget').onclick=function(){setTap('target')};
+$('mMe').onclick=function(){setTap('me')};
+/* v5.9.0 next-view button: Tee View → Mid-Hole → Approach → Green → Tee View. The label always names the NEXT view. */
+function curView(){return S.tab==='green'?'green':S.tab!=='fly'?'score':S.view==='approach'?'approach':S.mid?'mid':'tee'}
+function nextViewName(){return {tee:'Mid-Hole',mid:'Approach',approach:'Green',green:'Tee View',score:'Tee View'}[curView()]}
+$('nextView').onclick=function(){var c=curView();S.viewManual=true;
+  if(c==='tee'){S.view='tee';S.mid=true;render()}else if(c==='mid'){S.view='approach';S.mid=false;render()}
+  else if(c==='approach')setTab('green');else{S.view='tee';S.mid=false;setTab('fly')}};
 
 // ---------- GPS (V2.3.1 behaviour via PCaddie.Gps)
 function setStatus(t,k){var el=$('gpsStatus');el.textContent=t;el.className='status '+(k||'')}
+var AUTO_HOLE_ENABLED=false;
 var gps=new K.Gps(store,{
   onFix:function(pt,acc){S.mode='live';S.me=pt;S.acc=acc;S.meLabel='';
-    var nh=auto.step(pt,hole(),prefs.autoHole,'live');
+    var nh=auto.step(pt,hole(),AUTO_HOLE_ENABLED&&prefs.autoHole,'live');   // v5.9.0: Auto hole hidden and off (code kept)
     if(nh&&R){R.hole=nh;saveRound();S.target=null;S.viewManual=false;toast('Automatically selected Hole '+nh+'. Use Prev/Next to override.')}
     render()},
-  onStatus:function(t,k){setStatus(t,k)},
+  onStatus:function(t,k){setStatus(String(t).replace('until you tap Stop GPS','until you tap GPS ON at the top'),k);if(k==='error'){S.gpsErr=true;render()}},
   onStop:function(){S.mode='off';S.me=null;S.acc=null;render()}
 });
-$('gpsBtn').onclick=function(){if(gps.wanted())gps.stop();else{if(S.mode==='sim'){S.mode='off';S.me=null}gps.start()}render()};
+/* v5.9.0: the header indicator is the single GPS button. OFF/ERROR → start (retry); ACQUIRING → cancel; ON → stop. One watch only
+   (PCaddie.Gps clears any previous watch before opening a new one). Turning GPS off never touches the round, scores, hole or prefs. */
+$('srcTag').onclick=function(){if(gps.wanted())gps.stop();else{S.gpsErr=false;if(S.mode==='sim'){S.mode='off';S.me=null}setTap('target');if(!gps.start())S.gpsErr=true}render()};
 function updWake(){$('wakeBtn').textContent='Keep screen on while GPS runs · '+(gps.wakeOn?'ON':'OFF')}
 $('wakeBtn').onclick=function(){gps.setWake(!gps.wakeOn);updWake()};
 
@@ -659,19 +720,19 @@ $('teeCancel').onclick=function(){$('teeModal').classList.remove('open')};
 $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclick=function(){openTee('change')};
 
 // ---------- holes / tabs
-function goHole(n,manual){if(!R||n<1||n>18)return;R.hole=n;saveRound();S.target=null;S.viewManual=false;
+function goHole(n,manual){if(!R||n<1||n>18)return;R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
+  S.view='tee';S.tf={n:n};S.zoom=null;S.box=null;if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;   // v5.10.0: every hole is a fresh Tee View (scores/round untouched)
   if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
-  if(S.mode==='sim')S.me=null,S.mode='off',setStatus('Pick a simulated position or start GPS.','');
-  render()}
+  if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n;setTap('me');if(S.hd&&S.hd.n===n&&S.hd.data){S.simTee=null;simToTee(n,S.hd.data)}}   // v5.10.0: Simulation stays on; player moves to the new tee box once the hole loads; GPS stays OFF
+  setTab('fly')}
 $('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
-$('autoBtn').onclick=function(){prefs.autoHole=!prefs.autoHole;auto.reset();savePrefs();render()};
 function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t;$({fly:'tFly',green:'tGreen',score:'tScore'}[k]).classList.toggle('on',k===t)});render();window.scrollTo(0,0)}
 $('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
 
 function render(){
   if(pins.rollover())toast('New day — enter today’s pins.');
   var n=hole();
-  if(!S.hd||S.hd.n!==n){S.hd={n:n,data:null};loadHole(n,function(d){if(S.hd&&S.hd.n===n){S.hd.data=d;render()}})}
+  if(!S.hd||S.hd.n!==n){S.hd={n:n,data:null};loadHole(n,function(d){if(S.hd&&S.hd.n===n){S.hd.data=d;if(S.simTee===n&&S.mode==='sim'){S.simTee=null;simToTee(n,d)}render()}})}
   renderHeader();
   if(S.tab==='fly')renderFly();else{renderReadout();$('adv').hidden=true}
   if(S.tab==='green')renderGreen();
@@ -681,8 +742,10 @@ $('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): fro
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
-window.__play={zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
+if(gps.st.on){gps.st.on=false;store.set('gps',gps.st)}   // v5.9.0: every load / reload starts with GPS OFF
+window.addEventListener('pageshow',function(e){if(e.persisted&&gps.wanted())gps.stop(true)});   // reopened from the back/forward cache: OFF
 gps.attach();
 if(!R)openTee('start');
 render();

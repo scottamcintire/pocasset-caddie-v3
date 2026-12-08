@@ -136,7 +136,7 @@ main{min-height:calc(100svh - 260px)}
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.9.0 · play the round</small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.10.0 · play the round</small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -289,13 +289,21 @@ var RULE={corridor_m:40*YD,max:4};
    near edge is within MIN_HZ_REACH_YD of the golfer, ahead (existing hazard calculation: ahead of you, in the ±40 yd
    corridor, nearest first), at most MIN_HZ_LABELS. Water you are standing inside has no near edge ahead, so it gets no
    front · carry label. Display only: GPS, zoom, hazard geometry/distances and the hazard table are unchanged. */
-var MIN_HOLES=[2],MIN_FAR_YD=250,MIN_HZ_LABELS=3,MIN_HZ_REACH_YD=250;
+var MIN_HOLES=[2],MIN_FAR_YD=250,MIN_HZ_LABELS=3;
 function minFar(n,r){return MIN_HOLES.indexOf(n)>=0&&!!r&&r.onCourse&&r.center>MIN_FAR_YD}
 function inRing(q,ring){var c=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var a=ring[i],b=ring[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-function labelHole(h){var o=Object.create(h);   // same hole for the overlay, with only the hazard list for labels filtered
+/* v5.10.0 hazard DISPLAY filter (all holes; display only — hole geometry, hazard calculation and the advisor are untouched).
+   A hazard shows when its NEAR edge (reach) is within a limit set by where the player is: tee box 250 yd; fairway/rough 200;
+   within 100 yd of the green edge 125; on / within 15 yd of the green 50. Carry is never capped. Same list feeds map labels and table. */
+var HZ_TEE_YD=250,HZ_FAIRWAY_YD=200,HZ_NEAR_GREEN_YD=125,HZ_GREEN_YD=50,TEE_ZONE_YD=20,ON_GREEN_YD=15;
+function hzLimitYd(n,hd){var e=S.me?edgeYards(n,S.me):Infinity;
+  if(e<=ON_GREEN_YD)return HZ_GREEN_YD;if(e<=100)return HZ_NEAR_GREEN_YD;
+  var me=meUV(hd);if(me&&hd.tees.some(function(t){return Math.hypot(me[0]-t.uv[0],me[1]-t.uv[1])/YD<=TEE_ZONE_YD}))return HZ_TEE_YD;
+  return HZ_FAIRWAY_YD}
+function labelHole(h,lim,skipInside){var o=Object.create(h);   // same hole for the overlay, with only the hazard list for labels filtered
   o.hazards=function(p,rule){return h.hazards(p,{corridor_m:rule.corridor_m,max:Infinity}).filter(function(z){
-    if(z.reach/YD>MIN_HZ_REACH_YD)return false;
-    if(z.cls==='water'){var f=h.feats.filter(function(x){return x.id===z.id})[0];if(f&&inRing(p,f.uv))return false}
+    if(z.reach/YD>lim)return false;
+    if(skipInside&&z.cls==='water'){var f=h.feats.filter(function(x){return x.id===z.id})[0];if(f&&inRing(p,f.uv))return false}
     return true}).slice(0,rule.max)};
   return o}
 S.simOpen=false;
@@ -372,15 +380,16 @@ function renderFly(){
   }
   if(hd){
     var me=meUV(hd)||hd.tees[0].uv;
-    if(!S.viewManual&&r&&r.onCourse){S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';S.mid=false}
+    var tf=S.viewManual?null:S.tf;if(tf&&tf.n===n){if(tf.me===undefined)tf.me=S.me&&S.me.join();if((S.me&&S.me.join())!==tf.me)S.tf=null}else S.tf=null;   // v5.10.0: a new hole opens in Tee View until the player moves
+    if(S.tf){S.view='tee';S.mid=false}else if(!S.viewManual&&r&&r.onCourse){S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';S.mid=false}
     var v=hd.views[S.view];$('img').src=v.image;
     $('stage').style.setProperty('--ar',v.width+'/'+v.height);
     var zb=S.mid?midBox(n,hd,v,me,r):zoomTarget(n,hd,v,me,r);
     if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>'}
     else{
-      var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE;
-      var pl=pins.placed(n),o=PFly.overlay(v,mh?labelHole(hd.hole):hd.hole,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
-      (mh?hd.hole.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+(h.status==='unverified'?'<span class="tag">UNVERIFIED</span>':'')+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
+      var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE,fh=labelHole(hd.hole,hzLimitYd(n,hd),mh);
+      var pl=pins.placed(n),o=PFly.overlay(v,fh,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
+      (mh?fh.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+(h.status==='unverified'?'<span class="tag">UNVERIFIED</span>':'')+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
       $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazards ahead (±40 yd of your line), from your position</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
       $('ov').innerHTML=o.svg;applyBox(v,zb);
     }
@@ -497,6 +506,10 @@ function applyBox(v,b){
     setBox(v,u<1?bb:b);if(u<1)zoomAnim=requestAnimationFrame(step);else zoomAnim=null})(t0);
 }
 var presetList=[];
+function simToTee(n,d){var tee=R?R.tee:prefs.tee,mt=d&&mappedTee(d,tee,n),p=null;   // v5.10.0: selected tee box of this hole (else the start of the playing line)
+  if(d){renderPresets(d);p=mt?presetList[0]:null}
+  if(!p&&C.hole_paths[n])p={ll:C.hole_paths[n][0],src:'SIMULATED at the start of the mapped playing line — not a specific tee'};
+  if(p){S.me=p.ll;S.meLabel=p.src;S.acc=null;S.target=null;setStatus(p.src+'. This is not your actual location.','warn')}}
 function renderPresets(hd){
   var n=hole(),tee=R?R.tee:prefs.tee,list=[],note='';
   if(hd){
@@ -708,9 +721,10 @@ $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclic
 
 // ---------- holes / tabs
 function goHole(n,manual){if(!R||n<1||n>18)return;R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
+  S.view='tee';S.tf={n:n};S.zoom=null;S.box=null;if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;   // v5.10.0: every hole is a fresh Tee View (scores/round untouched)
   if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
-  if(S.mode==='sim')S.me=null,S.mode='off',setStatus('Pick a simulated position or start GPS.','');
-  render()}
+  if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n;setTap('me');if(S.hd&&S.hd.n===n&&S.hd.data){S.simTee=null;simToTee(n,S.hd.data)}}   // v5.10.0: Simulation stays on; player moves to the new tee box once the hole loads; GPS stays OFF
+  setTab('fly')}
 $('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
 function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t;$({fly:'tFly',green:'tGreen',score:'tScore'}[k]).classList.toggle('on',k===t)});render();window.scrollTo(0,0)}
 $('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
@@ -718,7 +732,7 @@ $('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTa
 function render(){
   if(pins.rollover())toast('New day — enter today’s pins.');
   var n=hole();
-  if(!S.hd||S.hd.n!==n){S.hd={n:n,data:null};loadHole(n,function(d){if(S.hd&&S.hd.n===n){S.hd.data=d;render()}})}
+  if(!S.hd||S.hd.n!==n){S.hd={n:n,data:null};loadHole(n,function(d){if(S.hd&&S.hd.n===n){S.hd.data=d;if(S.simTee===n&&S.mode==='sim'){S.simTee=null;simToTee(n,d)}render()}})}
   renderHeader();
   if(S.tab==='fly')renderFly();else{renderReadout();$('adv').hidden=true}
   if(S.tab==='green')renderGreen();
@@ -728,7 +742,7 @@ $('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): fro
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
-window.__play={zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
 if(gps.st.on){gps.st.on=false;store.set('gps',gps.st)}   // v5.9.0: every load / reload starts with GPS OFF
 window.addEventListener('pageshow',function(e){if(e.persisted&&gps.wanted())gps.stop(true)});   // reopened from the back/forward cache: OFF
