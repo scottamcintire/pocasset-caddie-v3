@@ -2,6 +2,17 @@
 
 *Last updated: 16 Nov 2026. This file is the place to resume from on any computer or in any Claude session. Read it first, then HOLE_BUILD_STANDARD.md.*
 
+## Owner-approved baseline and current test (8 Dec 2026) — READ FIRST, do not rediscover
+**Baseline = "V3 TEST V5.9.0 · PLAY THE ROUND", the Pocasset app the owner uses and approves. Never overwrite it.**
+- **Repository:** `scottamcintire/pocasset-caddie-v3` (public). Not `pocasset_caddie` (production V2.3.1), not Falmouth, not the shared platform.
+- **Source:** branch `advisor-osprey-test`, commit **244e2ce** ("v5.9.0 test …"). Frozen copy: branch `baseline/v5.9.0-approved-src` (244e2ce). Parent releases: `main` 6748924 = v5.7.0 (golden baseline); v5.8.0 = c83dc68.
+- **Deployed:** `gh-pages` folder `play-advisor-test/`, commit **338d0f9** (adds Home Screen icon, manifest, app name to the page; these lines exist only on gh-pages, not in the source branch). Frozen copy: branch `baseline/v5.9.0-approved-pages` (338d0f9).
+- **Live URL (v5.9.0):** https://scottamcintire.github.io/pocasset-caddie-v3/play-advisor-test/ . Production-like /play/ (v5.7.0, golden-baseline-v5.7.0) is separate and untouched.
+- **Current test (v5.10.0):** source branch `v5.10-test` (code commit 3293650, docs follow), deployed folder `play-advisor-test-v5.10/` at gh-pages **dbba1fb**; URL https://scottamcintire.github.io/pocasset-caddie-v3/play-advisor-test-v5.10/ . Changes: CHANGELOG.md.
+- **Build procedure:** edit `prototype/play_src/index.html` (the page; engine in `app/advisor*.js`); build `python3 -I tools/build_play.py --flyover-holes 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18` → `prototype/play/` (tests run against it); tests: `node tests/test_v510.js`, `test_v59.js`, `test_advisor.js`, `test_zoom.js` (Playwright; they rewrite screenshot files — `git checkout` those). Publish = copy the deployed gh-pages test folder to a NEW folder, replace only `index.html` with the page plus the five icon/manifest `<head>` lines of the deployed page (and manifest name), keep `caddie.js` (storage prefix `pocasset_v3_advtest:`), commit to `gh-pages`, never touch `play/` or `play-advisor-test/`. `tools/publish_advisor_test.py` builds from the v5.7.0 baseline and does not carry the icon lines.
+- **Rollback:** any later release → this baseline: re-point to `baseline/v5.9.0-approved-pages`/`-src` (or just keep using the unchanged /play-advisor-test/ URL). To remove v5.10.0: delete folder `play-advisor-test-v5.10/` from gh-pages. Git tags `baseline-v5.9.0-approved-src` / `-pages` exist locally in the cloud clone; push them from a computer if tags are wanted (the cloud session cannot push tags).
+- **Sessions need the repo attached** (add `scottamcintire/pocasset-caddie-v3` with push access) or pushes return 403.
+
 ## Resume checkpoint (16 Nov 2026, afternoon) — v5.0.0: all 18 holes
 - **All 18 flyovers live** in /play/ and on /hole01/–/hole18/, each "Published — awaiting your review". Back-nine notes, tee corrections and the one alignment exception: RELEASES.md ("Back nine"), DATA_SOURCES §2h, reviews/hole10–18.md.
 - **Next:** owner review on the course (tees marked candidate, Hole 10 pond outline, Hole 11 Green tee, Hole 15 Green tee position, rebuilt bunkers); confirm the club's current card; possible later: offline mode, V2.3.1 round import.

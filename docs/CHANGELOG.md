@@ -2,6 +2,20 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v5.10.0 test: Simulation kept on hole change, Tee View reset, dynamic hazard display (test release, 8 Dec 2026)
+Built on the owner-approved **V3 Test v5.9.0 · Play the Round** (baseline, below). Path: /play-advisor-test-v5.10/ (v5.9.0 untouched).
+Approved functional requirements (owner, 8 Dec 2026):
+1. **Simulation survives a hole change** (Prev, Next or the hole selector): Simulation stays on; the simulated position resets to the selected tee box of the new hole (not the old coordinates); Move Me is selected; yardages, hazards and advisor recalculate; live GPS stays OFF; Simulation ends only when the golfer ends it.
+2. **A new hole always opens in Tee View**, from Tee, Mid-Hole, Approach, Green or Score: zoom and framing reset, next-view button reset ("Mid-Hole"), scores/round/settings preserved. Live GPS keeps the real position and status. The view stays Tee until the player moves, then the existing automatic approach view applies.
+3. **Dynamic hazard visibility (display filter only).** Limit on the NEAR-edge distance (reach) from the current GPS/simulated position: tee box 250 yd; fairway/rough 200; within 100 yd of the green edge 125; on or within 15 yd of the green 50. Carry is never capped (240 near edge / 260 carry is kept, both shown). Hazards behind the player stay hidden (existing rule). Same list drives map labels and the hazard table; recalculated on every move. Advisor input, hazard geometry and verification warnings unchanged. Existing Hole 2 filter (labelHole) generalised to all holes; the Hole 2 3-label cap is kept.
+- Tee box = within 20 yd of a mapped tee position; on-green band 15 yd (owner wording "immediately around the green"); both are constants (TEE_ZONE_YD, ON_GREEN_YD) in prototype/play_src/index.html.
+- Fix found in testing: choosing the hole you are already on, in Simulation, would clear the position; now returns to the tee.
+- Code: prototype/play_src/index.html only (goHole, simToTee, labelHole/hzLimitYd, view-hold flag S.tf; test hooks hzLimitYd/labelHole on __play). Storage prefix unchanged (pocasset_v3_advtest:), so rounds/prefs are shared with the v5.9.0 test path; no schema change.
+- Tests: test_v510 21/21 (new: Simulation + Tee View from Approach/Mid-Hole/Green/Score, Prev, hole selector, all 18 holes, scores preserved, live GPS kept, thresholds 350/240/190/220 and carry, all 18 tees); test_v59 37/37 (iPhone SE/13/15 Pro Max layout; the old "simulated position cleared on Next" rule 14 replaced); test_advisor 131/131; test_zoom 202/202 (hazard-table check now compares with the filtered calculation). test_minimal and test_play fail/skip on the unchanged v5.9.0 too (stale selectors; test_play needs the V2.3.1 clone) and were not changed. All GPS is a simulated geolocation stand-in; on-course GPS validation is still needed.
+
+## BASELINE: owner-approved V3 Test v5.9.0 · Play the Round (Pocasset V3, 4–8 Dec 2026)
+Treat as the owner's approved, production-quality Pocasset app. Not to be overwritten. Details and rollback: PROJECT_STATUS.md "Owner-approved baseline".
+
 ## v5.7.0-advisor-short-game: TIGHT LIE / ROUGH below 90 yd (test release, 24 Nov 2026)
 - Owner: below 90 yd (her last full swing, 52° = 90) the cards become TIGHT LIE and ROUGH, no ⭐ (the golfer judges the lie). Tight lie = the 52° when one of its swings covers the distance, else the closest club (says "nearest swing, a bit softer/firmer" when that is still the 52°). Rough = closest club and swing. A ¾ swing beats a full swing when both cover the distance.
 - 56° full = 70 yd (owner; was unknown). Config: preferences.short_game.
