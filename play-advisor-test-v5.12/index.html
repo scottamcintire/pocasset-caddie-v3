@@ -143,7 +143,7 @@ main{min-height:calc(100svh - 260px)}
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.12.0 · play the round</small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.12.1 · play the round</small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -174,7 +174,7 @@ main{min-height:calc(100svh - 260px)}
       <div class="row" id="tapRow"><span style="font-size:13px;color:#9fb3cf">Tap the picture to</span>
         <div class="seg"><button id="mTarget" class="on">measure a spot</button><button id="mMe">move me</button></div></div>
       <div class="row"><button class="btn2" id="wakeBtn">Keep screen on while GPS runs · ON</button></div>
-      <details class="info" id="infoBox"><summary>Course information &amp; data accuracy</summary><p class="fine" id="fine"></p><p class="fine" id="cardInfo"></p></details>
+      <details class="info" id="infoBox"><summary>Course information &amp; data accuracy</summary><p class="fine" id="fine"></p><p class="fine" id="cardInfo"></p><p class="fine" id="privacy"><b>Privacy:</b> this test app counts visits with GoatCounter (no cookies, no IP address stored): one count when the app opens and the hole number when you change holes. It never sends GPS positions, scores, profiles, names, emails or device identifiers. Your round and settings stay on this device. Blocked or offline analytics change nothing in the app.</p><label class="fine" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="gcSkip"> Don't count visits from this device</label></details>
     </div>
   </section>
   <section id="pGreen" hidden>
@@ -258,6 +258,9 @@ main{min-height:calc(100svh - 260px)}
 </div></div>
 <div class="toast" id="toast"></div>
 
+<script>/* v5.12.1 visitor analytics (GoatCounter). account: the owner's GoatCounter code; empty = analytics off. */
+window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset',label:'Pocasset',hosts:['scottamcintire.github.io']};</script>
+<script src="analytics.js"></script>
 <script src="geo.js"></script>
 <script src="green.js"></script>
 <script src="pinsheet.js"></script>
@@ -764,11 +767,12 @@ $('teeCancel').onclick=function(){$('teeModal').classList.remove('open')};
 $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclick=function(){openTee('change')};
 
 // ---------- holes / tabs
-function goHole(n,manual){if(!R||n<1||n>18)return;R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
+function goHole(n,manual){if(!R||n<1||n>18)return;if(manual&&n!==R.hole)gcHole(n);R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
   S.view='tee';S.tf={n:n};S.zoom=null;S.box=null;if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;   // v5.10.0: every hole is a fresh Tee View (scores/round untouched)
   if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
   if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n;setTap('me');if(S.hd&&S.hd.n===n&&S.hd.data){S.simTee=null;simToTee(n,S.hd.data)}}   // v5.10.0: Simulation stays on; player moves to the new tee box once the hole loads; GPS stays OFF
   setTab('fly')}
+function gcHole(n){try{if(window.AICaddieAnalytics)AICaddieAnalytics.hole(n)}catch(e){}}   // v5.12.1: one analytics event per manual hole change (hole number only)
 $('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
 function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t;$({fly:'tFly',green:'tGreen',score:'tScore'}[k]).classList.toggle('on',k===t)});render();window.scrollTo(0,0)}
 $('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
@@ -800,6 +804,11 @@ function startupDefaults(){prefs.tee='Green';savePrefs();if(R&&R.tee!=='Green'){
   S.mode='sim';S.me=null;S.acc=null;S.meLabel='';S.target=null;S.simTee=hole();setTap('me');
   S.tab='fly';S.view='tee';S.mid=false;S.viewManual=false;S.zoom=null;S.box=null;S.tf={n:hole()}}
 startupDefaults();
+/* v5.12.1 owner exclusion switch (GoatCounter flag localStorage skipgc; works in Safari and the Home Screen app separately) */
+(function(){try{var A=window.AICaddieAnalytics,cb=$('gcSkip'),ex=function(){try{return localStorage.getItem('skipgc')==='t'}catch(e){return false}};cb.checked=ex();
+  cb.onchange=function(){var on=cb.checked;if(window.AICaddieAnalytics)AICaddieAnalytics.setExcluded(on);else{try{if(on)localStorage.setItem('skipgc','t');else localStorage.removeItem('skipgc')}catch(e){}}
+    cb.checked=ex();toast(cb.checked?'Visits from this device are no longer counted.':'Visits from this device are counted.')};
+  if(A){A.onnotice=function(t){cb.checked=ex();toast(t)};if(A.notice)A.onnotice(A.notice)}}catch(e){}})();
 if(!R)openTee('start');
 render();
 })();
