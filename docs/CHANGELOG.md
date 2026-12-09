@@ -3,6 +3,7 @@
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
 ## v5.12.1 test: GoatCounter visitor analytics (analytics-only update, 9 Dec 2026)
+Published 9 Dec at gh-pages e254d4e (source 32127ef, account `ai-caddie`, dashboard https://ai-caddie.goatcounter.com). test_v5121 25/25 after setting the account (new check: shipped config).
 Built on v5.12.0 (branch `v5.12-test` 860e0a1). Same path and URL /play-advisor-test-v5.12/ (owner explicitly authorised updating it in place, 9 Dec). Not approved for production; v5.9.0, v5.10.0, v5.11.0, `/play/`, V2.3.1 untouched.
 - **What is counted:** one GoatCounter page view per app open (path `/pocasset-caddie-v3/play-advisor-test-v5.12/`, title "Pocasset AI Caddie") and one custom event per **manual** hole change (Prev, Next, scorecard hole selector) named `pocasset-hole-NN` (hole number only). Never counted: GPS updates and GPS auto-hole, zoom, view or tab changes, redraws, re-selecting the current hole, reloads (a reload is a new open).
 - **Never sent:** GPS, scores, profiles, names, emails, identifiers. GoatCounter's own fields only (path, title, referrer, screen size, bot flag, query, nonce); no cookies.
