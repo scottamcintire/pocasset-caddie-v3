@@ -138,7 +138,7 @@ main{min-height:calc(100svh - 260px)}
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.11.0 · play the round</small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.12.0 · play the round</small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -753,6 +753,7 @@ function drawTees(){$('teeList').innerHTML=TEE_ORDER.map(function(t){var y=card.
 $('teeList').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;teePick=b.dataset.t;drawTees()});
 $('teeGo').onclick=function(){prefs.tee=teePick;savePrefs();
   if(teeMode==='start'){R=K.newRound(teePick,$('startDate').value||K.todayStr());saveRound()}else{R.tee=teePick;saveRound()}
+  if(teeMode==='start'&&S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=hole();if(S.hd&&S.hd.n===hole()&&S.hd.data){S.simTee=null;simToTee(hole(),S.hd.data)}}   // v5.12.0: simulated start follows the tee confirmed for a new round
   $('teeModal').classList.remove('open');render()};
 $('teeCancel').onclick=function(){$('teeModal').classList.remove('open')};
 $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclick=function(){openTee('change')};
@@ -780,11 +781,20 @@ $('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): fro
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
-window.__play={midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
 if(gps.st.on){gps.st.on=false;store.set('gps',gps.st)}   // v5.9.0: every load / reload starts with GPS OFF
 window.addEventListener('pageshow',function(e){if(e.persisted&&gps.wanted())gps.stop(true)});   // reopened from the back/forward cache: OFF
 gps.attach();
+/* v5.12.0 startup default (owner, 9 Dec 2026), every load / reload: live GPS OFF (above), Simulation ON, Green tee selected,
+   simulated player at the Green tee box of the current hole (render() places it once the hole loads, via simToTee: unmapped
+   tee = the documented start-of-line fallback with its warning), Move Me, Tee View. Round, current hole, scores, pins,
+   profiles and history are not reset; only the selected tee changes to Green (scores kept). Tapping GPS OFF ends
+   Simulation and starts live GPS (srcTag handler, unchanged). */
+function startupDefaults(){prefs.tee='Green';savePrefs();if(R&&R.tee!=='Green'){R.tee='Green';saveRound()}
+  S.mode='sim';S.me=null;S.acc=null;S.meLabel='';S.target=null;S.simTee=hole();setTap('me');
+  S.tab='fly';S.view='tee';S.mid=false;S.viewManual=false;S.zoom=null;S.box=null;S.tf={n:hole()}}
+startupDefaults();
 if(!R)openTee('start');
 render();
 })();

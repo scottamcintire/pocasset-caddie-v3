@@ -25,6 +25,8 @@ const moveMe=(pg,uv)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2];document.g
 (async()=>{
  const b=await chromium.launch();
  const pg=await open(b);
+ const g0=await readAdv(pg);ok('v5.12.0 startup: bar shown on load for the simulated Green tee start (Simulation ON, GPS OFF)',g0.shown&&g0.mode==='sim'&&g0.bar.c1!=='—',g0.bar);
+ await pg.evaluate(()=>{const S=__play.S;S.mode='off';S.me=null;S.meLabel='';__play.render()});   // the state after GPS OFF is tapped and before the first fix
  const g=await readAdv(pg);ok('no bar before a position is known (no GPS / no simulated position)',!g.shown);
  await preset(pg,'Green tee');let g2=await readAdv(pg);ok('bar shown automatically with both clubs, details collapsed',g2.shown&&await pg.locator('#advBody').isHidden()&&/ATTACK/.test(g2.bar.l1)&&/PLAY SMART/.test(g2.bar.l2)&&g2.bar.c1!=='—'&&g2.bar.c2!=='—'&&(await pg.textContent('#advChev'))==='▴',g2.bar);
  await pg.evaluate(()=>window.scrollTo(0,0));await pg.waitForTimeout(150);

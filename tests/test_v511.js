@@ -21,7 +21,7 @@ const preset=async(pg,label)=>{await pg.evaluate(()=>{if(!document.getElementByI
  let h=await pg.evaluate(()=>({card:document.getElementById('cardBtn').textContent,meta:document.querySelector('.meta').innerText,info:document.getElementById('cardInfo').textContent,infoClosed:!document.getElementById('infoBox').open,ver:document.querySelector('.brand small').textContent}));
  ok('1a header shows "Green tee · 469 yd" (no SCORECARD / PROVISIONAL / PUBLISHED label)',/Green tee · 469 yd/.test(h.card)&&!/SCORECARD|PROVISIONAL|PUBLISHED/i.test(h.meta),h);
  ok('1b Course information (collapsed) keeps the provisional status and lists the holes that differ from the published card (8, 15)',h.infoClosed&&/provisional/i.test(h.info)&&/Hole 8 366 \(published 375\)/.test(h.info)&&/Hole 15 132 \(published 152\)/.test(h.info),h.info);
- ok('1c version v5.11.0 in the header',/v5\.11\.0/.test(h.ver),h.ver);
+ ok('1c version v5.12.0 in the header (current build)',/v5\.12\.0/.test(h.ver),h.ver);
  const yd=await pg.evaluate(()=>{const c=__play.card;return ['Green','Blue','Gold','White','Bronze','Silver'].map(t=>c.yards(t).join(','))});
  ok('1d scorecard yardages unchanged for all six tees (same values as course.js / v5.10.0)',yd[0]==='469,368,147,326,337,167,345,366,469,344,380,112,308,361,132,477,489,389'&&yd[2]==='477,463,170,366,345,208,388,394,499,362,397,140,325,390,184,495,527,412',yd);
  // ---- 3 hazard panel (Hole 9 from the Green tee)
