@@ -17,13 +17,13 @@ const snap=pg=>pg.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++
 const settle=async pg=>{await pg.waitForFunction(()=>{const P=window.__play;if(!P)return false;const k=P.R()?P.R().hole:1;return P.HD[k]&&P.S.me&&document.getElementById('yC').textContent.trim()!==''},null,{timeout:8000}).catch(()=>{});await pg.waitForTimeout(400)};
 const appState=pg=>pg.evaluate(()=>{const P=__play,S=P.S,g=id=>document.getElementById(id);return {hole:P.R()?P.R().hole:null,mode:S.mode,gps:g('srcTag').textContent,F:g('yF').textContent,C:g('yC').textContent,B:g('yB').textContent,adv:!g('adv').hidden&&!!S.adv,img:g('img').getAttribute('src'),ga:window.AICaddieAnalytics&&{state:AICaddieAnalytics.state,reason:AICaddieAnalytics.reason}}});
 const appOK=s=>s.mode==='sim'&&s.gps==='GPS OFF'&&num(s.F)&&num(s.C)&&num(s.B)&&s.adv&&!!s.img;
-// opts: account (string injected into the page config), webdriver (bool), gc: 'ok' | 'abort' | 'tamper'
+// opts: account (string injected into the page config; empty/null = no account), webdriver (bool), gc: 'ok' | 'abort' | 'tamper'
 async function open(b,opts){
   const ctx=await b.newContext({...devices['iPhone 13']});const hits=[],scriptReq=[],errs=[];
   if(opts.webdriver===false)await ctx.addInitScript(()=>Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false}));
   await ctx.route('https://scottamcintire.github.io/**',r=>{const u=new URL(r.request().url());const f=file(u.pathname.replace('/pocasset-caddie-v3/play-advisor-test-v5.12/','/'));
     if(!f)return r.fulfill({status:404,body:''});let body=fs.readFileSync(f);
-    if(path.basename(f)==='index.html'&&opts.account!=null)body=Buffer.from(body.toString().replace("account:''","account:'"+opts.account+"'"));
+    if(path.basename(f)==='index.html')body=Buffer.from(body.toString().replace(/account:'[a-z0-9-]*'/,"account:'"+(opts.account||'')+"'"));
     r.fulfill({status:200,headers:{'content-type':MIME[path.extname(f)]||'application/octet-stream'},body})});
   await ctx.route('https://gc.zgo.at/**',r=>{scriptReq.push(r.request().url());if(opts.gc==='abort')return r.abort('blockedbyclient');
     r.fulfill({status:200,headers:{'content-type':'text/javascript','access-control-allow-origin':'*'},body:opts.gc==='tamper'?Buffer.concat([FIX,Buffer.from('\n//x')]):FIX})});
@@ -38,6 +38,7 @@ const startRound=async pg=>{if(await pg.evaluate(()=>document.getElementById('te
  // ---- 1 as published until the owner supplies the account: analytics off, nothing loaded
  let T=await open(b,{account:null,webdriver:false,gc:'ok'});
  await T.pg.goto(BASE);await startRound(T.pg);let s=await appState(T.pg);
+ ok('0 shipped page is configured for the owner\'s GoatCounter account ai-caddie',/AICADDIE_ANALYTICS=\{account:'ai-caddie',course:'pocasset'/.test(fs.readFileSync(path.join(PLAY,'index.html'),'utf8')),null);
  ok('1 no account configured: GoatCounter script never requested, no hits, app starts normally',T.scriptReq.length===0&&T.hits.length===0&&s.ga.state==='off'&&/no account/.test(s.ga.reason)&&appOK(s),{s,r:T.scriptReq,h:T.hits});
  ok('1b version label v5.12.1 and privacy disclosure in Course information',await T.pg.evaluate(()=>/V3 test v5\.12\.1 · play the round/.test(document.querySelector('.brand small').textContent)&&/GoatCounter/.test(document.getElementById('privacy').textContent)&&/never sends GPS positions, scores, profiles, names, emails or device identifiers/.test(document.getElementById('privacy').textContent)&&!!document.getElementById('gcSkip')),null);
  await T.ctx.close();
@@ -94,7 +95,7 @@ const startRound=async pg=>{if(await pg.evaluate(()=>document.getElementById('te
  ok('4a automated browser (navigator.webdriver): script not loaded, nothing counted, app normal',T.scriptReq.length===0&&T.hits.length===0&&s.ga.reason==='automated browser'&&s.hole===2,{s,r:T.scriptReq});
  await T.ctx.close();
  T=await open(b,{account:'testacct',webdriver:false,gc:'ok'});
- await T.pg.route('http://localhost:'+PORT+'/index.html',async r=>{const body=fs.readFileSync(path.join(PLAY,'index.html'),'utf8').replace("account:''","account:'testacct'");r.fulfill({status:200,headers:{'content-type':'text/html'},body})});
+ await T.pg.route('http://localhost:'+PORT+'/index.html',async r=>{const body=fs.readFileSync(path.join(PLAY,'index.html'),'utf8').replace(/account:'[a-z0-9-]*'/,"account:'testacct'");r.fulfill({status:200,headers:{'content-type':'text/html'},body})});
  await T.pg.goto('http://localhost:'+PORT+'/index.html');await startRound(T.pg);s=await appState(T.pg);
  ok('4b localhost / development host: not counted',T.scriptReq.length===0&&T.hits.length===0&&s.ga.state==='off'&&appOK(s),s);
  await T.ctx.close();
