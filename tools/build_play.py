@@ -4,7 +4,8 @@
 course.js : 18-hole GPS data (green centres/outlines + playing lines) and pin models from the LOCKED copy of production
             V2.3.1 data (data/sources/production/v231_greens_data.json; checksum verified), plus the central scorecard.
 holes/    : per-hole flyover data for the holes listed (same data as the published /holeNN/ pages).
-img/      : rendered flyover views + the 18 approved greens, each verified byte-identical to the master checksum.
+img/      : rendered flyover views + the 18 approved greens, each verified byte-identical to the master checksum,
+            + the 18 experimental slope-severity greens (v5.13.0; greens/slope_experimental, checksums verified).
 vendor/pdfjs/ : pdf.js 6.2.108 legacy build for the pin-sheet PDF upload (checksums verified).
 Changes nothing outside prototype/play/."""
 import argparse, hashlib, json, os, shutil, sys
@@ -40,6 +41,13 @@ for n in range(1, 19):
     for k in ('points', 't', 'geoT', 'origin', 'bearing', 'depth', 'sample'):   # pin model must equal V2.3.1's
         if pm[k] != ph[k]: sys.exit('STOP: hole %d pin model %s differs from V2.3.1' % (n, k))
     shutil.copy2(img, os.path.join(out, 'img', pm['image'])); greens.append(pm); images.append('img/' + pm['image'])
+# v5.13.0: experimental slope-severity greens (BL-096), same pixel size and alpha mask as each approved master; checksum-verified copies
+SL = json.load(open(P('greens', 'slope_experimental', 'slope_manifest.json')))
+for e, g in zip(SL['files'], greens):
+    f = P('greens', 'slope_experimental', e['file'])
+    if e['hole'] != g['hole'] or sha(f) != e['sha256'] or e['elevation_master_sha256'] != g['image_sha256'] or e['file'] != g['image'].replace('_Green_', '_Slope_'):
+        sys.exit('STOP: slope image for hole %d does not match its manifest / master' % g['hole'])
+    shutil.copy2(f, os.path.join(out, 'img', e['file']))
 sc = json.load(open(P('data', 'scorecard', 'pocasset_scorecard.json')))
 for t, e in sc['original']['tees'].items():
     assert sum(e['yards']) == e['total'] and len(e['yards']) == 18, t

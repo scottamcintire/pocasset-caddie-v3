@@ -46,7 +46,7 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
  await pg.click('#srcTag');await pg.evaluate(()=>__geo.fail(1));s=await st(pg);ok('5c permission denied: red GPS ERROR with iPhone help',s.gps==='GPS ERROR'&&/err/.test(s.cls)&&/permission denied/i.test(await pg.textContent('#gpsStatus')),s);
  await pg.click('#srcTag');s=await st(pg);ok('5d tap GPS ERROR retries (ACQUIRING)',s.gps==='GPS ACQUIRING'&&await pg.evaluate(()=>__geo.active()===1),s);
  await pg.click('#srcTag');ok('5e Start Live GPS button and Auto hole removed; header button only',await pg.evaluate(()=>!document.getElementById('gpsBtn')&&!document.getElementById('autoBtn')&&!document.getElementById('vTee')&&!/Start live GPS/i.test(document.body.innerText)));
- ok('5f version shown in the header',/v5\.12\.1/.test(await pg.textContent('.brand small')));
+ ok('5f version shown in the header',/v5\.13\.0/.test(await pg.textContent('.brand small')));
  await ctx.close();
 
  // 7-11. Simulation: Move Me by default; tap moves the player; Measure a Spot doesn't; GPS stays off

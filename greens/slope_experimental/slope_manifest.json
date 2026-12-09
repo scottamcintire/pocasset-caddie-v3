@@ -1,0 +1,256 @@
+{
+ "schema": "pocasset-v3/slope-experimental@1",
+ "status": "EXPERIMENTAL working standard (owner 9 Dec 2026, BL-096); derived from 18Birdies band order calibrated with 2021 USGS lidar; NOT surveyed; not production-approved",
+ "generator": "ai-caddie-platform experiments/slope_severity_2026-12-09 (FINDINGS.md section 10), commit 7e66ea8",
+ "registration": "pixel-for-pixel recolour of the approved elevation master: same pixel size and identical alpha mask as the master, so the master pin model (coord_W/H, t, rotation) applies unchanged",
+ "conversion": "none (files copied byte-for-byte); Holes 1, 4-9 use the experiment 1x export so every file has its master pixel size",
+ "palette": {
+  "<2%": "#2f9a4c",
+  "2-3%": "#ead86e",
+  "3-4%": "#f08a22",
+  ">=4%": "#d42f2a"
+ },
+ "lower_confidence_holes": [
+  2,
+  4,
+  6,
+  10,
+  15
+ ],
+ "files": [
+  {
+   "hole": 1,
+   "file": "Pocasset_Hole01_Slope_938x1180.png",
+   "sha256": "31e05368b8318bc5814d2f77983e90797bd4862383c4fa6e2e8478c226aa019f",
+   "size": [
+    938,
+    1180
+   ],
+   "bytes": 825162,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h01_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole01_Green_938x1180.png",
+   "elevation_master_sha256": "a730bae8e4f8a879e0e94c02c3d92ca8cff65ca9cab9eb8ee65ada55deaf0983"
+  },
+  {
+   "hole": 2,
+   "file": "Pocasset_Hole02_Slope_1400x1576.png",
+   "sha256": "bfc92899e990d88ea449685cb25893cad9ed2221694f62ba7b94f133e799207c",
+   "size": [
+    1400,
+    1576
+   ],
+   "bytes": 1542303,
+   "source": "project files green-slope-research/all18/pocasset_h02_slope.png",
+   "elevation_master": "Pocasset_Hole02_Green_1400x1576.png",
+   "elevation_master_sha256": "52772b3f0d3403c2a45db3e56c03d7ae0b8198c54b291da3ba70e6583b8bf8d7"
+  },
+  {
+   "hole": 3,
+   "file": "Pocasset_Hole03_Slope_700x788.png",
+   "sha256": "616eb6f84f1cf36bad93ef3aebc6bf83f8486cc981d21569b572fe67db40f8e3",
+   "size": [
+    700,
+    788
+   ],
+   "bytes": 411376,
+   "source": "project files green-slope-research/all18/pocasset_h03_slope.png",
+   "elevation_master": "Pocasset_Hole03_Green_700x788.png",
+   "elevation_master_sha256": "d345f59313470236ff36969af7787bb213c812b0c40633d3792d980796f618b4"
+  },
+  {
+   "hole": 4,
+   "file": "Pocasset_Hole04_Slope_1090x1103.png",
+   "sha256": "c0ada89c9313ed445bdda5bde63701600f25aaa3514385f024af9dc43c2cc2d2",
+   "size": [
+    1090,
+    1103
+   ],
+   "bytes": 931323,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h04_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole04_Green_1090x1103.png",
+   "elevation_master_sha256": "5328f0df2a3b88dacad8784fe2becabdb2282bda8e442a0b02918d53d47749b7"
+  },
+  {
+   "hole": 5,
+   "file": "Pocasset_Hole05_Slope_863x1103.png",
+   "sha256": "751cf6811201a1e55e18ab28b1bed848ffc083074f5a683276811287b4e6daf5",
+   "size": [
+    863,
+    1103
+   ],
+   "bytes": 754915,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h05_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole05_Green_863x1103.png",
+   "elevation_master_sha256": "385858126aeb64ec793e9a0bfe3b7821360cbede2acd771fa3ad34aa22cafca0"
+  },
+  {
+   "hole": 6,
+   "file": "Pocasset_Hole06_Slope_830x1113.png",
+   "sha256": "86b8b5083cf5a191a97b09c278c7a6c76d001ef7f4a505b832616ac88f23219f",
+   "size": [
+    830,
+    1113
+   ],
+   "bytes": 736293,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h06_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole06_Green_830x1113.png",
+   "elevation_master_sha256": "7d39880161667965fc476352c336532e56ec50b464f40b605a44df90447ec9b3"
+  },
+  {
+   "hole": 7,
+   "file": "Pocasset_Hole07_Slope_831x1289.png",
+   "sha256": "09ef2cc1cde272bf5db59c6c8abe69641cfa0127fbd74f97536e5d3fd40f5b1a",
+   "size": [
+    831,
+    1289
+   ],
+   "bytes": 811573,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h07_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole07_Green_831x1289.png",
+   "elevation_master_sha256": "18ee033ea250fa5749bf0313690e946083e48b7f6d2827d9d07780b24f97f6cf"
+  },
+  {
+   "hole": 8,
+   "file": "Pocasset_Hole08_Slope_982x1007.png",
+   "sha256": "604695c1c19a11b25f7aecb68eb520e7052a7d08832c67396ffcc41247eb2fe2",
+   "size": [
+    982,
+    1007
+   ],
+   "bytes": 779159,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h08_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole08_Green_982x1007.png",
+   "elevation_master_sha256": "d8dccec22cef830929af38ed32135c5c473e3742bfeebcac0e68092dece73dce"
+  },
+  {
+   "hole": 9,
+   "file": "Pocasset_Hole09_Slope_995x993.png",
+   "sha256": "e7b2a7bc4840b955403fd8439d821d264a4b6c5e1fede63b719da46cf9d516c3",
+   "size": [
+    995,
+    993
+   ],
+   "bytes": 761863,
+   "source": "ai-caddie-platform claude/project-thread-ppstdb experiments/slope_severity_2026-12-09/images/all18_1x/pocasset_h09_slope_1x.png (the experiment's own 1x export = exact 2x->1x downscale of the delivered 2x file)",
+   "elevation_master": "Pocasset_Hole09_Green_995x993.png",
+   "elevation_master_sha256": "4f31fbe7bd769e9d1135c9b99a59ef6e279604a47ea8e2937992a8dd8929f6d0"
+  },
+  {
+   "hole": 10,
+   "file": "Pocasset_Hole10_Slope_1726x2056.png",
+   "sha256": "3bcfbfdfc87a007404a13fbb0e490f5e571ab42550aa3aa33abad84ffa868eea",
+   "size": [
+    1726,
+    2056
+   ],
+   "bytes": 2302152,
+   "source": "project files green-slope-research/all18/pocasset_h10_slope.png",
+   "elevation_master": "Pocasset_Hole10_Green_1726x2056.png",
+   "elevation_master_sha256": "71c901318806ba5460821261aae2fd43400436a469427ab8def041527205ec68"
+  },
+  {
+   "hole": 11,
+   "file": "Pocasset_Hole11_Slope_1996x2312.png",
+   "sha256": "2070f2a85ae89294720c50360e5e23f93b5c4a0755e479576919546645d942fc",
+   "size": [
+    1996,
+    2312
+   ],
+   "bytes": 2632192,
+   "source": "project files green-slope-research/all18/pocasset_h11_slope.png",
+   "elevation_master": "Pocasset_Hole11_Green_1996x2312.png",
+   "elevation_master_sha256": "56ea354e12c47108d728629e42261519210f5a564c0db31bb5483ed3fa957b84"
+  },
+  {
+   "hole": 12,
+   "file": "Pocasset_Hole12_Slope_1840x2246.png",
+   "sha256": "353e5eebae62a21801053a91d26b2a945f0ac8a3b0809d600ac4946558f122e3",
+   "size": [
+    1840,
+    2246
+   ],
+   "bytes": 2671427,
+   "source": "project files green-slope-research/all18/pocasset_h12_slope.png",
+   "elevation_master": "Pocasset_Hole12_Green_1840x2246.png",
+   "elevation_master_sha256": "716760fb06f423eae27cca51af692b701c42c5c91e136a841d700c042004db59"
+  },
+  {
+   "hole": 13,
+   "file": "Pocasset_Hole13_Slope_2120x2138.png",
+   "sha256": "cbd110fca6b39ca8d6a7a2a0e22bbee145057f75a253e29756e8f2f9e5ee614e",
+   "size": [
+    2120,
+    2138
+   ],
+   "bytes": 2601364,
+   "source": "project files green-slope-research/all18/pocasset_h13_slope.png",
+   "elevation_master": "Pocasset_Hole13_Green_2120x2138.png",
+   "elevation_master_sha256": "6f36193d086544e8d4ec88711f98bace4cb3d57ad0da2156a59b10d1695077c0"
+  },
+  {
+   "hole": 14,
+   "file": "Pocasset_Hole14_Slope_1972x2116.png",
+   "sha256": "42ff9ad71e2bb93582b35db74f2fb6a270d1cd677ea440db7ba9793aa51fef0f",
+   "size": [
+    1972,
+    2116
+   ],
+   "bytes": 2378215,
+   "source": "project files green-slope-research/all18/pocasset_h14_slope.png",
+   "elevation_master": "Pocasset_Hole14_Green_1972x2116.png",
+   "elevation_master_sha256": "7829672a57f11b704ddf6d6487214317de7d51c4506c53ae579fda19d512d24b"
+  },
+  {
+   "hole": 15,
+   "file": "Pocasset_Hole15_Slope_1332x2212.png",
+   "sha256": "bffbdbce39ff2923914c22148840e988647b49a6efd3252c3441666895f61799",
+   "size": [
+    1332,
+    2212
+   ],
+   "bytes": 1886466,
+   "source": "project files green-slope-research/all18/pocasset_h15_slope.png",
+   "elevation_master": "Pocasset_Hole15_Green_1332x2212.png",
+   "elevation_master_sha256": "da24e026071bdd4917d2a88fe201c87f6e60a8e9551a5339ce1650411ce698c0"
+  },
+  {
+   "hole": 16,
+   "file": "Pocasset_Hole16_Slope_2062x2170.png",
+   "sha256": "cd31ac9319cc18def59b9c1d918e575a3705cdda5bee3b1929a70d64b26bf69f",
+   "size": [
+    2062,
+    2170
+   ],
+   "bytes": 2830729,
+   "source": "project files green-slope-research/all18/pocasset_h16_slope.png",
+   "elevation_master": "Pocasset_Hole16_Green_2062x2170.png",
+   "elevation_master_sha256": "79790ec8c62c0e213a726f66cd024d217139e3e650b166209ef4b92b5fe9813a"
+  },
+  {
+   "hole": 17,
+   "file": "Pocasset_Hole17_Slope_1580x2138.png",
+   "sha256": "f456d924352824dca74e20d701ec783b9fe397279a0854b2d3c9ebc5ee3050a3",
+   "size": [
+    1580,
+    2138
+   ],
+   "bytes": 1825021,
+   "source": "project files green-slope-research/all18/pocasset_h17_slope.png",
+   "elevation_master": "Pocasset_Hole17_Green_1580x2138.png",
+   "elevation_master_sha256": "7885dbb9b3e2103bd0841a720c8c22ba0bb812d1dfc5240897a5f65cb895e7fe"
+  },
+  {
+   "hole": 18,
+   "file": "Pocasset_Hole18_Slope_2050x2084.png",
+   "sha256": "b777b163467662ecf8c79fe592285574f6696424519001ffcb28fcfbb179ebb6",
+   "size": [
+    2050,
+    2084
+   ],
+   "bytes": 2615493,
+   "source": "project files green-slope-research/all18/pocasset_h18_slope.png",
+   "elevation_master": "Pocasset_Hole18_Green_2050x2084.png",
+   "elevation_master_sha256": "74c93b231b10776d98a9cd4558dc2128b74efe5bb095a37e8ccb044c3cfac70d"
+  }
+ ]
+}
