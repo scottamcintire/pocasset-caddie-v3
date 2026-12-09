@@ -94,8 +94,9 @@ const FAKE_GEO=`(()=>{const w={};let id=0;window.__geo={w,opens:0,send(lon,lat,a
  ok('E1 hazard reach/carry from every mapped tee == build-time reference ('+hzN+' checks, Holes '+FLY.join(',')+')',!hzBad.length&&hzN>0,hzBad.slice(0,5));
  const hzLive=await pg.evaluate(()=>{__play.setTab('fly');__play.goHole(5,false);return 1});await pg.waitForTimeout(300);
  const live5=await pg.evaluate(()=>{const c=__play.course,p=c.alongFromGreen(5,150);__play.fix(p[0],p[1],4);const hd=__play.HD[5],uv=hd.hole.frame.toUV(p[0],p[1]),hz=hd.hole.hazards(uv,{corridor_m:40*0.9144,max:4});
-  const rows=[...document.querySelectorAll('#haz tr')].slice(1).map(tr=>[...tr.querySelectorAll('td.n')].map(td=>+td.textContent));return {rows,hz:hz.map(h=>[Math.round(h.reach/0.9144),Math.round(h.carry/0.9144)]),tags:document.querySelectorAll('#haz .tag').length}});
- ok('E2 hazard table follows the live position and marks hazards UNVERIFIED',JSON.stringify(live5.rows)===JSON.stringify(live5.hz)&&live5.tags===live5.hz.length,live5);
+  const rows=[...document.querySelectorAll('#haz tr')].slice(1).map(tr=>[...tr.querySelectorAll('td.n')].map(td=>+td.textContent));return {rows,hz:hz.map(h=>[Math.round(h.reach/0.9144),Math.round(h.carry/0.9144)]),tags:document.querySelectorAll('#haz .tag').length,notice:(document.querySelector('#hzSum .tag')||{}).textContent,noteShown:!document.getElementById('hzNote').hidden}});
+ // v5.11.0 (owner, 9 Dec 2026): one consolidated UNVERIFIED notice on the hazard section replaces the per-row badges
+ ok('E2 hazard table follows the live position and marks hazards UNVERIFIED (consolidated notice)',JSON.stringify(live5.rows)===JSON.stringify(live5.hz)&&live5.notice==='UNVERIFIED'&&live5.noteShown,live5);
  await pg.screenshot({path:path.join(SHOTS,'1_flyover_live_150.png')});
  await pg.evaluate(()=>__play.gps.stop(true));
 

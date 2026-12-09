@@ -131,12 +131,14 @@ main{min-height:calc(100svh - 260px)}
 #advBody .ac b{font-size:15px}
 #advBody .k{font-size:10px;font-weight:800;letter-spacing:1.1px;color:#9fd8b4}
 #advBody .lim{color:#ffd58a;font-size:12px;margin-top:4px}
+.hzbox{margin-top:10px;border-top:1px solid var(--line)}.hzbox summary,.info summary{cursor:pointer;padding:9px 2px;font-size:13px;font-weight:800;color:#cfe0f7;list-style-position:inside}
+.hzbox .list{margin-top:0}.hzbox .fine{margin-top:6px}.info{margin-top:12px;border-top:1px solid var(--line)}.info .fine{margin-top:4px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.10.0 · play the round</small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.11.0 · play the round</small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -145,7 +147,7 @@ main{min-height:calc(100svh - 260px)}
     <div class="yc b"><strong id="yB">—</strong><span>BACK</span></div>
   </div>
   <div class="meta">
-    <button id="cardBtn" class="card" aria-label="Change tee"><span class="kind">SCORECARD <span id="provTag"></span></span><br><span id="cardTxt"></span> ▾</button>
+    <button id="cardBtn" class="card" aria-label="Change tee"><span id="cardTxt"></span> ▾</button>
     <span style="text-align:right"><span class="kind" id="liveKind">LIVE GPS</span><br><span class="flag" id="flagTxt"></span></span>
   </div>
 </div>
@@ -159,15 +161,15 @@ main{min-height:calc(100svh - 260px)}
     <div class="nofly" id="noFly" hidden></div>
     <div class="panel">
       <div class="status" id="gpsStatus">GPS off.</div>
-      <div class="list" id="haz"></div>
+      <details class="hzbox" id="hzBox"><summary id="hzSum">Hazard yardages</summary><div class="list" id="haz"></div><p class="fine" id="hzNote">Hazard outlines are <b>unverified</b> (mapped before the spring 2026 bunker rebuild; some ponds traced from 2021 lidar). Treat front and carry as estimates.</p></details>
       <button class="btn2 simbtn" id="simBtn" aria-expanded="false" aria-controls="simBox" hidden>SIMULATE ▸</button>
-      <div id="simBox"><h3 style="margin-top:16px">Try it without GPS (simulated)</h3>
+      <div id="simBox"><h3 style="margin-top:16px">Simulate a position</h3>
       <div class="chips" id="presets"></div>
       <div class="fine" id="teeNote"></div></div>
       <div class="row" id="tapRow"><span style="font-size:13px;color:#9fb3cf">Tap the picture to</span>
         <div class="seg"><button id="mTarget" class="on">measure a spot</button><button id="mMe">move me</button></div></div>
       <div class="row"><button class="btn2" id="wakeBtn">Keep screen on while GPS runs · ON</button></div>
-      <p class="fine" id="fine"></p>
+      <details class="info" id="infoBox"><summary>Course information &amp; data accuracy</summary><p class="fine" id="fine"></p><p class="fine" id="cardInfo"></p></details>
     </div>
   </section>
   <section id="pGreen" hidden>
@@ -340,8 +342,11 @@ function yardsCard(n){return card.yards(R?R.tee:prefs.tee)[n-1]}
 function renderHeader(){
   var n=hole(),tee=R?R.tee:prefs.tee,src=card.source(tee);
   $('hn').textContent=n;$('par').textContent='PAR '+PARS[n-1];
-  $('cardTxt').innerHTML='<span class="dot" style="background:'+TEE_COLORS[tee]+'"></span>'+tee+' tee <b>'+yardsCard(n)+' yd</b>';
-  $('provTag').innerHTML=src==='provisional'?'· <span class="prov">PROVISIONAL</span>':'· PUBLISHED';
+  $('cardTxt').innerHTML='<span class="dot" style="background:'+TEE_COLORS[tee]+'"></span>'+tee+' tee · <b>'+yardsCard(n)+' yd</b>';   // v5.11.0: no SCORECARD · PROVISIONAL label; card status is in Course information
+  var orig=card.original(tee),cur=card.yards(tee),dif=[];for(var i=0;i<18;i++)if(orig[i]!==cur[i])dif.push('Hole '+(i+1)+' '+cur[i]+' (published '+orig[i]+')');
+  $('cardInfo').innerHTML='<b>Scorecard yardage, '+tee+' tee.</b> '+(src==='provisional'?'Uses the newer '+tee+' yardages you supplied (16 Nov 2026). No club-issued card confirms them, so they remain <b>provisional</b>. '+
+    (dif.length?'They differ from the published card on '+dif.join(', ')+'. ':'')+'The published card (GolfPass scorecard page, checked 9 Dec 2026) matches the app’s original card on every Green and Blue hole. ':'From the published scorecard. ')+
+    'Scorecard yardage is fixed for the tee and never replaces GPS distances. Mapped tee positions are unverified until surveyed.';
   $('prev').disabled=n===1;$('next').disabled=n===18;
   $('nextView').textContent=nextViewName()+' ↻';
   var tag=$('srcTag');
@@ -375,7 +380,7 @@ function renderFly(){
   var hasFly=C.flyover_holes.indexOf(n)>=0;
   $('flyWrap').hidden=!hd;$('noFly').hidden=!!hd;$('tapRow').hidden=!hd;
   if(!hd){
-    $('noFly').innerHTML=hasFly?'Loading Hole '+n+' flyover…':'<b>Hole '+n+':</b> the flyover isn’t built yet (front nine first). Live GPS front/center/back, the approved green with today’s pin, and scoring all work on this hole.<br><br>Bunkers and water for this hole are <b>not mapped yet</b>, so no hazard yardages are shown.';
+    $('hzSum').textContent='Hazard yardages';$('noFly').innerHTML=hasFly?'Loading Hole '+n+' flyover…':'<b>Hole '+n+':</b> the flyover isn’t built yet (front nine first). Live GPS front/center/back, the approved green with today’s pin, and scoring all work on this hole.<br><br>Bunkers and water for this hole are <b>not mapped yet</b>, so no hazard yardages are shown.';
     $('haz').innerHTML='';
   }
   if(hd){
@@ -385,12 +390,14 @@ function renderFly(){
     var v=hd.views[S.view];$('img').src=v.image;
     $('stage').style.setProperty('--ar',v.width+'/'+v.height);
     var zb=S.mid?midBox(n,hd,v,me,r):zoomTarget(n,hd,v,me,r);
-    if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>'}
+    if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>';$('hzSum').textContent='Hazard yardages'}
     else{
       var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE,fh=labelHole(hd.hole,hzLimitYd(n,hd),mh);
       var pl=pins.placed(n),o=PFly.overlay(v,fh,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
-      (mh?fh.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+(h.status==='unverified'?'<span class="tag">UNVERIFIED</span>':'')+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
-      $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazards ahead (±40 yd of your line), from your position</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
+      (mh?fh.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
+      var hzList=mh?fh.hazards(me,RULE):o.hz,unv=hzList.some(function(h){return h.status==='unverified'});
+      $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazard ahead</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
+      $('hzSum').innerHTML='Hazard yardages ('+hzList.length+')'+(unv?' · <span class="tag">UNVERIFIED</span>':'');$('hzNote').hidden=!unv;
       $('ov').innerHTML=o.svg;applyBox(v,zb);
     }
   }
@@ -464,17 +471,46 @@ function zoomTarget(n,hd,v,me,r){
   if(!g)return null;
   return PFly.zoomBox(v.width,v.height,S.zoom.z,g,m);
 }
-/* v5.9.0 Mid-Hole view: the existing Tee picture framed by the existing zoom box (no new imagery). The frame holds the green
-   and the playing line out to MID_REACH_YD from the green (60% of the hole on short holes; or the golfer, when closer), so landing areas, hazards ahead and
-   the green show together; the edge-distance approach zoom still applies when it is closer. Markers, labels and yardages use
-   the same box as the approach zoom, so they stay registered. */
-var MID_Z=1.6,MID_REACH_YD=230;
+/* Mid-Hole view (v5.9.0; framing re-done in v5.11.0 by reusing the Falmouth Osprey mid-range framing, platform BL-057:
+   engine/views/flyover.js frameBox + app_template midRelVert). Still the existing Tee picture (no new imagery, no new renderer).
+   The frame is FITTED to what matters for the next shots instead of a fixed 1.6x box pinned to the green:
+   - the playing line from the golfer (or, when farther out, from MID_REACH_YD = Falmouth's mid-camera distance, 215 yd) to the green,
+   - the whole green outline,
+   - the outline of every hazard ahead of the golfer that the map labels (existing hazard calculation with the v5.10.0 display limit:
+     250 yd from a tee, so tee-shot landing hazards on long holes stay in frame), keeping only outline within 40 m of the line from
+     the golfer to the green (the Falmouth rule), so a long pond or creek cannot hold the zoom at 1.0.
+     Farther out than MID_REACH_YD, a hazard carried within MID_SKIP_CARRY_YD of the golfer (e.g. the pond in front of the Hole 8 and
+     Hole 10 tees) is left to the Tee View, so it cannot pull the frame back to the whole hole.
+   frameBox centres those points with a margin (10% sides, 6% top; at the bottom, the part of the picture the advisor bar and tab bar cover on this phone, as Falmouth keeps its bottom 14% clear) and zooms as far
+   as MID_Z_MAX allows. The edge-distance approach zoom still applies when it is closer. Markers, labels and yardages use the same
+   box (PFly.overlay box), so they stay registered. */
+var MID_REACH_YD=215,MID_Z_MAX=2.2,MID_SKIP_CARRY_YD=100;
+function frameBox(W,H,z,pts,mx,myTop,myBot){   // = platform engine/views/flyover.js frameBox, with a separate bottom margin
+  pts=pts.filter(function(p){return p&&isFinite(p[0])&&isFinite(p[1])});if(!pts.length)return null;
+  var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+  var need=Math.max((x1-x0)/(W*(1-2*mx)),(y1-y0)/(H*(1-myTop-myBot))),zz=Math.max(1,Math.min(z,need>0?1/need:z)),w=W/zz,h=H/zz;
+  var x=Math.max(0,Math.min(W-w,(x0+x1)/2-w/2)),y=Math.max(0,Math.min(H-h,y0-myTop*h-((h*(1-myTop-myBot))-(y1-y0))/2));
+  return {x:x,y:y,w:w,h:h,z:zz}}
+function midRelVert(me,c,q){   // platform BL-057: only outline ahead of the golfer and within 40 m of the line to the green centre
+  var gx=c[0]-me[0],gy=c[1]-me[1],L=Math.hypot(gx,gy);if(L<1)return true;var ux=gx/L,uy=gy/L,dx=q[0]-me[0],dy=q[1]-me[1],t=dx*ux+dy*uy,lat=Math.abs(-dx*uy+dy*ux);return t>=-5&&t<=L+30&&lat<=40}
+function midPoints(n,hd,me,r){   // ground points (hole UV, metres) the Mid-Hole frame must contain
+  var h=hd.hole,c=h.centerUV,reach=Math.min(MID_REACH_YD,0.6*h.lineLen/YD);   // short holes (par 3s): the last 60% of the hole
+  var near=S.me&&r&&r.onCourse&&r.center<=reach,a=near?me:h.alongFromGreen(reach),pts=[a].concat(h.green);
+  var from=near?r.center:reach;for(var y=from;y>0;y-=15){var q=h.alongFromGreen(y);if(q)pts.push(q)}
+  if(S.me&&r&&r.onCourse){var lim=hzLimitYd(n,hd);
+    h.hazards(me,{corridor_m:RULE.corridor_m,max:Infinity}).forEach(function(z){if(z.reach/YD>lim||(!near&&z.carry/YD<=MID_SKIP_CARRY_YD))return;var f=h.feats.filter(function(x){return x.id===z.id})[0];
+      if(f)f.uv.forEach(function(q){if(midRelVert(me,c,q))pts.push(q)})})}
+  return pts}
+function midHiddenFrac(){   // part of the picture under the advisor bar / tab bar on this phone (iPhone SE to 15 Pro Max), plus a 4% margin
+  var st=$('stage').getBoundingClientRect(),ab=$('adv'),tb=document.querySelector('.tabs'),lim=innerHeight;
+  if(ab&&!ab.hidden)lim=Math.min(lim,ab.getBoundingClientRect().top);else if(tb)lim=Math.min(lim,tb.getBoundingClientRect().top);
+  return st.height>0?Math.max(0.04,Math.min(0.5,(st.bottom-lim)/st.height+0.04)):0.14}
 function midBox(n,hd,v,me,r){
-  var zb=zoomTarget(n,hd,v,me,r),z=Math.max(MID_Z,S.zoom&&S.zoom.z||1);
-  var reach=Math.min(MID_REACH_YD,0.6*hd.hole.lineLen/YD);   // short holes (par 3s): frame the last 60% of the hole
-  var a=S.me&&r&&r.onCourse&&r.center<=reach?me:hd.hole.alongFromGreen(reach);
-  var g=v.V.project(hd.hole.centerUV[0],hd.hole.centerUV[1]),m=a&&v.V.project(a[0],a[1]);
-  if(!g)return zb;var b=PFly.zoomBox(v.width,v.height,z,g,m);return b.z>1?b:null;
+  var zb=zoomTarget(n,hd,v,me,r);
+  var pts=midPoints(n,hd,me,r).map(function(q){return v.V.project(q[0],q[1])});
+  var b=frameBox(v.width,v.height,MID_Z_MAX,pts,0.10,0.06,midHiddenFrac());
+  if(zb&&zb.z>1&&(!b||zb.z>b.z))return zb;   // closer than the mid frame: the existing approach zoom wins
+  return b&&b.z>1?b:null;
 }
 /* Yards from a point to the NEAREST EDGE of the green (0 on the green), using the same green outline and
    flat-earth metres as the GPS engine (PCaddie.xy). Used only for the zoom; front/centre/back are untouched. */
@@ -509,7 +545,9 @@ var presetList=[];
 function simToTee(n,d){var tee=R?R.tee:prefs.tee,mt=d&&mappedTee(d,tee,n),p=null;   // v5.10.0: selected tee box of this hole (else the start of the playing line)
   if(d){renderPresets(d);p=mt?presetList[0]:null}
   if(!p&&C.hole_paths[n])p={ll:C.hole_paths[n][0],src:'SIMULATED at the start of the mapped playing line — not a specific tee'};
-  if(p){S.me=p.ll;S.meLabel=p.src;S.acc=null;S.target=null;setStatus(p.src+'. This is not your actual location.','warn')}}
+  if(p){S.me=p.ll;S.meLabel=p.src;S.acc=null;S.target=null;simStatus(p,n)}}
+/* v5.11.0: the header already says SIMULATED, so no status line for an ordinary simulated position. Only the missing-tee warning stays. */
+function simStatus(p,n){if(p&&/not a specific tee/.test(p.src))setStatus((R?R.tee:prefs.tee)+' tee not mapped on Hole '+(n||hole())+': simulated start is the beginning of the playing line, not a tee.','warn');else setStatus('')}
 function renderPresets(hd){
   var n=hole(),tee=R?R.tee:prefs.tee,list=[],note='';
   if(hd){
@@ -535,11 +573,11 @@ function renderPresets(hd){
 }
 $('simBtn').onclick=function(){S.simOpen=!S.simOpen;if(S.simOpen)setTap('me');renderPresets(S.hd&&S.hd.n===hole()?S.hd.data:null)};
 $('presets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=presetList[+b.dataset.i];
-  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setTap('me');setStatus(p.src+'. This is not your actual location.','warn');render()});
+  if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setTap('me');simStatus(p);render()});
 $('stage').addEventListener('click',function(e){
   var hd=S.hd&&S.hd.data;if(!hd||!S.me)return;var vv=hd.views[S.view],r=$('stage').getBoundingClientRect(),bx=S.box||{x:0,y:0,w:vv.width,h:vv.height},x=bx.x+(e.clientX-r.left)/r.width*bx.w,y=bx.y+(e.clientY-r.top)/r.height*bx.h;
   var uv=vv.V.unproject(x,y);if(!uv)return;
-  if(S.tapMode==='me'){if(gps.wanted())gps.stop(true);S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus(S.meLabel+'.','warn')}else S.target=uv;
+  if(S.tapMode==='me'){if(gps.wanted())gps.stop(true);S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus('')}else S.target=uv;
   render()});
 function setTap(m){S.tapMode=m;$('mMe').classList.toggle('on',m==='me');$('mTarget').classList.toggle('on',m!=='me')}   // v5.9.0: Simulation selects Move Me
 $('mTarget').onclick=function(){setTap('target')};
@@ -552,7 +590,7 @@ $('nextView').onclick=function(){var c=curView();S.viewManual=true;
   else if(c==='approach')setTab('green');else{S.view='tee';S.mid=false;setTab('fly')}};
 
 // ---------- GPS (V2.3.1 behaviour via PCaddie.Gps)
-function setStatus(t,k){var el=$('gpsStatus');el.textContent=t;el.className='status '+(k||'')}
+function setStatus(t,k){var el=$('gpsStatus');el.textContent=t;el.className='status '+(k||'');el.hidden=!t}   // v5.11.0: empty = no box
 var AUTO_HOLE_ENABLED=false;
 var gps=new K.Gps(store,{
   onFix:function(pt,acc){S.mode='live';S.me=pt;S.acc=acc;S.meLabel='';
@@ -742,7 +780,7 @@ $('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): fro
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
-window.__play={hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
 if(gps.st.on){gps.st.on=false;store.set('gps',gps.st)}   // v5.9.0: every load / reload starts with GPS OFF
 window.addEventListener('pageshow',function(e){if(e.persisted&&gps.wanted())gps.stop(true)});   // reopened from the back/forward cache: OFF
