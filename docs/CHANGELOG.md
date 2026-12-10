@@ -3,7 +3,7 @@
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
 ## v5.15.0 test: automatic Mid-Hole (owner thresholds), test release, 10 Dec 2026
-Built on v5.14.0 (branch `v5.14-test` 1eba63d). New path /play-advisor-test-v5.15/ (v5.9.0 to v5.14.0 untouched). Published 10 Dec at the owner's request. Not approved for daily use; no production promotion.
+Built on v5.14.0 (branch `v5.14-test` 1eba63d). New path /play-advisor-test-v5.15/ (v5.9.0 to v5.14.0 untouched). Published 10 Dec at the owner's request: gh-pages 2dc6934 (Pages deployment succeeded; only the new folder added). Not approved for daily use; no production promotion.
 - **Automatic view (owner, 10 Dec):** centre yardage over 300 = Tee View, 200 to 300 = Mid-Hole, under 200 = Approach (was: over 200 Tee View, otherwise Approach; Mid-Hole manual only). Par 3s stay in Tee View (unchanged; their approach zoom by edge distance still applies). One function `autoViewFor` for simulated and live positions.
 - **No flipping on GPS jitter:** live GPS keeps the showing view until the golfer is 10 yd past a boundary (Tee View holds to 290, Mid-Hole holds to 310 and to 190, Approach holds to 210). Simulated taps switch exactly at 300 and 200.
 - **Kept:** v5.14.0 button sync (button = view on screen), manual choice holds for the hole, new hole opens in Tee View until the player moves, startup default, zoom curve, ZOOM_STEP, Mid-Hole framing (215 yd, 2.2x, 100 yd), slope/elevation maps, analytics, storage.
