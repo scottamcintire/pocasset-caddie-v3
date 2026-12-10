@@ -40,7 +40,7 @@ const startRound=async pg=>{if(await pg.evaluate(()=>document.getElementById('te
  await T.pg.goto(BASE);await startRound(T.pg);let s=await appState(T.pg);
  ok('0 shipped page is configured for the owner\'s GoatCounter account ai-caddie',/AICADDIE_ANALYTICS=\{account:'ai-caddie',course:'pocasset'/.test(fs.readFileSync(path.join(PLAY,'index.html'),'utf8')),null);
  ok('1 no account configured: GoatCounter script never requested, no hits, app starts normally',T.scriptReq.length===0&&T.hits.length===0&&s.ga.state==='off'&&/no account/.test(s.ga.reason)&&appOK(s),{s,r:T.scriptReq,h:T.hits});
- ok('1b version label (current build v5.14.0) and privacy disclosure in Course information',await T.pg.evaluate(()=>/V3 test v5\.14\.0 · play the round/.test(document.querySelector('.brand small').textContent)&&/GoatCounter/.test(document.getElementById('privacy').textContent)&&/never sends GPS positions, scores, profiles, names, emails or device identifiers/.test(document.getElementById('privacy').textContent)&&!!document.getElementById('gcSkip')),null);
+ ok('1b version label (current build v5.15.0) and privacy disclosure in Course information',await T.pg.evaluate(()=>/V3 test v5\.15\.0 · play the round/.test(document.querySelector('.brand small').textContent)&&/GoatCounter/.test(document.getElementById('privacy').textContent)&&/never sends GPS positions, scores, profiles, names, emails or device identifiers/.test(document.getElementById('privacy').textContent)&&!!document.getElementById('gcSkip')),null);
  await T.ctx.close();
  // ---- 2 real visitor on the published host
  T=await open(b,{account:'testacct',webdriver:false,gc:'ok'});

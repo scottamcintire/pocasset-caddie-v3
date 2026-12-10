@@ -2,6 +2,15 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v5.15.0 test: automatic Mid-Hole (owner thresholds), test release, 10 Dec 2026
+Built on v5.14.0 (branch `v5.14-test` 1eba63d). New path /play-advisor-test-v5.15/ (v5.9.0 to v5.14.0 untouched). Published 10 Dec at the owner's request. Not approved for daily use; no production promotion.
+- **Automatic view (owner, 10 Dec):** centre yardage over 300 = Tee View, 200 to 300 = Mid-Hole, under 200 = Approach (was: over 200 Tee View, otherwise Approach; Mid-Hole manual only). Par 3s stay in Tee View (unchanged; their approach zoom by edge distance still applies). One function `autoViewFor` for simulated and live positions.
+- **No flipping on GPS jitter:** live GPS keeps the showing view until the golfer is 10 yd past a boundary (Tee View holds to 290, Mid-Hole holds to 310 and to 190, Approach holds to 210). Simulated taps switch exactly at 300 and 200.
+- **Kept:** v5.14.0 button sync (button = view on screen), manual choice holds for the hole, new hole opens in Tee View until the player moves, startup default, zoom curve, ZOOM_STEP, Mid-Hole framing (215 yd, 2.2x, 100 yd), slope/elevation maps, analytics, storage.
+- **Known limitation (framing unchanged, owner decision needed):** the Mid-Hole frame starts at 215 yd (Falmouth method), so between about 250 and 300 yd the golfer's dot is outside the frame on 9 of 14 par 4/5 holes; and just under 200 yd the Approach camera (about 110 yd out) is ahead of the golfer, so no dot (as since v5.2.0).
+- Tests (cloud, Chromium iPhone 13 emulation, simulated geolocation): **new test_v515 16/16** (bands on all 18 holes forward and backward, simulated and live; par 5 Hole 1, par 4 Hole 5, par 3 Hole 3 sequences; taps on the picture; manual cycle and hold; next hole; jitter at 300 and 200; exact simulated thresholds; constants unchanged); also 16/16 and test_v513 (`TEST_VER=5.15.0`) 22/22 against the published folder. test_v5121 25/25, test_v512 19/19, test_v511 22/22, test_v510 21/21, test_v59 37/37, test_zoom 202/202, test_advisor 132/132. test_v514 is superseded (its rule is v5.14.0's; still passes on the v5.14 folder). Version checks updated in test_v59 (5f), test_v511 (1c), test_v5121 (1b).
+- Rollback checkpoint: `rollback/v5.14.0-src` (1eba63d) / `rollback/v5.14.0-pages` (dcd1960). Rollback of v5.15.0: delete `play-advisor-test-v5.15/`.
+
 ## v5.14.0 test: view button always names the view on screen (Tee/Mid-Hole/Approach sync fix, test release, 10 Dec 2026)
 Built on v5.13.0 (branch `v5.13-test` 88f8acb). New path /play-advisor-test-v5.14/ (v5.9.0 to v5.13.0 untouched). Published 10 Dec with owner approval: gh-pages dcd1960 (only the new folder added). Not approved for daily use; no production promotion.
 - **Owner report (10 Dec):** with a simulated position, tapping along the fairway changed the picture but the button above it kept saying "Mid".

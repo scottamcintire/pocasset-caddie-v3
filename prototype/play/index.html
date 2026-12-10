@@ -144,7 +144,7 @@ main{min-height:calc(100svh - 260px)}
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.14.0 · play the round</small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.15.0 · play the round</small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -390,7 +390,23 @@ function renderReadout(){
    always come from the same state. Thresholds and zoom unchanged. */
 function resolveView(n,r){
   var tf=S.viewManual?null:S.tf;if(tf&&tf.n===n){if(tf.me===undefined)tf.me=S.me&&S.me.join();if((S.me&&S.me.join())!==tf.me)S.tf=null}else S.tf=null;   // v5.10.0: a new hole opens in Tee View until the player moves
-  if(S.tf){S.view='tee';S.mid=false}else if(!S.viewManual&&r&&r.onCourse){S.view=(PARS[n-1]===3||r.center>200)?'tee':'approach';S.mid=false}
+  if(S.tf||S.viewManual){S.autoView=null;if(S.tf){S.view='tee';S.mid=false}return}
+  if(!(r&&r.onCourse))return;
+  var a=autoViewFor(n,r.center,S.mode==='live'?S.autoView:null);S.autoView=a;S.view=a==='approach'?'approach':'tee';S.mid=a==='mid';
+}
+/* v5.15.0 automatic view with Mid-Hole (owner, 10 Dec 2026): centre yardage (the header's, V2.3.1 engine) over 300 = Tee View,
+   200 to 300 = Mid-Hole, under 200 = Approach. Par 3s stay in Tee View (unchanged rule). Same function for simulated and live
+   positions. Live GPS only: once a view is showing, it is kept until the golfer is AUTO_HYST_YD past a boundary, so GPS jitter
+   around 300 or 200 yd does not flip the picture (a simulated tap applies exactly). Zoom levels and framing unchanged. */
+var AUTO_TEE_YD=300,AUTO_APP_YD=200,AUTO_HYST_YD=10;
+function autoViewFor(n,c,cur){
+  if(PARS[n-1]===3)return 'tee';
+  var v=c>AUTO_TEE_YD?'tee':c>=AUTO_APP_YD?'mid':'approach',H=AUTO_HYST_YD;
+  if(cur==='tee'&&v==='mid'&&c>AUTO_TEE_YD-H)v='tee';
+  else if(cur==='mid'&&v==='tee'&&c<=AUTO_TEE_YD+H)v='mid';
+  else if(cur==='mid'&&v==='approach'&&c>=AUTO_APP_YD-H)v='mid';
+  else if(cur==='approach'&&v==='mid'&&c<AUTO_APP_YD+H)v='approach';
+  return v;
 }
 function meUV(hd){return S.me?hd.hole.frame.toUV(S.me[0],S.me[1]):null}
 function renderFly(){
@@ -820,7 +836,7 @@ $('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): fro
  '<b>Green Slope view (experimental):</b> slope % is derived from the green-reading contours calibrated with 2021 USGS lidar, not surveyed. Resolution is about 1 m, a spot near a threshold may show the neighbouring colour, and the outer edges are partly estimated. Lower confidence on Holes 2, 4, 6, 10 and 15 (weaker calibration). The Elevation view is the approved map. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
-window.__play={mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={autoViewFor:autoViewFor,resolveView:resolveView,mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
 if(gps.st.on){gps.st.on=false;store.set('gps',gps.st)}   // v5.9.0: every load / reload starts with GPS OFF
 window.addEventListener('pageshow',function(e){if(e.persisted&&gps.wanted())gps.stop(true)});   // reopened from the back/forward cache: OFF
@@ -841,7 +857,7 @@ startupDefaults();
   if(A){A.onnotice=function(t){cb.checked=ex();toast(t)};if(A.notice)A.onnotice(A.notice)}}catch(e){}})();
 if(!R)openTee('start');
 render();
-/* v5.13.0 offline: a service worker scoped to this test folder only (sw.js beside index.html, cache names pcv3-v5140-*),
+/* v5.13.0 offline: a service worker scoped to this test folder only (sw.js beside index.html, cache names pcv3-v5150-*),
    caching the app, both green map sets (slope and elevation) and the flyovers. Not registered when sw.js is absent. */
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
