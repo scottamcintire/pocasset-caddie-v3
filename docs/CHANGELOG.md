@@ -2,6 +2,15 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v5.16.0 test: button names the next view; Mid-Hole is called Fairway (test release, 10 Dec 2026)
+Built on v5.15.0 (branch `v5.15-test` 36343f3). New path /play-advisor-test-v5.16/ (v5.9.0 to v5.15.0 untouched). Published 10 Dec at the owner's request. Not approved for daily use; no production promotion.
+- **Owner (10 Dec):** the view button between Prev and Next names the view the next tap opens: Tee View → "Fairway", Fairway → "Approach", Approach → "Green", Green (and Score) → "Tee". Replaces the v5.14.0 "view on screen" label; cycle unchanged.
+- **Mid-Hole → Fairway** on screen (button label and aria-label; no other on-screen text used the name). Code names unchanged (`S.mid`, `midBox`).
+- **Sync kept:** the label is still written last in every render, so an automatic switch (simulation or live GPS) updates it at once. Green opens only by tapping (no code path opens it automatically; tested).
+- **Unchanged:** thresholds (300/200 yd), 10 yd live-GPS hold, manual choice, zoom levels, Fairway framing, slope/elevation maps, analytics, scoring, startup default.
+- Tests (cloud, Chromium iPhone 13 emulation, simulated geolocation): **new test_v516 18/18** (test_v515's 16 checks with the next-view labels, plus Green never opens automatically on Holes 1/3/5 simulated and live, and no "Mid-Hole" in text, aria-labels or titles); also 18/18 and test_v513 (`TEST_VER=5.16.0`) 22/22 against the published folder. test_v5121 25/25, test_v512 19/19, test_v511 22/22, test_v510 21/21, test_v59 37/37, test_zoom 202/202, test_advisor 132/132, test_tools 5/5. Label/version checks updated in test_v59 (5f, 12, 12b, 14), test_v510 (A), test_v511 (1c), test_v512 (3), test_v5121 (1b). test_v514/test_v515 superseded (their labels are v5.14/v5.15's; they still describe those folders).
+- Rollback checkpoint: `rollback/v5.15.0-src` (36343f3) / `rollback/v5.15.0-pages` (2dc6934). Rollback of v5.16.0: delete `play-advisor-test-v5.16/`.
+
 ## v5.15.0 test: automatic Mid-Hole (owner thresholds), test release, 10 Dec 2026
 Built on v5.14.0 (branch `v5.14-test` 1eba63d). New path /play-advisor-test-v5.15/ (v5.9.0 to v5.14.0 untouched). Published 10 Dec at the owner's request: gh-pages 2dc6934 (Pages deployment succeeded; only the new folder added). Not approved for daily use; no production promotion.
 - **Automatic view (owner, 10 Dec):** centre yardage over 300 = Tee View, 200 to 300 = Mid-Hole, under 200 = Approach (was: over 200 Tee View, otherwise Approach; Mid-Hole manual only). Par 3s stay in Tee View (unchanged; their approach zoom by edge distance still applies). One function `autoViewFor` for simulated and live positions.

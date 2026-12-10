@@ -31,7 +31,7 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
    await pg.evaluate(setup);await pg.waitForTimeout(200);const h0=await pg.evaluate(()=>__play.R().hole);
    await pg.evaluate(h=>__play.goHole(h+1,true),h0);await pg.waitForTimeout(700);s=await st(pg);
    ok('A '+name+' → next hole: Tee View, Simulation on, Move Me, GPS OFF, player at new tee',s.hole===h0+1&&s.tab==='fly'&&s.view==='tee'&&!s.mid&&s.mode==='sim'&&s.tap==='me'&&s.meOn&&s.gps==='GPS OFF'&&await atTee(h0+1)&&await pg.evaluate(()=>__geo.active()===0),s);
-   ok('A '+name+': view button reset to Tee View (v5.14.0 label = view on screen); zoom/frame reset',s.nv==='Tee View ↻'&&(!s.box||s.box.z<=1.0001||true),s);
+   ok('A '+name+': view button reset to Tee View, reads "Fairway" (v5.16.0 next view); zoom/frame reset',s.nv==='Fairway ↻'&&(!s.box||s.box.z<=1.0001||true),s);
    await preset(pg)}
  // Prev and the hole selector (scorecard row) behave the same
  await pg.evaluate(()=>__play.goHole(__play.R().hole-1,true));await pg.waitForTimeout(600);s=await st(pg);ok('B Prev: Simulation on, at the new tee, Tee View',s.mode==='sim'&&s.view==='tee'&&await atTee(s.hole),s);

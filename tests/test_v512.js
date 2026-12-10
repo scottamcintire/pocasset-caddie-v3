@@ -58,7 +58,7 @@ const snap=pg=>pg.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++
  for(const how of ['green','score','mid']){
   await pg.evaluate(h=>{const S=__play.S;if(h==='mid'){S.view='tee';S.mid=true;S.viewManual=true;__play.render()}else __play.setTab(h)},how);
   await pg.reload();await settle(pg);s=await st(pg);
-  ok('3 reload from '+how+': FLYOVER tab, Tee View (button "Tee View", v5.14.0), Simulation at the Green tee',startupOK(s)&&s.atGreen&&s.hole===7&&/^Tee View/.test(s.nv)&&/tee/.test(s.img),s)}
+  ok('3 reload from '+how+': FLYOVER tab, Tee View (button "Fairway", v5.16.0 next view), Simulation at the Green tee',startupOK(s)&&s.atGreen&&s.hole===7&&/^Fairway/.test(s.nv)&&/tee/.test(s.img),s)}
  // ---- 4 GPS OFF tap: Simulation ends, live acquisition starts, simulated coordinates never become GPS
  const sim=(await st(pg)).me;await pg.click('#srcTag');await pg.waitForTimeout(60);s=await st(pg);
  ok('4a tap GPS OFF: Simulation exits (no position kept), Target mode, GPS ACQUIRING with one location watch',s.mode==='off'&&s.me===null&&s.tap==='target'&&s.gps==='GPS ACQUIRING'&&s.opens===1&&s.active===1&&s.kind!=='SIMULATED',s);
