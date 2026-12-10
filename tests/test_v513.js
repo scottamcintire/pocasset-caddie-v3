@@ -8,7 +8,9 @@ const ROOT=path.resolve(__dirname,'..'),PLAY=process.env.PLAY_DIR?path.resolve(p
 const FIX=fs.readFileSync(path.join(__dirname,'fixtures','goatcounter','count.v5.js'));
 // v5.14.0: TEST_VER=5.14.0 runs the same checks for a later folder (default 5.13.0, unchanged)
 const VER=process.env.TEST_VER||'5.13.0',VS=VER.split('.').slice(0,2).join('.'),VT=VER.replace(/\./g,''),VRE=VER.replace(/\./g,'\\.');
-const SCOPE='/pocasset-caddie-v3/play-advisor-test-v'+VS+'/',BASE='https://scottamcintire.github.io'+SCOPE;
+// production folder: TEST_SCOPE=/pocasset-caddie-v3/play-advisor-test/ TEST_CACHE=prod-v5160
+const CT=process.env.TEST_CACHE||('v'+VT);
+const SCOPE=process.env.TEST_SCOPE||('/pocasset-caddie-v3/play-advisor-test-v'+VS+'/'),BASE='https://scottamcintire.github.io'+SCOPE;
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const file=u=>{let f=path.join(PLAY,decodeURIComponent(u.split('?')[0].split('#')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');return fs.existsSync(f)?f:null};
 let fails=0,n=0;const ok=(name,pass,d)=>{n++;if(!pass)fails++;console.log((pass?'PASS ':'FAIL ')+name+(pass?'':' '+String(JSON.stringify(d)).slice(0,700)))};
@@ -99,7 +101,7 @@ const COURSE=(()=>{const js=fs.readFileSync(path.join(PLAY,'course.js'),'utf8');
  const all=[];(function w(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);if(fs.statSync(p).isDirectory())w(p);else all.push(path.relative(PLAY,p).split(path.sep).join('/'))}})(PLAY);
  const need=all.filter(f=>f!=='sw.js'&&f!=='index.html');
  ok('5a sw.js lists every file of the folder for offline use, including all 18 elevation and all 18 slope greens',!!sw&&A.includes('./')&&need.every(f=>A.includes(f))&&COURSE.green_images.every(f=>A.includes(f))&&COURSE.green_images.every(f=>A.includes(f.replace('_Green_','_Slope_'))),{missing:need.filter(f=>!A.includes(f))});
- ok('5b cache name pcv3-v5130-*, deletes only its own prefix, never pocasset-caddie-*; ignores cross-origin (GoatCounter) requests',new RegExp('^pcv3-v'+VT+'-[0-9a-f]{12}$').test(cache)&&new RegExp('PREFIX="pcv3-v'+VT+'-"').test(sw.replace(/\s/g,''))&&!/pocasset-caddie/.test(sw)&&/u\.origin!==location\.origin/.test(sw),cache);
+ ok('5b cache name pcv3-v5130-*, deletes only its own prefix, never pocasset-caddie-*; ignores cross-origin (GoatCounter) requests',new RegExp('^pcv3-'+CT+'-[0-9a-f]{12}$').test(cache)&&new RegExp('PREFIX="pcv3-'+CT+'-"').test(sw.replace(/\s/g,''))&&!/pocasset-caddie/.test(sw)&&/u\.origin!==location\.origin/.test(sw),cache);
  const mb=all.reduce((s,f)=>s+fs.statSync(path.join(PLAY,f)).size,0)/1e6;
  console.log('   offline cache size: '+mb.toFixed(1)+' MB in '+A.length+' entries');
  // ---- 6 real offline: service worker installed, network cut, reload, both map sets on all 18 holes

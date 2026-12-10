@@ -5,9 +5,9 @@
 // the integration treats as automation; the "real visitor" contexts override it to false on purpose.
 // node tests/test_v5121.js   (Playwright, iPhone 13)
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const ROOT=path.resolve(__dirname,'..'),PLAY=path.join(ROOT,'prototype','play'),PORT=8877;
+const ROOT=path.resolve(__dirname,'..'),PLAY=process.env.PLAY_DIR?path.resolve(process.env.PLAY_DIR):path.join(ROOT,'prototype','play'),PORT=8877;
 const FIX=fs.readFileSync(path.join(__dirname,'fixtures','goatcounter','count.v5.js'));
-const BASE='https://scottamcintire.github.io/pocasset-caddie-v3/play-advisor-test-v5.12/';
+const SCOPE=process.env.TEST_SCOPE||'/pocasset-caddie-v3/play-advisor-test-v5.12/',BASE='https://scottamcintire.github.io'+SCOPE;   // PLAY_DIR/TEST_SCOPE: run against another folder
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const file=u=>{let f=path.join(PLAY,decodeURIComponent(u.split('?')[0].split('#')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');return fs.existsSync(f)?f:null};
 const srv=http.createServer((q,res)=>{const f=file(q.url);if(!f){res.writeHead(404);return res.end()}res.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)}).listen(PORT);
@@ -21,7 +21,7 @@ const appOK=s=>s.mode==='sim'&&s.gps==='GPS OFF'&&num(s.F)&&num(s.C)&&num(s.B)&&
 async function open(b,opts){
   const ctx=await b.newContext({...devices['iPhone 13']});const hits=[],scriptReq=[],errs=[];
   if(opts.webdriver===false)await ctx.addInitScript(()=>Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false}));
-  await ctx.route('https://scottamcintire.github.io/**',r=>{const u=new URL(r.request().url());const f=file(u.pathname.replace('/pocasset-caddie-v3/play-advisor-test-v5.12/','/'));
+  await ctx.route('https://scottamcintire.github.io/**',r=>{const u=new URL(r.request().url());const f=file(u.pathname.replace(SCOPE,'/'));
     if(!f)return r.fulfill({status:404,body:''});let body=fs.readFileSync(f);
     if(path.basename(f)==='index.html')body=Buffer.from(body.toString().replace(/account:'[a-z0-9-]*'/,"account:'"+(opts.account||'')+"'"));
     r.fulfill({status:200,headers:{'content-type':MIME[path.extname(f)]||'application/octet-stream'},body})});
@@ -49,7 +49,7 @@ const startRound=async pg=>{if(await pg.evaluate(()=>document.getElementById('te
  await T.pg.waitForTimeout(300);s=await appState(T.pg);
  ok('2a script loaded with SRI (count.v5.js), analytics on, app state normal',T.scriptReq.length===1&&/count\.v5\.js$/.test(T.scriptReq[0])&&s.ga.state==='on'&&appOK(s),{s,r:T.scriptReq});
  let v=views(T.hits);
- ok('2b exactly one page view per open, sent to https://testacct.goatcounter.com/count with the course path and title',v.length===1&&T.hits.every(u=>u.startsWith('https://testacct.goatcounter.com/count?'))&&v[0].p==='/pocasset-caddie-v3/play-advisor-test-v5.12/'&&/Pocasset/.test(v[0].t),T.hits);
+ ok('2b exactly one page view per open, sent to https://testacct.goatcounter.com/count with the course path and title',v.length===1&&T.hits.every(u=>u.startsWith('https://testacct.goatcounter.com/count?'))&&v[0].p===SCOPE&&/Pocasset/.test(v[0].t),T.hits);
  ok('2c only GoatCounter\'s standard fields are sent (path, title, referrer, screen width, bot flag, query, nonce): no GPS, scores, profile or identifiers',T.hits.map(q).every(x=>Object.keys(x).every(k=>['p','t','r','s','b','q','e','rnd'].includes(k)))&&!T.hits.some(u=>/lat|lon|score|strokes|tee=|name|mail|uid|\d{2}\.\d{4}/i.test(decodeURIComponent(new URL(u).search))),T.hits);
  const before=T.hits.length;
  await T.pg.click('#next');await settle(T.pg);await T.pg.click('#next');await settle(T.pg);await T.pg.click('#prev');await settle(T.pg);
