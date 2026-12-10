@@ -3,7 +3,7 @@
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
 ## v5.16.0 test: button names the next view; Mid-Hole is called Fairway (test release, 10 Dec 2026)
-Built on v5.15.0 (branch `v5.15-test` 36343f3). New path /play-advisor-test-v5.16/ (v5.9.0 to v5.15.0 untouched). Published 10 Dec at the owner's request. Not approved for daily use; no production promotion.
+Built on v5.15.0 (branch `v5.15-test` 36343f3). New path /play-advisor-test-v5.16/ (v5.9.0 to v5.15.0 untouched). Published 10 Dec at the owner's request: gh-pages 5ff1227 (only the new folder added). Not approved for daily use; no production promotion.
 - **Owner (10 Dec):** the view button between Prev and Next names the view the next tap opens: Tee View → "Fairway", Fairway → "Approach", Approach → "Green", Green (and Score) → "Tee". Replaces the v5.14.0 "view on screen" label; cycle unchanged.
 - **Mid-Hole → Fairway** on screen (button label and aria-label; no other on-screen text used the name). Code names unchanged (`S.mid`, `midBox`).
 - **Sync kept:** the label is still written last in every render, so an automatic switch (simulation or live GPS) updates it at once. Green opens only by tapping (no code path opens it automatically; tested).
