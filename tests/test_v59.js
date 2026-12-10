@@ -46,7 +46,7 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
  await pg.click('#srcTag');await pg.evaluate(()=>__geo.fail(1));s=await st(pg);ok('5c permission denied: red GPS ERROR with iPhone help',s.gps==='GPS ERROR'&&/err/.test(s.cls)&&/permission denied/i.test(await pg.textContent('#gpsStatus')),s);
  await pg.click('#srcTag');s=await st(pg);ok('5d tap GPS ERROR retries (ACQUIRING)',s.gps==='GPS ACQUIRING'&&await pg.evaluate(()=>__geo.active()===1),s);
  await pg.click('#srcTag');ok('5e Start Live GPS button and Auto hole removed; header button only',await pg.evaluate(()=>!document.getElementById('gpsBtn')&&!document.getElementById('autoBtn')&&!document.getElementById('vTee')&&!/Start live GPS/i.test(document.body.innerText)));
- ok('5f version shown in the header',/v5\.13\.0/.test(await pg.textContent('.brand small')));
+ ok('5f version shown in the header',/v5\.14\.0/.test(await pg.textContent('.brand small')));
  await ctx.close();
 
  // 7-11. Simulation: Move Me by default; tap moves the player; Measure a Spot doesn't; GPS stays off
@@ -62,8 +62,8 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
 
  // 12-16. next-view cycle and Mid-Hole on all 18 holes
  const seq=[];for(let k=0;k<5;k++){s=await st(pg);seq.push([s.tab==='fly'?(s.view==='approach'?'approach':s.mid?'mid':'tee'):s.tab,s.nv]);await pg.click('#nextView');await pg.waitForTimeout(150)}
- ok('12 cycle: button always names the NEXT view (Tee → Mid-Hole → Approach → Green → Tee View)',JSON.stringify(seq)===JSON.stringify([['tee','Mid-Hole ↻'],['mid','Approach ↻'],['approach','Green ↻'],['green','Tee View ↻'],['tee','Mid-Hole ↻']]),seq);
- await pg.click('#tScore');ok('12b next-view button reachable on the Score tab',await pg.isVisible('#nextView')&&(await pg.textContent('#nextView'))==='Tee View ↻');await pg.click('#nextView');ok('12c from Score it returns to Tee View',(await st(pg)).tab==='fly');
+ ok('12 cycle Tee → Mid-Hole → Approach → Green → Tee View; v5.14.0: button names the view ON SCREEN',JSON.stringify(seq)===JSON.stringify([['tee','Tee View ↻'],['mid','Mid-Hole ↻'],['approach','Approach ↻'],['green','Green ↻'],['tee','Tee View ↻']]),seq);
+ await pg.click('#tScore');ok('12b next-view button reachable on the Score tab',await pg.isVisible('#nextView')&&(await pg.textContent('#nextView'))==='Score ↻');   /* v5.14.0: names the view on screen */await pg.click('#nextView');ok('12c from Score it returns to Tee View',(await st(pg)).tab==='fly');
  const H=[];for(let h=1;h<=18;h++){await pg.evaluate(h=>__play.goHole(h,true),h);await pg.waitForTimeout(450);await preset(pg);
   const t=await st(pg);await pg.click('#nextView');await pg.waitForTimeout(150);const m=await st(pg);
   const reg=await pg.evaluate(()=>{const S=__play.S,b=S.box;if(!b)return false;const v=__play.HD[__play.R().hole].views[S.view],vb=document.getElementById('ov').getAttribute('viewBox').split(' ').map(Number);
@@ -77,7 +77,7 @@ const tapUV=(pg,n,yd)=>pg.evaluate(([n,yd])=>{const P=__play,S=P.S,hd=P.HD[n],uv
  ok('13 all 18 holes: Tee → Mid-Hole (Tee picture framed, z>1, overlay registered to the same box, green in frame) → Approach → Green (heat map, correct hole) → Tee; yardage and recommendation present',H.every(x=>x.ok),H.filter(x=>!x.ok));
  console.log('   Mid-Hole zoom by hole: '+H.map(x=>x.h+':'+x.z).join(' '));
  await pg.evaluate(()=>__play.goHole(4,true));await pg.waitForTimeout(400);await preset(pg);await pg.click('#nextView');await pg.waitForTimeout(100);await pg.click('#next');await pg.waitForTimeout(450);s=await st(pg);
- ok('14 Next hole from Mid-Hole (v5.10.0): new hole and picture, Tee View, Simulation stays on, Move Me, player at the new tee, GPS OFF',s.hole===5&&!s.mid&&s.view==='tee'&&/hole05_/.test(s.img)&&s.mode==='sim'&&!!s.me&&s.tap==='me'&&s.meOn&&s.gps==='GPS OFF'&&s.nv==='Mid-Hole ↻',s);
+ ok('14 Next hole from Mid-Hole (v5.10.0): new hole and picture, Tee View, Simulation stays on, Move Me, player at the new tee, GPS OFF',s.hole===5&&!s.mid&&s.view==='tee'&&/hole05_/.test(s.img)&&s.mode==='sim'&&!!s.me&&s.tap==='me'&&s.meOn&&s.gps==='GPS OFF'&&s.nv==='Tee View ↻',s);   // v5.14.0 label = view on screen
 
  // 15. approach zoom unchanged (edge-distance formula) at 100 / 50 / 25 yd, in Approach view
  await pg.evaluate(()=>__play.goHole(2,true));await pg.waitForTimeout(400);await preset(pg,'150 yd out');
