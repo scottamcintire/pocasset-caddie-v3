@@ -6,6 +6,7 @@
 // Par 3 (3, 6, 12, 15), par 4 and par 5 holes; all 18 holes forward and backward, simulated and live (geolocation stand-in).
 // node tests/test_v516.js   (Playwright, iPhone 13). PLAY_DIR=<folder> optional.
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const VLABEL=process.env.TEST_LABEL||'V3 test v5.16.0';   // v6: TEST_LABEL='v6.0.0-alpha.1' re-targets the version check
 const ROOT=path.resolve(__dirname,'..'),PLAY=process.env.PLAY_DIR?path.resolve(process.env.PLAY_DIR):path.join(ROOT,'prototype','play'),PORT=8879;
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const srv=http.createServer((q,res)=>{let f=path.join(PLAY,decodeURIComponent(q.url.split('?')[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');
@@ -28,7 +29,7 @@ const settle=async pg=>{await pg.waitForFunction(()=>{const P=window.__play;if(!
  const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto('http://localhost:'+PORT+'/');await settle(pg);await pg.click('#teeGo').catch(()=>{});await settle(pg);
  let s=await st(pg);const html=fs.readFileSync(path.join(PLAY,'index.html'),'utf8');
- ok('0a version v5.16.0; startup default kept: Simulation at the tee, Tee View, button "Fairway ↻"',/V3 test v5\.16\.0/.test(await pg.textContent('.brand small'))&&s.mode==='sim'&&s.shown==='tee'&&synced(s),s);
+ ok('0a version '+VLABEL+'; startup default kept: Simulation at the tee, Tee View, button "Fairway ↻"',(await pg.textContent('.brand small')).indexOf(VLABEL)>=0&&s.mode==='sim'&&s.shown==='tee'&&synced(s),s);
  ok('0b zoom curve, ZOOM_STEP and Mid-Hole framing constants unchanged; thresholds 300/200, live hold 10 yd',await pg.evaluate(()=>JSON.stringify([200,150,100,75,60,50,30,10,0].map(y=>+PFly.zoomFor(y).toFixed(4))))===JSON.stringify([1,1,1.4444,1.6,1.8268,1.95,2.3,2.8,2.8])
    &&/var MID_REACH_YD=215,MID_Z_MAX=2\.2,MID_SKIP_CARRY_YD=100;/.test(html)&&/ZOOM_STEP=0\.1;/.test(html)&&/var AUTO_TEE_YD=300,AUTO_APP_YD=200,AUTO_HYST_YD=10;/.test(html));
  const YDS=[420,330,310,305,300,295,280,250,220,205,200,198,190,150,100,60,20];

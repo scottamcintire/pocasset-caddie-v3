@@ -3,3 +3,4 @@
 __pycache__/
 *.pyc
 site/
+tests/zz_v6_*.js

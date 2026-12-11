@@ -118,7 +118,7 @@
   };
 
   // ---------- storage: V3 keys only ----------
-  var PREFIX = 'pocasset_v3:';
+  var PREFIX = 'pocasset_v6a:';   // v6 ALPHA: own storage, never reads or writes v5.16.0 production (pocasset_v3_advtest:) or /play/ (pocasset_v3:)
   function Store(ls) { this.ls = ls; }
   Store.prototype.key = function (k) { if (!/^[a-z0-9_]+$/.test(k)) throw new Error('bad key'); return PREFIX + k; };
   Store.prototype.get = function (k) { try { return JSON.parse(this.ls.getItem(this.key(k))); } catch (e) { return null; } };

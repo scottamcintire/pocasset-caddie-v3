@@ -2,6 +2,12 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v6.0.0-alpha.1 TEST: v6 development baseline (11 Dec 2026, branch v6-dev; production untouched)
+- Branch `v6-dev` from `baseline/v5.16.0-approved-src` (9b0032a). Behaviour identical to v5.16.0. Changes: header "v6.0.0-alpha.1 · test" (fits iPhone SE on one line); `app/caddie.js` storage prefix `pocasset_v6a:` (never reads or writes production `pocasset_v3_advtest:` or /play/ `pocasset_v3:`); analytics course `pocasset-v6a` (same GoatCounter account `ai-caddie`).
+- Published `play-advisor-v6-alpha/` (gh-pages 2e01e09, only that folder added; Home Screen "Pocasset v6 Alpha"; `sw.js` by tools/make_sw.py, cache prefix renamed `pcv6-alpha1-`).
+- Tests: `tests/run_v6_alpha_suite.sh` (v5.x suites with the v6 names swapped): test_v516 18/18, test_v513 22/22, test_v5121 25/25, test_advisor 132/132, test_v59 37/37, test_v512 19/19, test_v511 22/22, test_v510 21/21, test_zoom 202 checks pass. `test_v516` takes `TEST_LABEL`.
+- Plan, audits and roadmap: ai-caddie-platform `docs/POCASSET_V6_PLAN.md`.
+
 ## v5.16.0 PRODUCTION: promoted to /play-advisor-test/ (owner approval, 10 Dec 2026)
 - Owner tested v5.16.0 and approved it for production; chose the daily-use address /play-advisor-test/ (decision card, 10 Dec). v5.16.0 is the new **protected approved baseline**; v5.9.0 is retired from daily use and kept as a rollback.
 - Published: gh-pages **03963b9** (only `play-advisor-test/` changed). Files = `play-advisor-test-v5.16/` except the app name "Pocasset Caddie" (as v5.9.0 had, so the Home Screen app keeps its name) and its own offline cache `pcv3-prod-v5160-*` (a separate prefix, so the production and test service workers never delete each other's caches). Storage prefix unchanged (`pocasset_v3_advtest:`), so rounds, scores, pins, tee, clubs/advisor settings, green view and the analytics exclusion carry over from v5.9.0.
