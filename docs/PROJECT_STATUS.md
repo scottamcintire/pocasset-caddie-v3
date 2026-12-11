@@ -3,7 +3,7 @@
 *Last updated: 16 Nov 2026. This file is the place to resume from on any computer or in any Claude session. Read it first, then HOLE_BUILD_STANDARD.md.*
 
 ## Pocasset v6 development (11 Dec 2026)
-- **v6 work happens on branch `v6-dev`** (from v5.16.0 `9b0032a`); test app v6.0.0-alpha.1 at https://scottamcintire.github.io/pocasset-caddie-v3/play-advisor-v6-alpha/ (gh-pages 2e01e09), storage `pocasset_v6a:`. Production v5.16.0 (`play-advisor-test/`) is never touched by v6 work. Plan: ai-caddie-platform `docs/POCASSET_V6_PLAN.md`. Tests: `PLAY_DIR=<alpha folder> sh tests/run_v6_alpha_suite.sh`. Publish = new folder only (copy build + `icons/`, 5 `<head>` lines, manifest name, then `tools/make_sw.py`).
+- **v6 work happens on branch `v6-dev`** (from v5.16.0 `9b0032a`); test app v6.0.0-alpha.1 at https://scottamcintire.github.io/pocasset-caddie-v3/play-advisor-v6-alpha/ (gh-pages 2e01e09), storage `pocasset_v6a:`. Production v5.16.0 (`play-advisor-test/`) is never touched by v6 work. Plan: ai-caddie-platform `docs/POCASSET_V6_PLAN.md`. Tests: `PLAY_DIR=<alpha folder> sh tests/run_v6_alpha_suite.sh`. Publish = new folder only (copy build + `icons/`, 5 `<head>` lines in index.html and welcome.html, manifest name, then `tools/make_sw.py`, rename cache prefix to `pcv6-<alpha>-`). **alpha.2 prototype** (simplified interface + onboarding): `/play-advisor-v6-alpha2/` and `/play-advisor-v6-alpha2/welcome.html` (gh-pages 03d87dd). Isolation: `SITE_DIR=<gh-pages checkout> node tests/test_v6_isolation.js`.
 
 ## Owner-approved baseline and current test (8 Dec 2026) — READ FIRST, do not rediscover
 **Baseline = "V3 TEST V5.9.0 · PLAY THE ROUND", the Pocasset app the owner uses and approves. Never overwrite it.**

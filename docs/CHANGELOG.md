@@ -2,6 +2,14 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v6.0.0-alpha.2 PROTOTYPE: simplified playing interface + onboarding (11 Dec 2026, branch v6-dev; production untouched)
+- `app/v6ui.js`: layout layer (remove the script tag to get the v5.16.0 layout): no bottom FLYOVER/GREEN/SCORE bar; header Score button (one tap; "Close score ✕"); Green via the view button; title/version and Course information in the Menu ("Holes" renamed Menu, adds My caddie profile). Engine, GPS, views, advisor, greens and scoring code unchanged.
+- `app/v6profile.js`: golfer profile `ai-caddie-platform/golfer-profile@1` (Falmouth format and mapping) from `aic_profile_v6a` → ADVISOR_CONFIG; Falmouth `#aicp=` link import. No profile = built-in settings.
+- `prototype/play_src/welcome.html`: welcome (guest / set up / sign in), simulated email-link and Google sign-in, bag, distances (driver-based suggestions in amber until confirmed), playing style, profile editing (`#profile`).
+- `tools/build_play.py` copies the v6 files; `tools/make_sw.py` keeps one offline copy per page (index, welcome).
+- Published `play-advisor-v6-alpha2/` (gh-pages 03d87dd; Pages deployment succeeded). Cache `pcv6-alpha2-`; storage `pocasset_v6a:` + `aic_profile_v6a`.
+- Tests: `V6_UI=1 V6_VER=6.0.0-alpha.2 V6_CACHE=alpha2 PLAY_DIR=<folder> sh tests/run_v6_alpha_suite.sh` — test_v516 18/18, test_v513 22/22, test_v5121 25/25, test_advisor 132/132, test_v59 37/37, test_v512 19/19, test_v511 22/22, test_v510 21/21, test_zoom 202 checks (layout checks adapted: tab clicks → setTab, bar flush with screen bottom, Course information via Menu). New `tests/test_v6_isolation.js` (SITE_DIR=<gh-pages checkout>) 12/12.
+
 ## v6.0.0-alpha.1 TEST: v6 development baseline (11 Dec 2026, branch v6-dev; production untouched)
 - Branch `v6-dev` from `baseline/v5.16.0-approved-src` (9b0032a). Behaviour identical to v5.16.0. Changes: header "v6.0.0-alpha.1 · test" (fits iPhone SE on one line); `app/caddie.js` storage prefix `pocasset_v6a:` (never reads or writes production `pocasset_v3_advtest:` or /play/ `pocasset_v3:`); analytics course `pocasset-v6a` (same GoatCounter account `ai-caddie`).
 - Published `play-advisor-v6-alpha/` (gh-pages 2e01e09, only that folder added; Home Screen "Pocasset v6 Alpha"; `sw.js` by tools/make_sw.py, cache prefix renamed `pcv6-alpha1-`).

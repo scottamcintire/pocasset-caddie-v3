@@ -21,7 +21,8 @@ self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf(PREFIX)===0&&k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var q=e.request,u=new URL(q.url);
   if(q.method!=='GET'||u.origin!==location.origin||u.pathname.indexOf(new URL('./',self.registration.scope).pathname)!==0)return;
-  if(q.mode==='navigate'){e.respondWith(fetch(q).then(function(r){if(r.ok){var c=r.clone();caches.open(CACHE).then(function(x){x.put('./',c)})}return r}).catch(function(){return caches.match('./',{cacheName:CACHE}).then(function(r){return r||caches.match(q)})}));return}
+  if(q.mode==='navigate'){var nk=/\\/$|\\/index\\.html$/.test(u.pathname)?'./':u.pathname;   // v6: each page (index, welcome) keeps its own offline copy
+    e.respondWith(fetch(q).then(function(r){if(r.ok){var c=r.clone();caches.open(CACHE).then(function(x){x.put(nk,c)})}return r}).catch(function(){return caches.match(nk,{cacheName:CACHE,ignoreSearch:true}).then(function(r){return r||caches.match('./',{cacheName:CACHE})})}));return}
   e.respondWith(caches.match(q,{ignoreSearch:true,cacheName:CACHE}).then(function(r){return r||fetch(q).then(function(n){if(n.ok){var c=n.clone();caches.open(CACHE).then(function(x){x.put(q,c)})}return n})}))});
 """ % {'v': sys.argv[2], 'c': json.dumps(cache), 'p': json.dumps('pcv3-%s-' % ver), 'a': json.dumps(assets)}
 open(os.path.join(d, 'sw.js'), 'w').write(js)

@@ -17,6 +17,9 @@ out = P('prototype', 'play')
 if os.path.exists(out): shutil.rmtree(out)
 os.makedirs(os.path.join(out, 'img')); os.makedirs(os.path.join(out, 'holes'))
 for f in ('geo.js', 'green.js', 'flyover.js', 'caddie.js', 'pinsheet.js', 'advisor.js', 'advisor_config.js', 'analytics.js'): shutil.copy2(P('app', f), os.path.join(out, f))
+# v6 (v6-dev): profile mapping, simplified layout layer and onboarding prototype
+for f in ('v6profile.js', 'v6ui.js'): shutil.copy2(P('app', f), os.path.join(out, f))
+shutil.copy2(P('prototype', 'play_src', 'welcome.html'), os.path.join(out, 'welcome.html'))
 # pdf.js for the pin-sheet upload (vendored, unmodified; checksums verified)
 VEN = P('vendor', 'pdfjs-6.2.108'); os.makedirs(os.path.join(out, 'vendor', 'pdfjs'))
 for line in open(os.path.join(VEN, 'SHA256SUMS')):
