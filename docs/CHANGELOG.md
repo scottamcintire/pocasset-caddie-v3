@@ -2,6 +2,10 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## Test-folder retirement (12 Dec 2026, owner approval; production untouched)
+- gh-pages 2325713: v6 alpha.1/alpha.2 and v5.10–v5.16 test folders replaced by a retired page (+ a worker that deletes only that folder's own caches and unregisters). alpha.3 is the sole v6 development version. Rollback `rollback/pre-test-folder-retirement-pages` (68b5e47), `rollback/v6.0.0-alpha.1-src`, `rollback/v6.0.0-alpha.2-src`.
+- New `tools/retire_test_folder.py`, `tests/test_retire_test_folders.js` (BEFORE_DIR/AFTER_DIR) 9/9.
+
 ## v6.0.0-alpha.3 PROTOTYPE: private profile, shared advisor, feature analytics (12 Dec 2026, branch v6-dev; production untouched)
 - BL-141: public `app/advisor_config.js` now holds Shot Advisor RULES only (clubs/preferences/hole_strategy empty); golfer distances come only from the private golfer-profile@1 (`aic_profile_v6a`, link import `#aicp=`). `v6profile.js` adds `course_strategy[<course>]` (exclude_clubs, per-hole rules) and wedge-name normalisation (`48°` → `48° Wedge`); with the owner profile the resulting config equals v5.16.0's clubs and preferences.
 - Guests with no profile see "Club advice: set up my caddie" (Menu/header) → welcome.html. welcome.html adds the 6-digit email code box (prototype only; no real auth).
