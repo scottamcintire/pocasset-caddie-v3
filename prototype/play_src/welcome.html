@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1a30">
 <title>Pocasset AI Caddie · Welcome (v6 prototype)</title>
-<!-- v6.0.0-alpha.2 PROTOTYPE: welcome, sign-in (simulated), bag, distances, preferences, profile editing.
+<!-- v6.0.0-alpha.3 PROTOTYPE: welcome, sign-in (simulated), bag, distances, preferences, profile editing.
      No account is created and nothing is sent anywhere: sign-in screens are mock-ups for the Supabase design
      (ai-caddie-platform docs/V6_ACCOUNTS_DESIGN.md). The profile is saved only on this phone, in the platform format
      ai-caddie-platform/golfer-profile@1 under the v6 test key aic_profile_v6a (never Falmouth's aic_profile_v1). -->
@@ -42,6 +42,8 @@ input[type=email],input[type=text]{width:100%;font-size:17px;padding:13px;border
 .wedge label{display:flex;gap:4px;align-items:center}.wedge input{width:52px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px}
 [hidden]{display:none!important}
 </style>
+<script>window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Pocasset v6 alpha',hosts:['scottamcintire.github.io']};</script>
+<script src="analytics.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -70,10 +72,13 @@ input[type=email],input[type=text]{width:100%;font-size:17px;padding:13px;border
 
   <section id="s-sent" data-step="1" hidden>
     <h2>Check your email</h2>
-    <p>We sent a sign-in link to <b id="sentTo"></b>. Open it on this phone.</p>
-    <div class="note"><b>Prototype:</b> nothing was sent. Tap below to continue as if you had opened the link.</div>
+    <p>We sent a sign-in link and a 6-digit code to <b id="sentTo"></b>.</p>
+    <p class="mut">On an iPhone Home Screen app the link may open in Safari instead: type the code here to stay in the app.</p>
+    <input type="text" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="letter-spacing:6px;text-align:center;font-size:22px">
+    <button class="btn" id="otpGo" disabled>Sign in with code</button>
+    <div class="note"><b>Prototype:</b> nothing was sent; any 6 digits continue. In v6: Supabase email OTP (code) and magic link from the same email.</div>
     <div class="grow"></div>
-    <button class="btn" id="linkOpened">Continue</button>
+    <button class="btn ghost" id="linkOpened">I opened the link instead</button>
   </section>
 
   <section id="s-bag" data-step="2" hidden>
@@ -128,6 +133,7 @@ input[type=email],input[type=text]{width:100%;font-size:17px;padding:13px;border
 </div>
 <script>
 (function(){'use strict';
+var AN=function(n){try{if(window.AICaddieAnalytics&&AICaddieAnalytics.event)AICaddieAnalytics.event(n)}catch(e){}};
 var KEY='aic_profile_v6a',SCHEMA='ai-caddie-platform/golfer-profile@1',$=function(i){return document.getElementById(i)};
 var CLUBS=[['Woods',['Driver','3-Wood','5-Wood','7-Wood']],['Hybrids',['3-Hybrid','4-Hybrid','5-Hybrid','6-Hybrid','7-Hybrid']],
   ['Irons',['3-Iron','4-Iron','5-Iron','6-Iron','7-Iron','8-Iron','9-Iron']],['Wedges',['PW','48° Wedge','50° Wedge','52° Wedge','54° Wedge','56° Wedge','58° Wedge','60° Wedge']]];
@@ -146,18 +152,21 @@ function show(id,noPush){if(!noPush&&cur!==id)hist.push(cur);document.querySelec
   $('back').style.visibility=hist.length?'visible':'hidden';$('skip').style.visibility=(id==='s-bag'||id==='s-dist'||id==='s-pref')&&!edit?'visible':'hidden';
   if(id==='s-bag')drawBag();if(id==='s-dist')drawDist();if(id==='s-pref')drawPref();if(id==='s-profile')drawHub();window.scrollTo(0,0)}
 $('back').onclick=function(){if(hist.length)show(hist.pop(),true)};
-$('skip').onclick=function(){location.href='index.html'};
-$('goSetup').onclick=function(){show('s-bag')};$('goSignin').onclick=function(){$('accTitle').textContent='Sign in';show('s-account')};
+$('skip').onclick=function(){AN('onboard-skip-'+({'s-bag':'bag','s-dist':'dist','s-pref':'style'}[cur]||'bag'));location.href='index.html'};
+$('guest').addEventListener('click',function(){AN('onboard-guest')});
+$('goSetup').onclick=function(){AN('onboard-start');show('s-bag')};$('goSignin').onclick=function(){$('accTitle').textContent='Sign in';show('s-account')};
 $('later').onclick=function(){show(edit?'s-profile':'s-bag')};
-$('sendLink').onclick=function(){var e=$('email').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('email').focus();return}$('sentTo').textContent=e;show('s-sent')};
-$('google').onclick=function(){alertNote('Prototype: Google sign-in is not connected yet.')};
-$('linkOpened').onclick=function(){show(edit?'s-profile':'s-bag')};
+$('sendLink').onclick=function(){var e=$('email').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('email').focus();return}$('sentTo').textContent=e;AN('auth-email-sent');show('s-sent')};
+$('google').onclick=function(){AN('auth-google');alertNote('Prototype: Google sign-in is not connected yet.')};
+$('linkOpened').onclick=function(){AN('auth-done');show(edit?'s-profile':'s-bag')};
+$('otp').oninput=function(){$('otp').value=$('otp').value.replace(/\D/g,'').slice(0,6);$('otpGo').disabled=$('otp').value.length!==6};
+$('otpGo').onclick=function(){AN('auth-code');AN('auth-done');show(edit?'s-profile':'s-bag')};
 function alertNote(t){var n=document.createElement('div');n.className='note';n.textContent=t;$(cur).appendChild(n);setTimeout(function(){n.remove()},3500)}
 function sortBag(){st.bag.sort(function(a,b){return ORDER.indexOf(a)-ORDER.indexOf(b)})}
 function drawBag(){$('bag').innerHTML=CLUBS.map(function(g){return '<div class="grp"><b>'+g[0]+'</b><div class="chips">'+g[1].map(function(c){return '<button class="chip'+(st.bag.indexOf(c)>=0?' on':'')+'" data-c="'+c+'">'+c.replace(' Wedge','°').replace('°°','°')+'</button>'}).join('')+'</div></div>'}).join('');
   $('bag').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){var c=b.dataset.c,i=st.bag.indexOf(c);if(i>=0)st.bag.splice(i,1);else if(st.bag.length<14)st.bag.push(c);sortBag();drawBag()}});
   $('bagCount').textContent=st.bag.length;$('bagNext').disabled=st.bag.length<2;$('bagNext').textContent=edit?'Save bag':'Next · distances'}
-$('bagNext').onclick=function(){if(edit){save();show('s-profile')}else show('s-dist')};
+$('bagNext').onclick=function(){AN(edit?'profile-edit':'onboard-bag');if(edit){save();show('s-profile')}else show('s-dist')};
 function sugg(c){var d=st.dist.Driver||220;return Math.round(d*(R[c]||.5)/5)*5}
 function val(c){return st.dist[c]!=null?st.dist[c]:sugg(c)}
 function drawDist(){$('dist').innerHTML=st.bag.map(function(c){var w=/Wedge|PW/.test(c),wd=st.wedge[c]||{};
@@ -167,14 +176,14 @@ function drawDist(){$('dist').innerHTML=st.bag.map(function(c){var w=/Wedge|PW/.
   $('dist').querySelectorAll('.wedge input').forEach(function(i){i.onchange=function(){var c=i.dataset.c;st.wedge[c]=st.wedge[c]||{};var n=parseInt(i.value,10);st.wedge[c][i.dataset.w]=n>0?n:undefined}});
   $('ct').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st.ct)});$('distNext').textContent=edit?'Save distances':'These look right · next'}
 $('wedges').onchange=drawDist;$('ct').querySelectorAll('button').forEach(function(b){b.onclick=function(){st.ct=b.dataset.v;drawDist()}});
-$('distNext').onclick=function(){st.bag.forEach(function(c){st.dist[c]=val(c);st.conf[c]=1});if(edit){save();show('s-profile')}else show('s-pref')};
+$('distNext').onclick=function(){AN(edit?'profile-edit':'onboard-dist');st.bag.forEach(function(c){st.dist[c]=val(c);st.conf[c]=1});if(edit){save();show('s-profile')}else show('s-pref')};
 function chips(id,list,multi){var el=$(id);el.innerHTML=st.bag.map(function(c){var on=multi?st[list].indexOf(c)>=0:st[list]===c;return '<button class="chip'+(on?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join('');
   el.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){var c=b.dataset.c;if(multi){var a=st[list],i=a.indexOf(c);if(i>=0)a.splice(i,1);else a.push(c)}else st[list]=st[list]===c?'':c;drawPref()}})}
 function drawPref(){chips('fav','fav',true);chips('avoid','avoid',true);var w=st.bag.filter(function(c){return /Wedge|PW|9-Iron|8-Iron/.test(c)});
   $('chip').innerHTML=w.map(function(c){return '<button class="chip'+(st.chip===c?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join('');
   $('chip').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){st.chip=st.chip===b.dataset.c?'':b.dataset.c;drawPref()}});
   $('layup').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st.layup);b.onclick=function(){st.layup=b.dataset.v;drawPref()}});$('prefNext').textContent=edit?'Save playing style':'Save my caddie'}
-$('prefNext').onclick=function(){save();if(edit)show('s-profile');else{$('doneTxt').textContent=st.bag.length+' clubs, driver '+val('Driver')+' yd. The caddie will suggest clubs from your own numbers.';show('s-done')}};
+$('prefNext').onclick=function(){AN(edit?'profile-edit':'onboard-style');save();if(!edit)AN('onboard-done');if(edit)show('s-profile');else{$('doneTxt').textContent=st.bag.length+' clubs, driver '+val('Driver')+' yd. The caddie will suggest clubs from your own numbers.';show('s-done')}};
 function build(){var fullSwingClubs=st.bag.filter(function(c){return st.dist[c]});
   return {schema:SCHEMA,status:'prototype (v6 alpha.2, entered by the golfer on this phone)',golfer:'me',distances_are:st.ct==='unsure'?'unknown':st.ct,
    clubs:fullSwingClubs.map(function(c){var o={name:c,full:st.dist[c]};var w=st.wedge[c];if(w&&w.tq)o.three_quarter=w.tq;if(w&&w.half)o.half=w.half;if(c==='Driver')o.tee_only=true;return o}),

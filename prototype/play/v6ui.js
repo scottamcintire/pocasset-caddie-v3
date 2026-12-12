@@ -41,7 +41,33 @@
   sheet.insertBefore(prof, sheet.children[2] || null);
   var info = $('infoBox'); if (info) { sheet.insertBefore(info, close); }
   var ver = document.createElement('p'); ver.className = 'v6ver';
-  ver.textContent = 'Pocasset AI Caddie · v6.0.0-alpha.2 · prototype'; sheet.insertBefore(ver, close);
+  ver.textContent = 'Pocasset AI Caddie · v6.0.0-alpha.3 · prototype'; sheet.insertBefore(ver, close);
   if (window.AIC_V6_PROFILE && window.AIC_V6_PROFILE.message) { try { P.toast ? P.toast(window.AIC_V6_PROFILE.message) : 0; } catch (e) {} }
+  // alpha.3 (BL-141): no profile = no club advice; a slim prompt sits where the advisor bar would be (Flyover only)
+  var prompt = null;
+  if (!window.ADVISOR_CONFIG) {
+    prompt = document.createElement('a'); prompt.id = 'v6Setup'; prompt.href = 'welcome.html';
+    prompt.style.cssText = 'position:sticky;bottom:0;z-index:4;display:block;background:#123a26;border-top:1px solid #2f7a52;color:#cfeedd;font-weight:800;font-size:14px;padding:14px 12px calc(14px + env(safe-area-inset-bottom));text-decoration:none;text-align:center';
+    prompt.textContent = 'Club advice: set up my caddie · 3 min ›';
+    $('flyWrap').appendChild(prompt);
+    new MutationObserver(function () { prompt.hidden = P.S.tab !== 'fly'; }).observe($('pFly'), { attributes: true, attributeFilter: ['hidden'] });
+  }
+  // alpha.3 (BL-146): feature-use analytics. Names only, from the module's fixed catalogue (analytics.js); never positions,
+  // yardages, scores, clubs or profile content. Listeners observe existing controls; behaviour is unchanged.
+  var AN = function (n) { try { if (window.AICaddieAnalytics && AICaddieAnalytics.event) AICaddieAnalytics.event(n); } catch (e) {} };
+  function on(id, fn) { var el = $(id); if (el) el.addEventListener('click', fn, true); }
+  on('nextView', function () { var t = ($('nextView').textContent || '').toLowerCase(), m = /tee|fairway|approach|green/.exec(t); if (m) AN('view-' + m[0]); });
+  on('advBar', function () { if (!P.S.advOpen) AN('adv-open'); });
+  on('advOnOff', function () { setTimeout(function () { AN(/ON$/.test($('advOnOff').textContent) ? 'adv-on' : 'adv-off'); }, 0); });
+  on('gvSlope', function () { AN('green-slope'); }); on('gvElev', function () { AN('green-elevation'); });
+  on('srcTag', function () { if (/GPS OFF/.test($('srcTag').textContent)) AN('gps-on'); });
+  on('teeGo', function () { if (/Start/.test(($('teeTitle') || {}).textContent || '')) AN('round-start'); });
+  on('finish', function () { AN('round-finish'); });
+  on('v6Score', function () { if (P.S.tab !== 'score') AN('score-open'); });
+  if (prompt) prompt.addEventListener('click', function () { AN('adv-setup'); });
+  var psf = $('psFile'); if (psf) psf.addEventListener('change', function () { AN('pinsheet-upload'); });
+  var inf = $('inFront'); if (inf) inf.addEventListener('change', function () { AN('pin-manual'); });
+  var simHole = 0; $('stage').addEventListener('click', function () { if (P.S.mode === 'sim' && P.S.tapMode === 'me' && P.S.hd && simHole !== P.S.hd.n) { simHole = P.S.hd.n; AN('sim-move'); } }, true);
+  window.addEventListener('error', function () { AN('error-script'); });
   P.render();
 })();

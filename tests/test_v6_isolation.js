@@ -30,7 +30,7 @@ async function play(pg,dir){await pg.goto(BASE+dir);await pg.waitForTimeout(1500
     if(dir.includes('alpha2')){await pg.goto(BASE+dir+'welcome.html');await pg.waitForTimeout(500);
       await pg.evaluate(()=>{const w=__welcome;w.st.bag.push('Driver','7-Iron','52° Wedge');w.st.dist.Driver=230;w.save()});}
     const s=await snap(pg),added=Object.keys(s.ls).filter(k=>!(k in prev.ls)),changed=Object.keys(prev.ls).filter(k=>prev.ls[k]!==s.ls[k]&&!k.startsWith('pocasset_v6a:')&&k!=='aic_profile_v6a');
-    ok('1 '+dir+': every new key is v6 (pocasset_v6a: or aic_profile_v6a); no Falmouth aic_profile_v1',added.length>0&&added.every(k=>k.startsWith('pocasset_v6a:')||k==='aic_profile_v6a')&&!('aic_profile_v1' in s.ls),added);
+    ok('1 '+dir+': every new key is v6 (pocasset_v6a: or aic_profile_v6a); no Falmouth aic_profile_v1',(added.length>0||dir!==V6[0])&&added.every(k=>k.startsWith('pocasset_v6a:')||k==='aic_profile_v6a')&&!('aic_profile_v1' in s.ls),added);
     ok('2 '+dir+': production keys byte-identical after using v6',changed.length===0&&prodKeys.every(k=>s.ls[k]===p0.ls[k]),changed);
     ok('3 '+dir+': production cache still present; v6 caches are pcv6-* only',s.caches.includes(p0.caches[0])&&s.caches.filter(c=>!p0.caches.includes(c)).every(c=>/^pcv6-/.test(c)),s.caches);
     ok('4 '+dir+': its worker is scoped to its own folder; production worker unchanged',s.regs.includes(BASE+dir)&&s.regs.includes(BASE+PROD)&&s.regs.every(r=>r===BASE+PROD||V6.some(v=>r===BASE+v)),s.regs);

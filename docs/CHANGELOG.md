@@ -2,6 +2,13 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v6.0.0-alpha.3 PROTOTYPE: private profile, shared advisor, feature analytics (12 Dec 2026, branch v6-dev; production untouched)
+- BL-141: public `app/advisor_config.js` now holds Shot Advisor RULES only (clubs/preferences/hole_strategy empty); golfer distances come only from the private golfer-profile@1 (`aic_profile_v6a`, link import `#aicp=`). `v6profile.js` adds `course_strategy[<course>]` (exclude_clubs, per-hole rules) and wedge-name normalisation (`48°` → `48° Wedge`); with the owner profile the resulting config equals v5.16.0's clubs and preferences.
+- Guests with no profile see "Club advice: set up my caddie" (Menu/header) → welcome.html. welcome.html adds the 6-digit email code box (prototype only; no real auth).
+- BL-146: `analytics.js` adds a fixed feature-event catalogue (`A.event`), counted as `<course>-<event>`; no personal data, no coordinates. `v6ui.js` wires views, advisor, slope, sim, GPS, round start/finish, scorecard, pin sheet, script errors.
+- Tests (owner profile seeded into a /tmp copy via V6_PROFILE; never published): test_v516 18/18, test_v513 22/22, test_v5121 25/25, test_advisor 132/132, test_v59 37/37, test_v512 19/19, test_v511 22/22, test_v510 21/21, test_v6_analytics 6/6, test_zoom 202 checks; test_v6_isolation 16/16 (production + alpha, alpha2, alpha3). Adapter: v6 feature events are not hole hits; `aic_profile_v6a` is the one allowed key outside `pocasset_v6a:`.
+- Published `/play-advisor-v6-alpha3/` (gh-pages 68b5e47), cache `pcv6-alpha3-`. Not changed: production `play-advisor-test/`, alpha/alpha2 folders, all rollback refs.
+
 ## v6.0.0-alpha.2 PROTOTYPE: simplified playing interface + onboarding (11 Dec 2026, branch v6-dev; production untouched)
 - `app/v6ui.js`: layout layer (remove the script tag to get the v5.16.0 layout): no bottom FLYOVER/GREEN/SCORE bar; header Score button (one tap; "Close score ✕"); Green via the view button; title/version and Course information in the Menu ("Holes" renamed Menu, adds My caddie profile). Engine, GPS, views, advisor, greens and scoring code unchanged.
 - `app/v6profile.js`: golfer profile `ai-caddie-platform/golfer-profile@1` (Falmouth format and mapping) from `aic_profile_v6a` → ADVISOR_CONFIG; Falmouth `#aicp=` link import. No profile = built-in settings.

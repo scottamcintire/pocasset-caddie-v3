@@ -74,6 +74,25 @@
       window.goatcounter.count({ path: (C.course || 'course') + '-hole-' + (n < 10 ? '0' : '') + n, title: (C.label || C.course || '') + ' hole ' + n, event: true });
     } catch (e) {}
   };
+  /* v6 (11-12 Dec 2026, owner): feature-use events. Only names from this fixed catalogue (plus explore-hole-NN and
+     error-<code> from a fixed code list) are sent, as '<course>-<name>'; nothing else can be passed in, so no personal
+     data, yardage, score, club distance or position can reach GoatCounter. Same exclusions as page views. */
+  var EVENTS = ['onboard-start', 'onboard-guest', 'onboard-bag', 'onboard-dist', 'onboard-style', 'onboard-done',
+    'onboard-skip-bag', 'onboard-skip-dist', 'onboard-skip-style', 'auth-email-sent', 'auth-code', 'auth-google', 'auth-done',
+    'preview-open', 'view-tee', 'view-fairway', 'view-approach', 'view-green', 'adv-open', 'adv-on', 'adv-off', 'adv-setup',
+    'green-slope', 'green-elevation', 'pinsheet-upload', 'pin-manual', 'sim-on', 'sim-move', 'gps-on',
+    'round-start', 'round-finish', 'round-abandon', 'score-open', 'profile-edit', 'feedback-sent'],
+    ERRORS = ['load-fail', 'gps-denied', 'gps-timeout', 'hole-retry', 'storage-full', 'script'];
+  A.EVENTS = EVENTS; A.ERRORS = ERRORS; A.sent = [];
+  A.event = function (name) {
+    try {
+      var m = /^explore-hole-(\d\d)$/.exec(name), e = /^error-([a-z-]+)$/.exec(name);
+      if (!(EVENTS.indexOf(name) >= 0 || (m && +m[1] >= 1 && +m[1] <= 18) || (e && ERRORS.indexOf(e[1]) >= 0))) return false;
+      if (A.state !== 'on' || excluded() || !window.goatcounter) return false;
+      window.goatcounter.count({ path: (C.course || 'course') + '-' + name, title: (C.label || C.course || '') + ' ' + name, event: true });
+      A.sent.push(name); return true;
+    } catch (x) { return false }
+  };
   window.AICaddieAnalytics = A;
   try { readHash() } catch (e) {}
   try { window.addEventListener('hashchange', function () { try { readHash() } catch (e) {} }) } catch (e) {}   // hash typed into an already open page
