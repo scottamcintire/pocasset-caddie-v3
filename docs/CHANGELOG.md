@@ -2,6 +2,13 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v6.0.0-pilot.1 (13 Dec 2026): golfer pilot candidate at /pilot/ (production untouched)
+- Shared platform golfer store `aic_golfers_v1` (v6profile.js): several golfers per phone, auto-recognised active golfer, profile code/link to move to the Home Screen app or a new phone (imports never overwrite another golfer), alpha.3 profile migrated, Falmouth profile offered read-only. Tendencies/strategy adjust existing engine margins only.
+- Onboarding (welcome.html, course-agnostic): name, optional ability/handicap, bag, distances with labelled estimates, favourites/avoid, usual miss, strategy, layup, chip club; edit any section; add golfer, sign out, delete; feedback via the phone's share sheet. First visit opens the welcome once.
+- Analytics: onboarding name step, golfer switching, profile copy/import, daily first/return/profile visits (names only).
+- Beta wording replaces prototype wording. Folder `/pilot/` (gh-pages 4ef3671), cache `pcv6-pilot1-`, storage `pocasset_v6a:` (alpha.3 rounds kept). alpha.3 retired (rollback `rollback/pre-v6-pilot-pages`).
+- Tests: test_v6_pilot 22/22; suite (V6_SUFFIX=beta V6_VER=6.0.0-pilot.1 V6_CACHE=pilot1) v516 18, v513 22, v5121 25, advisor 132, v59 37, v512 19, v511 22, v510 21, analytics 6, zoom 202; isolation 8/8; retirement 9/9.
+
 ## Test-folder retirement (12 Dec 2026, owner approval; production untouched)
 - gh-pages 2325713: v6 alpha.1/alpha.2 and v5.10–v5.16 test folders replaced by a retired page (+ a worker that deletes only that folder's own caches and unregisters). alpha.3 is the sole v6 development version. Rollback `rollback/pre-test-folder-retirement-pages` (68b5e47), `rollback/v6.0.0-alpha.1-src`, `rollback/v6.0.0-alpha.2-src`.
 - New `tools/retire_test_folder.py`, `tests/test_retire_test_folders.js` (BEFORE_DIR/AFTER_DIR) 9/9.

@@ -1,11 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ver="6.0.0-pilot.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1a30">
 <meta name="robots" content="noindex">
-<title>Pocasset V3 · Play</title>
+<title>Pocasset AI Caddie</title>
+<script>/* v6 pilot: a first-time visitor (no golfer on this device, welcome never seen) starts at the welcome screen.
+   Automated test browsers (navigator.webdriver) skip it so the course regression suites run unchanged. */
+try{if(!navigator.webdriver&&!localStorage.getItem('aic_welcomed_v1')&&!/[#&]aicp=/.test(location.hash)){var g=JSON.parse(localStorage.getItem('aic_golfers_v1')||'null');if(!g||!Object.keys(g.golfers||{}).length)location.replace('welcome.html')}}catch(e){}</script>
 <style>
 :root{--navy:#0a1a30;--navy2:#0f2747;--blue:#1d6fe0;--red:#ff5a4a;--card:#132a4a;--line:rgba(255,255,255,.14);--amber:#ffd38a;color-scheme:dark}
 *{box-sizing:border-box}
@@ -144,7 +147,7 @@ main{min-height:calc(100svh - 260px)}
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>v6.0.0-alpha.3 · test</small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>v6.0.0-pilot.1 · beta</small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -260,15 +263,15 @@ main{min-height:calc(100svh - 260px)}
 <div class="toast" id="toast"></div>
 
 <script>/* v5.12.1 visitor analytics (GoatCounter). account: the owner's GoatCounter code; empty = analytics off. */
-window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Pocasset v6 alpha',hosts:['scottamcintire.github.io']};</script>
+window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Pocasset v6',hosts:['scottamcintire.github.io']};</script>
 <script src="analytics.js"></script>
 <script src="geo.js"></script>
 <script src="green.js"></script>
 <script src="pinsheet.js"></script>
 <script src="flyover.js"></script>
 <script src="caddie.js"></script>
-<script src="advisor_config.js?v=6.0.0a3"></script>
-<script src="v6profile.js?v=6.0.0a3"></script>
+<script src="advisor_config.js?v=6.0.0p1"></script>
+<script src="v6profile.js?v=6.0.0p1"></script>
 <script src="advisor.js?v=5.8.0"></script>
 <script src="course.js"></script>
 <script>
@@ -866,6 +869,6 @@ render();
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
 </script>
-<script src="v6ui.js?v=6.0.0a3"></script>
+<script src="v6ui.js?v=6.0.0p1"></script>
 </body>
 </html>

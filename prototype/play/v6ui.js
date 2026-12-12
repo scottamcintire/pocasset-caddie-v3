@@ -1,4 +1,4 @@
-/* Pocasset v6 (alpha.2 prototype): simplified playing interface. A layout layer only: it moves and relabels existing
+/* AI Caddie v6 playing interface (pilot; first built as the alpha.2 prototype). A layout layer only: it moves and relabels existing
    controls; the engine, GPS, views, advisor, greens, scoring and storage code are unchanged. Remove the <script> tag to
    get the v5.16.0 layout back. Load at the end of <body>, after the page script.
    - Bottom FLYOVER / GREEN / SCORE bar removed (+47 px of picture). Green: the view button (Tee -> Fairway -> Approach ->
@@ -37,18 +37,22 @@
   // Menu: profile link, Course information (moved, unchanged), version
   var sheet = $('holesMenu').querySelector('.sheet'), close = $('menuClose').parentNode;
   var prof = document.createElement('a'); prof.className = 'btn2 menuitem'; prof.href = 'welcome.html#profile'; prof.style.cssText = 'display:block;text-align:center;margin-top:10px';
-  prof.textContent = (window.AIC_V6_PROFILE && window.AIC_V6_PROFILE.active) ? 'My caddie profile · edit' : 'Set up my caddie (3 min)';
+  var G = window.AIC_GOLFERS, me = G && G.get(), others = G ? G.list().length : 0;
+  prof.textContent = me ? 'My caddie · ' + (me.golfer || 'profile') : others ? 'Choose my caddie profile' : 'Set up my caddie (2–3 min)';
+  if (!me) prof.href = 'welcome.html';
   sheet.insertBefore(prof, sheet.children[2] || null);
+  var fb = document.createElement('a'); fb.className = 'btn2 menuitem'; fb.href = 'welcome.html#feedback'; fb.style.cssText = prof.style.cssText; fb.textContent = 'Send feedback';
+  sheet.insertBefore(fb, prof.nextSibling);
   var info = $('infoBox'); if (info) { sheet.insertBefore(info, close); }
   var ver = document.createElement('p'); ver.className = 'v6ver';
-  ver.textContent = 'Pocasset AI Caddie · v6.0.0-alpha.3 · prototype'; sheet.insertBefore(ver, close);
+  ver.textContent = 'Pocasset AI Caddie · Beta · version ' + (document.documentElement.dataset.ver || '6'); sheet.insertBefore(ver, close);
   if (window.AIC_V6_PROFILE && window.AIC_V6_PROFILE.message) { try { P.toast ? P.toast(window.AIC_V6_PROFILE.message) : 0; } catch (e) {} }
   // alpha.3 (BL-141): no profile = no club advice; a slim prompt sits where the advisor bar would be (Flyover only)
   var prompt = null;
   if (!window.ADVISOR_CONFIG) {
     prompt = document.createElement('a'); prompt.id = 'v6Setup'; prompt.href = 'welcome.html';
     prompt.style.cssText = 'position:sticky;bottom:0;z-index:4;display:block;background:#123a26;border-top:1px solid #2f7a52;color:#cfeedd;font-weight:800;font-size:14px;padding:14px 12px calc(14px + env(safe-area-inset-bottom));text-decoration:none;text-align:center';
-    prompt.textContent = 'Club advice: set up my caddie · 3 min ›';
+    prompt.textContent = others ? 'Club advice: choose my caddie profile ›' : 'Club advice: set up my caddie · 2–3 min ›';
     $('flyWrap').appendChild(prompt);
     new MutationObserver(function () { prompt.hidden = P.S.tab !== 'fly'; }).observe($('pFly'), { attributes: true, attributeFilter: ['hidden'] });
   }

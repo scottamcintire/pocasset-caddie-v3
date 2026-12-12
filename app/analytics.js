@@ -59,6 +59,7 @@
         if (!window.goatcounter || typeof window.goatcounter.count !== 'function') throw new Error('count missing');
         A.state = 'on'; loaded = true;
         if (!excluded()) window.goatcounter.count({ title: (C.label || C.course || '') + ' AI Caddie' });
+        visits();
       } catch (e) { A.state = 'off'; A.reason = 'script error' }
     };
     s.onerror = function () { A.state = 'off'; A.reason = 'blocked or offline' };
@@ -81,8 +82,20 @@
     'onboard-skip-bag', 'onboard-skip-dist', 'onboard-skip-style', 'auth-email-sent', 'auth-code', 'auth-google', 'auth-done',
     'preview-open', 'view-tee', 'view-fairway', 'view-approach', 'view-green', 'adv-open', 'adv-on', 'adv-off', 'adv-setup',
     'green-slope', 'green-elevation', 'pinsheet-upload', 'pin-manual', 'sim-on', 'sim-move', 'gps-on',
-    'round-start', 'round-finish', 'round-abandon', 'score-open', 'profile-edit', 'feedback-sent'],
+    'round-start', 'round-finish', 'round-abandon', 'score-open', 'profile-edit', 'feedback-sent',
+    /* pilot (13 Dec): onboarding name step, golfer profiles on a shared phone, profile copy, return visits (one per day) */
+    'onboard-me', 'golfer-switch', 'golfer-add', 'golfer-signout', 'golfer-delete', 'profile-copy', 'profile-import',
+    'visit-first', 'visit-return', 'visit-profile'],
     ERRORS = ['load-fail', 'gps-denied', 'gps-timeout', 'hole-retry', 'storage-full', 'script'];
+  /* Return visits without cookies or ids: the device keeps only the date of its last visit ('aic_seen_v1', shared by every
+     course app on this origin). First visit, a visit on a later day, and whether a golfer profile is active (no content). */
+  function visits() {
+    try {
+      var d = new Date().toISOString().slice(0, 10), k = 'aic_seen_v1', v = localStorage.getItem(k); if (v === d) return;
+      localStorage.setItem(k, d); A.event(v ? 'visit-return' : 'visit-first');
+      var g = JSON.parse(localStorage.getItem('aic_golfers_v1') || 'null'); if (g && g.active) A.event('visit-profile');
+    } catch (e) {}
+  }
   A.EVENTS = EVENTS; A.ERRORS = ERRORS; A.sent = [];
   A.event = function (name) {
     try {
