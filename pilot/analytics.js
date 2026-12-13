@@ -85,7 +85,9 @@
     'round-start', 'round-finish', 'round-abandon', 'score-open', 'profile-edit', 'feedback-sent',
     /* pilot (13 Dec): onboarding name step, golfer profiles on a shared phone, profile copy, return visits (one per day) */
     'onboard-me', 'golfer-switch', 'golfer-add', 'golfer-signout', 'golfer-delete', 'profile-copy', 'profile-import',
-    'visit-first', 'visit-return', 'visit-profile'],
+    'visit-first', 'visit-return', 'visit-profile',
+    /* pilot.2 (13 Dec): a profile that could not be saved (storage blocked/private), advanced preferences saved */
+    'onboard-save-fail', 'profile-advanced'],
     ERRORS = ['load-fail', 'gps-denied', 'gps-timeout', 'hole-retry', 'storage-full', 'script'];
   /* Return visits without cookies or ids: the device keeps only the date of its last visit ('aic_seen_v1', shared by every
      course app on this origin). First visit, a visit on a later day, and whether a golfer profile is active (no content). */

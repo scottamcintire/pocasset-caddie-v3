@@ -38,7 +38,11 @@
     var s = store(); p = JSON.parse(JSON.stringify(p)); p.id = p.id || newId(); p.updated = p.updated || new Date().toISOString();
     var cur = s.golfers[p.id], status = cur ? 'updated' : 'added';
     if (cur && opts && opts.importing && cur.updated && p.updated && cur.updated > p.updated) return { status: 'older', id: p.id };
-    s.golfers[p.id] = p; if (!opts || opts.activate !== false) s.active = p.id; write(s); return { status: status, id: p.id };
+    s.golfers[p.id] = p; if (!opts || opts.activate !== false) s.active = p.id;
+    try { write(s); } catch (e) { return { status: 'failed', id: p.id }; }
+    var back = load();   // read back: a save only counts when it can be read again
+    if (!back || !back.golfers[p.id] || back.golfers[p.id].updated !== p.updated) return { status: 'failed', id: p.id };
+    return { status: status, id: p.id };
   }
   function parseCode(t) {
     t = String(t || '').trim(); var m = /aicp=([A-Za-z0-9_-]+)/.exec(t); var raw = m ? m[1] : (/^[A-Za-z0-9_-]{20,}$/.test(t) ? t : null);
@@ -56,24 +60,69 @@
   function strList(v) { return Array.isArray(v) ? v.filter(function (t) { return typeof t === 'string'; }).map(cn) : []; }
   /* Tendencies and strategy only adjust existing engine margins (no new engine logic): wider side tolerance for a left/right
      miss, more water margin for a short miss, a bigger layup buffer for a long miss or a safe strategy. */
+  /* Usual miss (pilot.2): p.tendencies.miss = any of left/right/short/long/inconsistent ('notsure' or empty = none);
+     pilot.1 profiles stored {direction, distance}. */
+  function misses(p) {
+    var t = p.tendencies || {}, m = Array.isArray(t.miss) ? t.miss.slice() : [];
+    if (!Array.isArray(t.miss)) { if (t.direction === 'left' || t.direction === 'right') m.push(t.direction); if (t.direction === 'both') m.push('inconsistent'); if (t.distance === 'short' || t.distance === 'long') m.push(t.distance); }
+    return m.filter(function (x) { return x !== 'notsure'; });
+  }
   function rulesFor(p) {
-    var r = {}, b = (base && base.rules) || {}, t = p.tendencies || {}, k;
+    var r = {}, b = (base && base.rules) || {}, m = misses(p), has = function (x) { return m.indexOf(x) >= 0; }, inc = has('inconsistent'), k;
     for (k in b) r[k] = b[k];
-    if (t.direction && t.direction !== 'straight') { r.side_tolerance_pct = Math.max(r.side_tolerance_pct || 7, 10); r.side_tolerance_min_yd = Math.max(r.side_tolerance_min_yd || 8, 12); }
-    if (t.distance === 'short') { r.water_short_margin_yd = Math.max(r.water_short_margin_yd || 10, 15); r.water_carry_margin_yd = Math.max(r.water_carry_margin_yd || 15, 25); }
-    if (t.distance === 'long' || p.strategy === 'safe') r.layup_buffer_yd = Math.max(r.layup_buffer_yd || 10, 15);
-    if (p.strategy === 'safe') r.alt_max_shorter_yd = Math.max(r.alt_max_shorter_yd || 25, 35);
-    if (p.strategy === 'aggressive') r.alt_max_shorter_yd = Math.min(r.alt_max_shorter_yd || 25, 15);
+    if (has('left') || has('right') || inc) { r.side_tolerance_pct = Math.max(r.side_tolerance_pct || 7, inc ? 12 : 10); r.side_tolerance_min_yd = Math.max(r.side_tolerance_min_yd || 8, inc ? 15 : 12); }
+    if (has('short') || inc) { r.water_short_margin_yd = Math.max(r.water_short_margin_yd || 10, 15); r.water_carry_margin_yd = Math.max(r.water_carry_margin_yd || 15, 25); }
+    if (has('long') || inc || p.strategy === 'safe') r.layup_buffer_yd = Math.max(r.layup_buffer_yd || 10, 15);
+    /* strategy: safe = go for a green only when it is inside the club's range (no reach tolerance) and accept longer
+       hazard-free alternatives; aggressive = go for greens up to 10 yd past the club's range and offer fewer alternatives */
+    if (p.strategy === 'safe') { r.alt_max_shorter_yd = Math.max(r.alt_max_shorter_yd || 25, 35); r.reach_tolerance_yd = 0; }
+    if (p.strategy === 'aggressive') { r.alt_max_shorter_yd = Math.min(r.alt_max_shorter_yd || 25, 15); r.reach_tolerance_yd = Math.max(r.reach_tolerance_yd || 5, 10); }
     return r;
+  }
+  function fullOf(c) { return Array.isArray(c.full) ? c.full[1] : c.full; }
+  /* Pilot.2 answers -> the engine's existing preference fields (no new engine logic; no universal yardage):
+     - trusted clubs: preferences.favoured (front-hazard lay-ups) and a "more reliable" swap from any club within 10 yd of a
+       trusted one; struggle clubs: a swap to the nearest other club within 15 yd (trusted first), and avoided in lay-ups.
+     - favourite approach distance (band) or a safe strategy: the approach lay-up rule, applied only beyond the golfer's own
+       reach (longest non-tee club), ranking lay-ups that leave a full swing of a club whose distance is in the band.
+       An explicit threshold (Advanced: layup_over_yd) replaces the reach. */
+  function derived(p, clubs) {
+    var tr = strList(p.trusted_clubs), sg = strList(p.struggle_clubs), swaps = [], nonTee = clubs.filter(function (c) { return !c.tee_only && fullOf(c); });
+    clubs.forEach(function (c) {
+      var f = fullOf(c); if (!f || c.tee_only) return;
+      var isS = sg.indexOf(c.name) >= 0, cand;
+      if (isS) cand = nonTee.filter(function (o) { return o !== c && sg.indexOf(o.name) < 0 && Math.abs(fullOf(o) - f) <= 25; });
+      else if (tr.indexOf(c.name) < 0) cand = nonTee.filter(function (o) { return o !== c && tr.indexOf(o.name) >= 0 && Math.abs(fullOf(o) - f) <= 10; });
+      if (!cand || !cand.length) return;
+      cand.sort(function (x, y) { return (tr.indexOf(y.name) >= 0) - (tr.indexOf(x.name) >= 0) || (isS ? (fullOf(y) < f) - (fullOf(x) < f) : 0) || Math.abs(fullOf(x) - f) - Math.abs(fullOf(y) - f); });
+      var u = cand[0];
+      swaps.push({ instead_of: c.name, use: u.name, swing: 'full', off_tee_favoured: false, note: isS ? 'You struggle with ' + c.name + ': ' + u.name + ' instead' : 'You trust your ' + u.name });
+    });
+    var band = p.approach_band && p.approach_band.lo != null ? p.approach_band : null, over = typeof p.layup_over_yd === 'number' && p.layup_over_yd > 0 ? p.layup_over_yd : null, al = { enabled: false };
+    if (band || over || p.strategy === 'safe') {
+      var reach = Math.max.apply(null, nonTee.filter(function (c) { return sg.indexOf(c.name) < 0; }).map(fullOf).concat([0]));   // the golfer's own reach, struggle clubs excluded
+      var inBand = band ? nonTee.filter(function (c) { var f = fullOf(c); return f >= band.lo && f <= band.hi; }).map(function (c) { return c.name; }) : [];
+      if (over || reach) al = { enabled: true, min_distance_yd: over || reach, highly_preferred: inBand, preferred: tr.filter(function (n) { return inBand.indexOf(n) < 0; }), avoid_unless_necessary: sg };
+    }
+    return { swaps: swaps, favoured: tr, layup: al };
   }
   function toConfig(p) {
     var pr = p.preferences || {}, sg = pr.short_game || null, al = pr.approach_layup, cs = ((p.course_strategy || {})[COURSE]) || {}, ex = strList(cs.exclude_clubs);
+    var clubs = p.clubs.filter(function (c) { return ex.indexOf(cn(c.name)) < 0; }).map(function (c) { return { name: cn(c.name), quarter: c.quarter, half: c.half, three_quarter: c.three_quarter, controlled: c.controlled, full: c.full, tee_only: !!c.tee_only }; });
+    var own = (pr.reliable_swaps || []).map(function (x) { return { instead_of: cn(x.instead_of), use: cn(x.use), swing: 'full', off_tee_favoured: /tee/i.test(x.when || ''), note: x.note || ('Your preference: ' + cn(x.use) + ' over ' + cn(x.instead_of)) }; });
+    var v2 = p.answers === 2 ? derived(p, clubs) : null;   // pilot.2 onboarding answers; older profiles keep their explicit preferences
+    if (v2) {
+      /* usual distance miss: short = plan each club ~5% shorter, long = ~5% longer (one value, so "leave a full swing"
+         still works); inconsistent = the range lo..hi (the engine already checks hazards over a club's whole range) */
+      var m = misses(p), inc = m.indexOf('inconsistent') >= 0, sh = !inc && m.indexOf('short') >= 0 && m.indexOf('long') < 0, lg = !inc && m.indexOf('long') >= 0 && m.indexOf('short') < 0;
+      if (sh || lg || inc) clubs.forEach(function (c) { if (typeof c.full === 'number') { var w = Math.max(3, Math.round(c.full * 0.05)); c.full = inc ? [c.full - w, c.full + w] : c.full + (sh ? -w : w); } });
+      al = v2.layup; own = own.concat(v2.swaps.filter(function (x) { return !own.some(function (o) { return o.instead_of === x.instead_of; }); })); }
     return {
       version: 1, holes: base ? base.holes : [], distances_confirmed_as: p.distances_are || 'typical playing yards',
-      clubs: p.clubs.filter(function (c) { return ex.indexOf(cn(c.name)) < 0; }).map(function (c) { return { name: cn(c.name), quarter: c.quarter, half: c.half, three_quarter: c.three_quarter, controlled: c.controlled, full: c.full, tee_only: !!c.tee_only }; }),
+      clubs: clubs,
       preferences: {
-        more_reliable: (pr.reliable_swaps || []).map(function (x) { return { instead_of: cn(x.instead_of), use: cn(x.use), swing: 'full', off_tee_favoured: /tee/i.test(x.when || ''), note: x.note || ('Your preference: ' + cn(x.use) + ' over ' + cn(x.instead_of)) }; }),
-        favoured: strList(pr.favoured_clubs), balance: pr.balance || '', auto_driver_on_par4: false, auto_closest_club: false,
+        more_reliable: own,
+        favoured: v2 ? v2.favoured : strList(pr.favoured_clubs), balance: pr.balance || '', auto_driver_on_par4: false, auto_closest_club: false,
         short_game: sg && sg.below_yd ? { below_yd: sg.below_yd, tight_lie_club: cn(sg.tight_lie_club || ''), tight_lie_avoid: strList(sg.tight_lie_avoid), prefer_partial_over_full: !!sg.prefer_partial_over_full, prefer_three_quarter_over_full: !!sg.prefer_partial_over_full } : null,
         approach_layup: al && al.enabled !== false && typeof al.min_distance_yd === 'number' && al.min_distance_yd > 0 ?
           { enabled: true, min_distance_yd: al.min_distance_yd, highly_preferred: strList(al.highly_preferred), preferred: strList(al.preferred), avoid_unless_necessary: strList(al.avoid_unless_necessary) } : { enabled: false }
@@ -82,13 +131,25 @@
     };
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }   // ask the browser to keep this data
-  var prof = active();
+  /* Can this browser save at all? (blocked storage, quota 0). Private Browsing cannot be detected: there the data lasts
+     until the tab is closed, and the welcome screen says so. */
+  function storageOK() { try { var k = 'aic_probe'; localStorage.setItem(k, '1'); var ok = localStorage.getItem(k) === '1'; localStorage.removeItem(k); return ok; } catch (e) { return false; } }
+  function sig() { var p = active(); return p ? p.id + '|' + p.updated : ''; }
+  var SIG0 = '';
+  /* A page restored from the back/forward cache (Safari keeps it) or left open in another tab still shows the golfer it
+     loaded with; when the active golfer or their profile changed meanwhile, reload so advice uses the current profile. */
+  try {
+    window.addEventListener('pageshow', function (e) { if (e.persisted && sig() !== SIG0 && !window.AIC_NO_PROFILE_RELOAD) location.reload(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && sig() !== SIG0 && !window.AIC_NO_PROFILE_RELOAD) location.reload(); });
+  } catch (e) { }
+  var prof = active(); SIG0 = sig();
   var hasBuiltIn = !!(base && Array.isArray(base.clubs) && base.clubs.length);   // test copies only (public files carry no clubs)
   if (prof) { try { window.ADVISOR_CONFIG = toConfig(prof); } catch (e) { window.ADVISOR_CONFIG = hasBuiltIn ? base : null; } }
   else if (!hasBuiltIn) window.ADVISOR_CONFIG = null;
   var API = {
     key: STORE, schema: SCHEMA, course: COURSE, message: msg, valid: valid, toConfig: toConfig, rulesFor: rulesFor,
-    get: active, active: !!prof, list: list, upsert: upsert, parseCode: parseCode,
+    get: active, active: !!prof, list: list, upsert: upsert, parseCode: parseCode, storageOK: storageOK, misses: misses,
+    resync: function () { SIG0 = sig(); },
     activeId: function () { return store().active; },
     setActive: function (id) { var s = store(); if (id && !s.golfers[id]) return false; s.active = id || null; write(s); return true; },
     signOut: function () { var s = store(); s.active = null; write(s); },          // profile stays on this phone; choose it again later
