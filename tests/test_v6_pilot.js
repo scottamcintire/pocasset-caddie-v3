@@ -16,14 +16,14 @@ async function onboard(pg,o){await pg.goto(BASE+'welcome.html');await pg.waitFor
   for(let i=0;i<o.drvSteps;i++)await pg.click('#dist button[data-c="Driver"][data-d="5"]');
   for(const [c,k] of o.adjust||[])for(let i=0;i<Math.abs(k);i++)await pg.click('#dist button[data-c="'+c+'"][data-d="'+(k>0?5:-5)+'"]');
   await pg.click('#distNext');for(const c of o.fav||[])await pg.click('#fav .chip[data-c="'+c+'"]');for(const c of o.avoid||[])await pg.click('#avoid .chip[data-c="'+c+'"]');
-  await seg(pg,'tdir',o.tdir);await seg(pg,'tdist',o.tdist);await seg(pg,'strat',o.strat);await pg.click('#prefNext');await pg.waitForTimeout(200)}
+  for(const m of o.miss||[])await pg.click('#miss .chip[data-v="'+m+'"]');await pg.click('#strat .opt[data-v="'+o.strat+'"]');if(o.band)await pg.click('#band .chip[data-v="'+o.band+'"]');await pg.click('#prefNext');await pg.waitForTimeout(200)}
 async function advice(pg){await pg.goto(BASE);await pg.waitForTimeout(700);if(await pg.isVisible('#teeGo'))await pg.click('#teeGo');await pg.evaluate(()=>__play.goHole(2,true));await pg.waitForTimeout(500);
   await pg.evaluate(()=>{if(document.getElementById('simBox').hidden)document.getElementById('simBtn').click()});await pg.locator('#presets button',{hasText:'Green tee'}).first().click();await pg.waitForTimeout(300);
   const holes=[];for(let h=1;h<=18;h++){await pg.evaluate(n=>__play.goHole(n,true),h);await pg.waitForTimeout(150);await pg.locator('#presets button',{hasText:'Green tee'}).first().click().catch(()=>{});await pg.waitForTimeout(120);
     holes.push(await pg.evaluate(()=>{const A=__play.S.adv;return A&&A.attack?A.attack.club+'/'+A.attack.swing+' '+(A.smart?A.smart.club:''):''}))}
   return pg.evaluate(h=>{const A=__play.S.adv;return {holes:h,cfg:!!window.ADVISOR_CONFIG,clubs:window.ADVISOR_CONFIG?ADVISOR_CONFIG.clubs.map(c=>c.name+':'+c.full):[],attack:A&&A.attack?A.attack.club+'/'+A.attack.swing:null,smart:A&&A.smart?A.smart.club+'/'+A.smart.swing:null,rules:window.ADVISOR_CONFIG&&ADVISOR_CONFIG.rules}},holes)}
-const ALEX={name:'Alex',abil:'beginner',bag:['Driver','5-Hybrid','7-Iron','9-Iron','PW','56° Wedge'],drvSteps:3,fav:['7-Iron'],avoid:['5-Hybrid'],tdir:'right',tdist:'short',strat:'safe'};
-const SAM={name:'Sam',abil:'low',hcp:'4',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iron','7-Iron','8-Iron','9-Iron','PW','52° Wedge','58° Wedge'],drvSteps:4,adjust:[['7-Iron',2]],fav:['8-Iron'],tdir:'straight',tdist:'ontarget',strat:'aggressive'};
+const ALEX={name:'Alex',abil:'beginner',bag:['Driver','5-Hybrid','7-Iron','9-Iron','PW','56° Wedge'],drvSteps:3,fav:['7-Iron'],avoid:['5-Hybrid'],miss:['right','short'],strat:'safe'};
+const SAM={name:'Sam',abil:'low',hcp:'4',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iron','7-Iron','8-Iron','9-Iron','PW','52° Wedge','58° Wedge'],drvSteps:4,adjust:[['7-Iron',2]],fav:['8-Iron'],miss:['notsure'],strat:'aggressive',band:'100-125'};
 (async()=>{const b=await chromium.launch(),errs=[];
   const mk=async init=>{const c=await b.newContext({...devices['iPhone 13']});if(init)await c.addInitScript(init);const p=await c.newPage();p.on('pageerror',e=>errs.push(String(e)));return [c,p]};
   // public files: rules only
@@ -38,10 +38,10 @@ const SAM={name:'Sam',abil:'low',hcp:'4',bag:['Driver','3-Wood','4-Iron','5-Iron
   // first-time golfer
   const [c1,p]=await mk();await onboard(p,ALEX);
   let s=await store(p);const a=s&&s.golfers[s.active];
-  ok('3 onboarding saves one golfer: name, ability, bag, tendencies, strategy; untouched distances marked estimated',a&&a.golfer==='Alex'&&a.ability==='beginner'&&a.clubs.length===6&&a.tendencies.direction==='right'&&a.tendencies.distance==='short'&&a.strategy==='safe'&&!a.clubs[0].estimated&&a.clubs.filter(c=>c.estimated).length===5&&a.clubs[0].full===195,a);
+  ok('3 onboarding saves one golfer: name, ability, bag, tendencies, strategy; untouched distances marked estimated',a&&a.golfer==='Alex'&&a.ability==='beginner'&&a.clubs.length===6&&a.tendencies.miss.join()==='right,short'&&a.trusted_clubs.join()==='7-Iron'&&a.struggle_clubs.join()==='5-Hybrid'&&a.answers===2&&!a.preferences.approach_layup&&a.strategy==='safe'&&!a.clubs[0].estimated&&a.clubs.filter(c=>c.estimated).length===5&&a.clubs[0].full===195,a);
   ok('4 done screen names the estimates',/5 estimated/.test(await p.textContent('#doneTxt')),await p.textContent('#doneTxt'));
   const ad1=await advice(p);
-  ok('5 returning golfer recognised automatically: advice uses Alex\'s own bag, safe/short-miss margins applied',ad1.cfg&&ad1.clubs.length===6&&ad1.clubs.includes('Driver:195')&&ad1.rules.water_carry_margin_yd===25&&ad1.rules.side_tolerance_pct===10&&!!ad1.attack,ad1);
+  ok('5 returning golfer recognised automatically: advice uses Alex\'s own bag, short miss plans 5% shorter (195 → 185), safe/short-miss margins applied',ad1.cfg&&ad1.clubs.length===6&&ad1.clubs.includes('Driver:185')&&ad1.rules.water_carry_margin_yd===25&&ad1.rules.side_tolerance_pct===10&&!!ad1.attack,ad1);
   await p.click('#holesBtn');ok('6 Menu shows "My caddie · Alex" and "Send feedback"',/My caddie · Alex/.test(await p.locator('#holesMenu').innerText())&&/Send feedback/.test(await p.locator('#holesMenu').innerText()));
   const p2=await c1.newPage();await p.close();await p2.goto(BASE);await p2.waitForTimeout(600);
   ok('7 closed and reopened (new page, same app storage): still recognised, no onboarding',await p2.evaluate(()=>!!window.ADVISOR_CONFIG&&AIC_GOLFERS.get().golfer==='Alex'));
@@ -87,5 +87,42 @@ const SAM={name:'Sam',abil:'low',hcp:'4',bag:['Driver','3-Wood','4-Iron','5-Iron
   const [c7,h]=await mk('Object.defineProperty(navigator,"webdriver",{get:()=>false})');await h.goto(BASE);await h.waitForTimeout(800);const firstUrl=h.url();
   await h.click('#guest');await h.waitForTimeout(800);
   ok('19b first visit to the pilot URL opens the welcome screen once; guest then stays on the course',/welcome\.html$/.test(firstUrl)&&/\/pilot\/(index\.html)?$/.test(h.url()),[firstUrl,h.url()]);
+  // pilot.2: input safety, layout, zoom, drafts, save failure, stale page, advanced, contradictions
+  const [c8,z]=await mk();await z.goto(BASE+'welcome.html');await z.waitForTimeout(200);await z.click('#goSetup');await z.fill('#name','Robin');await z.click('#meNext');
+  for(const c of ['Driver','7-Iron','PW'])await z.click('#bag .chip[data-c="'+c+'"]');
+  await z.click('#back');const nm=await z.inputValue('#name');await z.click('#meNext');const bagKept=await z.evaluate(()=>__welcome.st().bag.length);
+  ok('21 Back keeps entered answers (name, bag)',nm==='Robin'&&bagKept===3,[nm,bagKept]);
+  await z.reload();await z.waitForTimeout(300);await z.click('#resume');ok('22 accidental reload mid-setup: "Continue where you left off" restores the answers',await z.isVisible('#s-bag')&&await z.evaluate(()=>__welcome.st().bag.length===3&&__welcome.st().name==='Robin'));
+  await z.click('#bagNext');const d0=await z.evaluate(()=>+document.querySelector('#dist output').textContent);
+  for(let i=0;i<12;i++)await z.click('#dist button[data-c="Driver"][data-d="5"]',{delay:0});
+  const d1=await z.evaluate(()=>({v:+document.querySelector('#dist output').textContent,scale:visualViewport.scale,ta:getComputedStyle(document.querySelector('#dist .step button')).touchAction,tc:getComputedStyle(document.querySelector('.chip')||document.body).touchAction}));
+  ok('23 rapid taps: 12 taps = +60 yd, no zoom (scale 1), touch-action manipulation on controls',d1.v===d0+60&&d1.scale===1&&d1.ta==='manipulation',d1);
+  await z.click('#dist .conf[data-k="7-Iron"]');const cf=await z.evaluate(()=>__welcome.st().conf['7-Iron']===1);await z.click('#confAll');
+  ok('24 an estimate can be confirmed without changing the number; confirm all',cf&&await z.evaluate(()=>__welcome.st().bag.every(c=>__welcome.st().conf[c])));
+  await z.click('#distNext');await z.click('#fav .chip[data-c="7-Iron"]');await z.click('#avoid .chip[data-c="7-Iron"]');
+  ok('25 a club cannot be both trusted and a struggle',await z.evaluate(()=>__welcome.st().fav.length===0&&__welcome.st().avoid.join()==='7-Iron'));
+  await z.click('#miss .chip[data-v="left"]');await z.click('#miss .chip[data-v="right"]');
+  ok('26 left + right becomes "Inconsistent"; Balanced is the default strategy',await z.evaluate(()=>__welcome.st().miss.join()==='inconsistent'&&document.querySelector('#strat .opt.on').dataset.v==='balanced'));
+  const over=[];for(const id of ['s-me','s-bag','s-dist','s-pref','s-adv','s-profile']){await z.evaluate(i=>{document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==i)},id);over.push([id,await z.evaluate(()=>document.documentElement.scrollWidth-innerWidth)])}
+  await z.evaluate(()=>__welcome.show('s-pref',true));await z.click('#prefNext');await z.waitForTimeout(200);
+  ok('27 no horizontal overflow on any onboarding screen (iPhone 13)',over.every(o=>o[1]<=0),over);
+  ok('28 Save my caddie confirms the save',await z.isVisible('#doneSaved')&&!(await z.isVisible('#doneFail')));
+  await z.goto(BASE+'welcome.html#profile');await z.waitForTimeout(200);await z.click('.hub button[data-go="s-adv"]');await z.fill('#layOver','160');await z.click('#chip .chip[data-c="PW"]');await z.click('#advSave');
+  const adv=await z.evaluate(()=>{const c=AIC_GOLFERS.toConfig(AIC_GOLFERS.get());return {al:c.preferences.approach_layup,sg:c.preferences.short_game}});
+  ok('29 Advanced: lay-up threshold and chip club reach the advisor settings',adv.al.enabled&&adv.al.min_distance_yd===160&&adv.sg&&adv.sg.tight_lie_club==='PW',adv);
+  // stale page (Safari back/forward cache): emulate by changing the profile in another tab, then a persisted pageshow
+  const [c9,x]=await mk();await onboard(x,{...ALEX,name:'Kim'});await x.goto(BASE);await x.waitForTimeout(600);
+  const x2=await c9.newPage();await x2.goto(BASE+'welcome.html#profile');await x2.waitForTimeout(200);await x2.click('.hub button[data-go="s-me"]');await x2.fill('#name','Kim2');await x2.click('#meNext');await x2.close();
+  const nav=x.waitForNavigation({timeout:5000}).then(()=>true,()=>false);await x.evaluate(()=>{const e=new PageTransitionEvent('pageshow',{persisted:true});window.dispatchEvent(e)});
+  ok('30 a page restored from the back/forward cache reloads when the profile changed meanwhile (the reported symptom)',await nav&&await x.evaluate(()=>AIC_GOLFERS.get().golfer==='Kim2'));
+  // storage blocked: warned before setup; answers kept and offered as a code
+  const [c10,y]=await mk('Storage.prototype.setItem=function(){throw new DOMException("blocked","QuotaExceededError")}');await y.goto(BASE+'welcome.html');await y.waitForTimeout(300);
+  const warned=await y.isVisible('#noStore');await onboard(y,{...ALEX,name:'Lee'});
+  ok('31 storage blocked: warned on the first screen; after setup a clear failure and a code to copy (nothing discarded)',warned&&await y.isVisible('#doneFail')&&await y.evaluate(()=>__welcome.st().bag.length===6));
+  for(const dev of ['iPhone SE','Pixel 7','iPad Mini']){const cx=await b.newContext({...devices[dev]});const pp=await cx.newPage();pp.on('pageerror',e=>errs.push(dev+': '+e));await onboard(pp,{...SAM,name:dev});
+    const r=await pp.evaluate(()=>({saved:!!AIC_GOLFERS.get(),w:document.documentElement.scrollWidth-innerWidth}));const ad=await advice(pp);
+    ok('32 '+dev+': onboarding, save and personalised advice; no horizontal overflow',r.saved&&r.w<=0&&ad.cfg&&!!ad.attack,{r,attack:ad.attack});await cx.close()}
+  const cd=await b.newContext({viewport:{width:1280,height:800}});const pd=await cd.newPage();pd.on('pageerror',e=>errs.push('desktop: '+e));await onboard(pd,{...SAM,name:'Desk'});const add2=await advice(pd);
+  ok('33 desktop (1280×800, Chromium = Chrome/Edge engine): onboarding and advice work',add2.cfg&&!!add2.attack);
   ok('20 no page errors',errs.length===0,errs);
   console.log(fails?'FAILED '+(n-fails)+'/'+n:'ALL PASS '+n+'/'+n);await b.close();srv.close();process.exit(fails?1:0)})();

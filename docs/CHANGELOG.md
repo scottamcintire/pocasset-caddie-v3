@@ -2,6 +2,13 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## v6.0.0-pilot.2 (13 Dec 2026): owner pilot feedback, same URL /pilot/ (production untouched)
+- Profile not recognised after onboarding: a page restored by Safari's back/forward cache (or open in another tab) kept the old "set up" state; pages now reload when the active profile changed. Saves are read back; blocked storage is announced on the first screen and a failed save keeps the answers and offers a code. Private Browsing note (data lasts until the tab closes). Unfinished setup can be resumed.
+- No double-tap zoom on onboarding controls (touch-action: manipulation, 16 px inputs); pinch zoom kept; no horizontal overflow (tested iPhone 13/SE, Pixel 7, iPad Mini, desktop).
+- New questions: clubs you trust, clubs you struggle with (never both), most common miss (left/right/short/long/inconsistent/not sure, several allowed), Play safe/Balanced/Aggressive with explanations (Balanced default), favourite approach distance (or none). Estimates can be confirmed without changing them. Removed the fixed 150-yd question; Advanced Playing Preferences (carry/total, lay-up threshold, tight-lie chip club, partial wedges) under My caddie.
+- Answers map onto existing engine inputs only (v6profile.js `derived`, `rulesFor`): swaps for trusted/struggle clubs; approach lay-up beyond the golfer's own reach with the favourite band; short/long miss shifts planned distance ~5%, inconsistent = range; left/right = wider side tolerance; strategy = reach tolerance and alternative margins.
+- Tests: test_v6_pilot 37/37, new test_v6_profiles 12/12 (six golfer types, 108 positions), suite (V6_VER=6.0.0-pilot.2) all pass, isolation 8/8. gh-pages c098f2d; rollback `rollback/pre-v6-pilot.2-pages`.
+
 ## v6.0.0-pilot.1 (13 Dec 2026): golfer pilot candidate at /pilot/ (production untouched)
 - Shared platform golfer store `aic_golfers_v1` (v6profile.js): several golfers per phone, auto-recognised active golfer, profile code/link to move to the Home Screen app or a new phone (imports never overwrite another golfer), alpha.3 profile migrated, Falmouth profile offered read-only. Tendencies/strategy adjust existing engine margins only.
 - Onboarding (welcome.html, course-agnostic): name, optional ability/handicap, bag, distances with labelled estimates, favourites/avoid, usual miss, strategy, layup, chip club; edit any section; add golfer, sign out, delete; feedback via the phone's share sheet. First visit opens the welcome once.
