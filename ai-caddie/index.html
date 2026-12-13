@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-ver="6.1.0-pilot.3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1a30">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/aic-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/aic-icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Caddie">
+<meta name="application-name" content="AI Caddie">
+<title>AI Caddie</title>
+<!-- AI Caddie multi-course pilot: home screen (13 Dec 2026). One app for every course in courses.js. Golfer profiles
+     (v6profile.js, 'aic_golfers_v1') and rounds stay on this device. Each course keeps its own round and history keys
+     (prefix in courses.js); this page only reads them, except: ending an unfinished round on request (moved into that
+     course's history, never deleted) and linking older unlinked rounds to a golfer on request. -->
+<style>
+:root{--navy:#0a1a30;--navy2:#0d2140;--card:#132a4a;--line:#24406a;--blue:#1f6fe0;--txt:#eef4ff;--mut:#9fb3cf;--amber:#f6c35b;--green:#2fae66;--red:#e0675a}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;touch-action:manipulation}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--navy);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.wrap{max-width:560px;margin:0 auto;min-height:100svh;padding:calc(10px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.bar .back{background:none;border:0;color:var(--mut);font-size:16px;padding:10px 10px 10px 0;min-height:44px}
+.menu{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;min-width:48px;min-height:44px;font-size:20px;font-weight:800}
+h1{font-size:28px;margin:6px 0 2px}h2{font-size:22px;margin:6px 0 6px}h3{font-size:12px;letter-spacing:1.4px;color:var(--mut);text-transform:uppercase;margin:22px 0 4px}
+.hello{font-size:18px;font-weight:700;margin:0 0 4px}.mut{color:var(--mut);font-size:13px}p{margin:6px 0}
+.proto{font-size:11px;letter-spacing:1px;color:var(--amber);text-transform:uppercase;font-weight:800}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:1px solid var(--line);border-radius:14px;padding:15px 16px;font-size:17px;font-weight:800;margin-top:10px;background:var(--card);color:#fff;text-align:left;text-decoration:none;min-height:56px}
+.btn.pri{background:var(--blue);border-color:var(--blue)}.btn.go{background:#0f7a3c;border-color:#1f9a54}.btn.ghost{background:none;color:var(--mut);font-weight:700}
+.btn small{display:block;font-size:12.5px;font-weight:600;color:#c9d6ea;margin-top:2px}.btn .chev{color:var(--mut);font-size:20px}
+.btn.danger{background:#4a1a14;border-color:#8a3226}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.warnc{background:#4a2a12;border-left:3px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.8px;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px;text-transform:uppercase}
+.b-done{background:#0f4f2a;color:#a9f0c0}.b-part{background:#5a3b10;color:var(--amber)}.b-live{background:#1d4f8f;color:#cfe0ff}.b-prov{background:#5a3b10;color:var(--amber)}
+.rnd{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px}
+.rnd b{font-size:16px}.rnd .sc{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.stat{background:var(--card);border-radius:12px;padding:10px 12px}.stat strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat span{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:6px 4px;text-align:center;border-top:1px solid var(--line)}th{font-size:11px;color:var(--mut);letter-spacing:.8px}tr.sum td{font-weight:800;background:#0f2747}td.l,th.l{text-align:left}
+.prog{height:8px;background:#1b3558;border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--green);width:0}
+.sheet{position:fixed;inset:0;background:rgba(3,9,18,.82);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--navy2);width:min(100%,560px);max-height:92svh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px}.sw input{width:26px;height:26px}
+.ver{font-size:11px;color:var(--mut);text-align:center;margin-top:24px}
+[hidden]{display:none!important}
+</style>
+<script>window.AICADDIE_COURSE='home';
+window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'aic-home',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>
+<script src="analytics.js?v=6.1.0-pilot.3"></script>
+<script src="v6profile.js?v=6.1.0-pilot.3"></script>
+<script src="courses.js?v=6.1.0-pilot.3"></script>
+<script src="offline.js?v=6.1.0-pilot.3"></script>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){'use strict';
+window.AIC_NO_PROFILE_RELOAD=true;   // this page redraws itself on pageshow/visibility instead
+var G=window.AIC_GOLFERS,COURSES=window.AIC_COURSES||[],OFF=window.AIC_OFFLINE||{courses:{}},VER=document.documentElement.dataset.ver,app=document.getElementById('app');
+var AN=function(n){try{if(window.AICaddieAnalytics)AICaddieAnalytics.event(n)}catch(e){}};
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rd(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return localStorage.getItem(k)===JSON.stringify(v)}catch(e){return false}}
+function byId(id){return COURSES.filter(function(c){return c.id===id})[0]}
+function me(){return G?G.get():null}
+function welcomed(){try{return !!localStorage.getItem('aic_welcomed_v1')}catch(e){return false}}
+function golferName(id){var g=G?G.list().filter(function(p){return p.id===id})[0]:null;return g?(g.golfer||'Golfer'):'another golfer'}
+function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))}
+/* ---------- rounds: read from every course's own keys (never combined across golfers) */
+function summary(r,c){var n=c.holes,P=c.par,s=0,ps=0,k=0,pu=0,pk=0,fh=0,fr=0,hs=r.holes||[];
+  for(var i=0;i<n;i++){var h=hs[i]||{};if(h.strokes!=null){s+=h.strokes;ps+=P[i];k++}if(h.putts!=null){pu+=h.putts;pk++}if(P[i]>3&&h.fairway){fr++;if(h.fairway==='hit')fh++}}
+  return {holes:n,scored:k,strokes:k?s:null,par:ps,rel:k?s-ps:null,putts:pk?pu:null,puttsAll:pk>0&&pk===k,fwHit:fh,fwRec:fr,parTotal:P.slice(0,n).reduce(function(a,b){return a+b},0)}}
+function allRounds(){var L=[];COURSES.forEach(function(c){var H=rd(c.prefix+'history');if(Array.isArray(H))H.forEach(function(r,i){if(r&&Array.isArray(r.holes)){var sm=summary(r,c);L.push({r:r,c:c,i:i,live:false,sm:sm,state:sm.scored>=c.holes?'completed':'partial'})}});
+  var cur=rd(c.prefix+'round');if(cur&&Array.isArray(cur.holes))L.push({r:cur,c:c,i:-1,live:true,sm:summary(cur,c),state:'in-progress'})});
+  L.forEach(function(x){x.t=x.r.finished||x.r.started||x.r.date||''});
+  L.sort(function(a,b){return a.live!==b.live?(a.live?-1:1):(b.r.date||'').localeCompare(a.r.date||'')||b.t.localeCompare(a.t)});return L}
+function mineFilter(x){var p=me();return p?x.r.golfer===p.id:!x.r.golfer}
+function rel(v){return v==null?'—':v===0?'E':(v>0?'+':'')+v}
+function dstr(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return d||'';var t=new Date(d+'T12:00:00');return t.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+/* ---------- views (hash routes, so Back/Forward work) */
+var V={};
+function route(){var h=(location.hash||'').replace(/^#/,'').split('/'),v=h[0]||'home';
+  if(!G){app.innerHTML='<h1>AI Caddie</h1><p>This browser blocked the app\'s scripts. Reload the page.</p>';return}
+  if(v==='home'&&!me()&&!G.list().length&&!welcomed())v='first';
+  (V[v]||V.home)(h[1],h[2]);window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+window.addEventListener('pageshow',function(e){if(e.persisted)route()});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!document.querySelector('.sheet'))route()});
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+function top(back){return '<div class="bar">'+(back?'<button class="back" data-back>‹ Back</button>':'<span class="proto">Beta</span>')+'<button class="menu" data-menu aria-label="Menu">⋯</button></div>'}
+function bind(){app.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){if(history.length>1)history.back();else go('home')}});
+  app.querySelectorAll('[data-menu]').forEach(function(b){b.onclick=openMenu});
+  app.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}})}
+function btn(cls,attr,title,sub){return '<button class="btn '+cls+'" '+attr+'><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chev">›</span></button>'}
+function link(cls,href,title,sub){return '<a class="btn '+cls+'" href="'+href+'"><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chev">›</span></a>'}
+V.first=function(){
+  app.innerHTML=top(false)+'<h1>AI Caddie</h1><p>GPS yardages, hole flyovers, green maps and a caddie that knows your clubs, for Falmouth Osprey, Falmouth Talon and Pocasset.</p>'+
+    '<div class="warnc" id="noStore" hidden><b>This browser can\'t save.</b> Storage is blocked (some Private Browsing or privacy settings). You can still explore; to keep a caddie profile, open this link in a normal browser window.</div>'+
+    link('pri','welcome.html#setup','Set up My Caddie','2–3 minutes · saved on this phone')+
+    btn('', 'id="guest"','Explore as a guest','Look around without a profile')+
+    link('ghost','welcome.html#import','I set up on another phone or app')+
+    '<p class="mut" style="margin-top:14px">Private Browsing forgets everything when the tab closes. Adding AI Caddie to your Home Screen is optional.</p>'+
+    '<p class="ver">AI Caddie · Beta · version '+esc(VER)+'</p>';
+  document.getElementById('noStore').hidden=G.storageOK();
+  document.getElementById('guest').onclick=function(){try{localStorage.setItem('aic_welcomed_v1','1')}catch(e){}AN('onboard-guest');go('home');route()};bind()};
+V.home=function(){var p=me(),gs=G.list(),L=allRounds(),live=L.filter(function(x){return x.live&&(mineFilter(x)||!x.r.golfer)});
+  var h=top(false)+'<h1>AI Caddie</h1>'+(p?'<p class="hello">Welcome back, '+esc(p.golfer||'Golfer')+'!</p>':'<p class="hello">Welcome!</p><p class="mut">'+(gs.length?'No golfer chosen on this phone.':'Exploring as a guest. Club advice needs a caddie profile.')+'</p>');
+  h+='<h3>Play Golf</h3>'+btn('pri','data-go="pick/start"','Start a Round','Choose a course and tee');
+  live.forEach(function(x){h+=btn('go','data-resume="'+x.c.id+'"','Resume Round · '+esc(x.c.name),'Hole '+(x.r.hole||1)+' · '+esc(x.r.tee||'')+' tee · '+x.sm.scored+' of '+x.c.holes+' holes scored'+(x.r.golfer?'':' · not linked to a golfer'))});
+  h+='<h3>My Golf</h3>'+btn('','data-go="history"','Round History')+btn('','data-go="stats"','My Statistics')+
+    (p?link('','welcome.html#profile','My Caddie',esc(p.golfer||'')+' · '+p.clubs.length+' clubs'):gs.length?link('','welcome.html','Choose my caddie profile',gs.length+' on this phone'):link('','welcome.html#setup','Set up My Caddie','2–3 minutes'));
+  h+='<h3>Explore</h3>'+btn('','data-go="pick/explore"','Explore a Course','Holes, views, green maps · no score kept');
+  if(!standalone())h+='<p class="mut" style="margin-top:18px">Playing without signal? Menu › Prepare for offline, at home on Wi-Fi.</p>';
+  app.innerHTML=h;bind();
+  app.querySelectorAll('[data-resume]').forEach(function(b){b.onclick=function(){AN('round-resume');location.href=byId(b.dataset.resume).folder+'/?resume=1'}})};
+V.pick=function(mode){var st=mode!=='explore';
+  var h=top(true)+'<h2>'+(st?'Start a round':'Explore a course')+'</h2><p class="mut">'+(st?'Choose the course. You pick your tee next.':'Look at holes, views and green maps, with simulated positions. Nothing is saved to your rounds.')+'</p>';
+  COURSES.forEach(function(c){h+='<button class="btn '+(st?'':'')+'" data-c="'+c.id+'"><span>'+esc(c.name)+(c.beta?'<span class="badge b-prov">beta</span>':'')+'<small>'+esc(c.club)+' · '+c.holes+' holes · par '+c.par_total+'</small>'+
+    c.notes.map(function(n){return '<small style="color:var(--amber)">⚠ '+esc(n)+'</small>'}).join('')+'</span><span class="chev">›</span></button>'});
+  app.innerHTML=h;bind();
+  app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var c=byId(b.dataset.c);AN('pick-'+(st?'start':'explore')+'-'+c.id);
+    if(!st){location.href=c.folder+'/?explore=1';return}startAt(c)}})};
+/* never overwrite an unfinished round: resume it, keep it, or end it (kept in its course's history as a partial round) */
+function endRound(c,note){var r=rd(c.prefix+'round');if(!r)return true;var H=rd(c.prefix+'history');if(!Array.isArray(H))H=[];
+  r.finished=new Date().toISOString();r.note=note;H.push(r);if(!wr(c.prefix+'history',H))return false;try{localStorage.removeItem(c.prefix+'round')}catch(e){return false}return true}
+function startAt(c){var p=me(),here=rd(c.prefix+'round'),L=allRounds().filter(function(x){return x.live&&x.c.id!==c.id&&(mineFilter(x)||!x.r.golfer)});
+  var go2=function(){location.href=c.folder+'/?start=1'};
+  if(here&&Array.isArray(here.holes)){var sm=summary(here,c),own=!here.golfer||(p&&here.golfer===p.id);
+    sheet(own?'Unfinished round at '+c.name:golferName(here.golfer)+' has an unfinished round here',
+      'Hole '+(here.hole||1)+' · '+(here.tee||'')+' tee · '+sm.scored+' of '+c.holes+' holes scored'+(here.date?' · '+dstr(here.date):'')+'. This phone keeps one unfinished round per course.',
+      (own?[['Resume that round','pri',function(){location.href=c.folder+'/?resume=1'}]]:[]).concat([
+       [own?'End it and start a new round':'End their round (kept in their history) and start mine','',function(){AN('home-round-end');if(!endRound(c,'ended from AI Caddie home to start a new round; scores kept')){alert('Could not save that round to history (phone storage full or blocked). Nothing was changed.');return}go2()}],
+       ['Cancel','ghost',null]]));return}
+  if(L.length){var x=L[0];sheet('You have an unfinished round at '+x.c.name,'Hole '+(x.r.hole||1)+' · '+x.sm.scored+' of '+x.c.holes+' holes scored. It stays saved if you start here.',
+    [['Resume that round','pri',function(){location.href=x.c.folder+'/?resume=1'}],['Start at '+c.name+' (keep the other round)','',go2],
+     ['End the other round, then start here','',function(){if(!endRound(x.c,'ended from AI Caddie home; scores kept')){alert('Could not save that round to history. Nothing was changed.');return}go2()}],['Cancel','ghost',null]]);return}
+  go2()}
+function sheet(title,msg,acts){var d=document.createElement('div');d.className='sheet';d.innerHTML='<div><h2></h2><p class="mut" style="font-size:14px"></p></div>';
+  d.querySelector('h2').textContent=title;d.querySelector('p').textContent=msg;
+  acts.forEach(function(a){var b=document.createElement('button');b.className='btn '+(a[1]||'');b.innerHTML='<span>'+esc(a[0])+'</span>';b.onclick=function(){d.remove();if(a[2])a[2]()};d.firstChild.appendChild(b)});
+  d.addEventListener('click',function(e){if(e.target===d)d.remove()});document.body.appendChild(d);return d}
+function roundRow(x,idx){var s=x.sm,b=x.state==='completed'?'<span class="badge b-done">completed</span>':x.state==='partial'?'<span class="badge b-part">partial</span>':'<span class="badge b-live">in progress</span>';
+  return '<button class="rnd" data-r="'+idx+'"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(x.c.name)+'</b>'+b+'<div class="mut">'+esc(dstr(x.r.date))+' · '+esc(x.r.tee||'')+' tee</div></div>'+
+    '<div style="text-align:right"><div class="sc">'+(s.strokes==null?'—':s.strokes)+'</div><div class="mut">'+(s.strokes==null?'no scores':rel(s.rel)+' · '+s.scored+'/'+s.holes+' holes')+'</div></div></div></button>'}
+var LIST=[];
+V.history=function(){AN('history-open');var p=me(),L=allRounds(),mine=L.filter(mineFilter),un=p?L.filter(function(x){return !x.r.golfer}):[];LIST=mine.concat(un);
+  var h=top(true)+'<h2>Round history</h2><p class="mut">'+(p?esc(p.golfer||'Golfer')+'\'s rounds on this phone, newest first.':'Rounds on this phone not linked to a golfer.')+'</p>';
+  if(!mine.length)h+='<div class="card">No rounds yet. Start a round and keep score; finished rounds appear here.</div>';
+  mine.forEach(function(x,i){h+=roundRow(x,i)});
+  if(un.length){h+='<h3>Earlier rounds on this phone, not linked to a golfer ('+un.length+')</h3><p class="mut">Played before profiles were linked to rounds, or as a guest. They are not in your statistics.</p>'+
+    '<button class="btn" id="claim"><span>These are my rounds<small>Add all '+un.length+' to '+esc(p.golfer||'my')+' history</small></span></button>';
+    un.forEach(function(x,i){h+=roundRow(x,mine.length+i)})}
+  app.innerHTML=h;bind();
+  app.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){openRound(LIST[+b.dataset.r])}});
+  var cl=document.getElementById('claim');if(cl){var arm=0;cl.onclick=function(){if(Date.now()-arm>4000){arm=Date.now();cl.querySelector('small').textContent='Tap again to confirm';return}claim(p);AN('rounds-claim');route()}}};
+function claim(p){COURSES.forEach(function(c){var H=rd(c.prefix+'history'),ch=false;if(Array.isArray(H)){H.forEach(function(r){if(r&&!r.golfer){r.golfer=p.id;r.course=r.course||c.id;ch=true}});if(ch)wr(c.prefix+'history',H)}
+  var cur=rd(c.prefix+'round');if(cur&&!cur.golfer){cur.golfer=p.id;cur.course=cur.course||c.id;wr(c.prefix+'round',cur)}})}
+function openRound(x){var c=x.c,r=x.r,s=x.sm,P=c.par,rows='',sub=function(a,b){var st=0,pr=0,pu=0,k=0;for(var i=a;i<b;i++){var hh=r.holes[i]||{};pr+=P[i];if(hh.strokes!=null){st+=hh.strokes;k++}pu+=hh.putts||0}return '<tr class="sum"><td class="l">'+(a?'In':'Out')+'</td><td>'+pr+'</td><td>'+(k?st:'—')+'</td><td>'+(pu||'—')+'</td><td></td></tr>'};
+  for(var i=0;i<c.holes;i++){var hh=r.holes[i]||{};rows+='<tr><td class="l">'+(i+1)+'</td><td>'+P[i]+'</td><td>'+(hh.strokes==null?'—':hh.strokes)+'</td><td>'+(hh.putts==null?'—':hh.putts)+'</td><td>'+(P[i]>3?({hit:'✓',left:'←',right:'→',other:'×'}[hh.fairway]||''):'')+'</td></tr>';
+    if(c.holes===18&&i===8)rows+=sub(0,9)}
+  if(c.holes===18)rows+=sub(9,18);
+  var h='<div><h2>'+esc(c.name)+'</h2><p class="mut">'+esc(dstr(r.date))+' · '+esc(r.tee||'')+' tee · '+(x.state==='completed'?'completed':x.state==='partial'?'partial ('+s.scored+' of '+s.holes+' holes)':'in progress')+(r.golfer?'':' · not linked to a golfer')+'</p>'+
+    '<div class="grid"><div class="stat"><strong>'+(s.strokes==null?'—':s.strokes)+'</strong><span>Score</span></div><div class="stat"><strong>'+rel(s.rel)+'</strong><span>To par'+(s.scored<s.holes?' (holes played)':'')+'</span></div>'+
+    '<div class="stat"><strong>'+(s.putts==null?'—':s.putts)+'</strong><span>Putts</span></div><div class="stat"><strong>'+(s.fwRec?s.fwHit+'/'+s.fwRec:'—')+'</strong><span>Fairways</span></div></div>'+
+    '<table><thead><tr><th class="l">Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>FW</th></tr></thead><tbody>'+rows+'<tr class="sum"><td class="l">Total</td><td>'+s.parTotal+'</td><td>'+(s.strokes==null?'—':s.strokes)+'</td><td>'+(s.putts==null?'—':s.putts)+'</td><td></td></tr></tbody></table>'+
+    (r.note?'<p class="mut">Note: '+esc(r.note)+'</p>':'')+'</div>';
+  var d=sheet('','',x.live?[['Resume this round','pri',function(){location.href=c.folder+'/?resume=1'}],['Close','ghost',null]]:[['Close','',null]]);
+  d.firstChild.removeChild(d.firstChild.children[0]);d.firstChild.removeChild(d.firstChild.children[0]);d.firstChild.insertAdjacentHTML('afterbegin',h)}
+V.stats=function(){AN('stats-open');var p=me(),L=allRounds().filter(mineFilter),done=L.filter(function(x){return x.state==='completed'}),part=L.filter(function(x){return x.state==='partial'}).length;
+  var h=top(true)+'<h2>My statistics</h2><p class="mut">'+(p?esc(p.golfer||'Golfer')+' · ':'Not linked to a golfer · ')+'completed rounds on this phone. 9- and 18-hole rounds are kept apart; no handicap is calculated.</p>';
+  if(!done.length)h+='<div class="card">No completed rounds yet. Finish a round (score every hole) and your statistics appear here.</div>';
+  [18,9].forEach(function(n){var R=done.filter(function(x){return x.c.holes===n});if(!R.length)return;
+    var avgRel=R.reduce(function(a,x){return a+x.sm.rel},0)/R.length,best=R.slice().sort(function(a,b){return a.sm.rel-b.sm.rel||a.sm.strokes-b.sm.strokes})[0],
+      PR=R.filter(function(x){return x.sm.puttsAll}),fh=0,fr=0;R.forEach(function(x){fh+=x.sm.fwHit;fr+=x.sm.fwRec});
+    h+='<h3>'+n+'-hole rounds</h3><div class="grid"><div class="stat"><strong>'+R.length+'</strong><span>Completed rounds</span></div><div class="stat"><strong>'+rel(Math.round(avgRel*10)/10)+'</strong><span>Average to par</span></div>'+
+      '<div class="stat"><strong>'+best.sm.strokes+' <small style="font-size:14px">('+rel(best.sm.rel)+')</small></strong><span>Best · '+esc(best.c.short||best.c.name)+'</span></div>'+
+      '<div class="stat"><strong>'+(PR.length?(Math.round(PR.reduce(function(a,x){return a+x.sm.putts},0)/PR.length*10)/10):'—')+'</strong><span>Average putts'+(PR.length&&PR.length<R.length?' ('+PR.length+' rounds)':'')+'</span></div>'+
+      '<div class="stat"><strong>'+(fr?Math.round(fh/fr*100)+'%':'—')+'</strong><span>Fairways hit'+(fr?' ('+fh+'/'+fr+')':'')+'</span></div></div>';
+    var byC={};R.forEach(function(x){(byC[x.c.id]=byC[x.c.id]||[]).push(x)});
+    h+='<table><thead><tr><th class="l">Course</th><th>Rounds</th><th>Avg score</th><th>Best</th></tr></thead><tbody>'+Object.keys(byC).map(function(k){var a=byC[k];
+      return '<tr><td class="l">'+esc(a[0].c.name)+' <span class="mut">(par '+a[0].c.par_total+')</span></td><td>'+a.length+'</td><td>'+(Math.round(a.reduce(function(s,x){return s+x.sm.strokes},0)/a.length*10)/10)+'</td><td>'+Math.min.apply(null,a.map(function(x){return x.sm.strokes}))+'</td></tr>'}).join('')+'</tbody></table>'});
+  if(part)h+='<p class="mut" style="margin-top:14px">'+part+' partial round'+(part>1?'s are':' is')+' not included (not every hole scored). Average score is shown per course because pars differ.</p>';
+  app.innerHTML=h;bind()};
+/* ---------- offline preparation: downloads a course's files into this app's own cache (names start aic-mc-) */
+function cacheState(id){var o=OFF.courses[id];if(!o||!window.caches)return Promise.resolve(null);
+  return caches.open(o.cache).then(function(ch){return ch.keys()}).then(function(k){return {have:k.length,total:o.files.length}}).catch(function(){return null})}
+function download(id,onp){var o=OFF.courses[id],done=0,fail=0,i=0;return caches.open(o.cache).then(function(ch){
+  return new Promise(function(res){var act=0;function next(){if(i>=o.files.length&&!act){res({ok:!fail,fail:fail});return}
+    while(act<6&&i<o.files.length){(function(u){act++;fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;return ch.put(u,r)}).catch(function(){fail++}).then(function(){act--;done++;onp(done,o.files.length);next()})})(o.files[i++])}}next()})})}
+V.offline=function(){var h=top(true)+'<h2>Prepare for offline</h2><p>Do this at home on Wi-Fi before you play. AI Caddie then opens and works on the course without signal: holes, flyovers, green maps, GPS yardages, your caddie and your scores.</p>'+
+  (window.caches&&navigator.serviceWorker?'':'<div class="warnc">This browser does not support offline use. You can still play with signal.</div>')+
+  '<div class="warnc">If you added AI Caddie to your Home Screen, do this <b>in the Home Screen app</b>: it keeps its own copy. GPS works without signal; the map pictures need this download.</div>';
+  COURSES.forEach(function(c){var o=OFF.courses[c.id];if(!o)return;h+='<div class="card" data-off="'+c.id+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(c.name)+'</b><div class="mut" data-st>Checking…</div></div>'+
+    '<button class="btn pri" style="width:auto;margin:0;min-height:44px;padding:10px 14px" data-dl>Download</button></div><div class="prog"><i></i></div></div>'});
+  h+='<p class="mut">After downloading, open the course once (Start a Round or Explore). Downloads are about '+COURSES.map(function(c){var o=OFF.courses[c.id];return o?esc(c.short||c.name)+' '+Math.round(o.bytes/1e6)+' MB':''}).filter(Boolean).join(', ')+'.</p>';
+  app.innerHTML=h;bind();
+  app.querySelectorAll('[data-off]').forEach(function(card){var id=card.dataset.off,st=card.querySelector('[data-st]'),bar=card.querySelector('.prog i'),b=card.querySelector('[data-dl]');
+    function show(s){if(!s){st.textContent='Not available in this browser';b.disabled=true;return}var pc=Math.round(s.have/s.total*100);bar.style.width=pc+'%';
+      st.textContent=s.have>=s.total?'✓ Ready for offline':s.have?pc+'% downloaded':'Not downloaded';b.textContent=s.have>=s.total?'Refresh':'Download'}
+    cacheState(id).then(show);
+    b.onclick=function(){b.disabled=true;AN('offline-prepare');download(id,function(d,t){bar.style.width=Math.round(d/t*100)+'%';st.textContent='Downloading… '+Math.round(d/t*100)+'%'}).then(function(r){b.disabled=false;
+      cacheState(id).then(function(s){show(s);if(r.ok&&s&&s.have>=s.total)AN('offline-ready');else st.textContent='Some files failed ('+r.fail+'). Check the connection and tap Download again.'})}).catch(function(){b.disabled=false;st.textContent='Download failed. Phone storage may be full.'})}})};
+V.install=function(){app.innerHTML=top(true)+'<h2>Add to Home Screen (optional)</h2><p>You can use AI Caddie in Safari or Chrome without installing.</p>'+
+  '<div class="card"><b>iPhone (Safari)</b><p>Tap Share (□↑), then <b>Add to Home Screen</b>. The Home Screen app keeps its own storage: open it, choose <b>I set up on another phone or app</b> and paste your caddie code (Menu › Backup my caddie, in Safari), then Prepare for offline inside it.</p></div>'+
+  '<div class="card"><b>Android (Chrome)</b><p>Menu (⋮) › <b>Add to Home screen</b> or <b>Install app</b>.</p></div>'+
+  '<div class="card"><b>Private Browsing</b><p>Private tabs forget your caddie and rounds when closed. Use a normal tab or the Home Screen app.</p></div>';bind()};
+function openMenu(){var p=me(),A=window.AICaddieAnalytics,ex=A&&A.excluded&&A.excluded();
+  var d=sheet('Menu','',[]),b=d.firstChild;b.removeChild(b.children[1]);
+  b.insertAdjacentHTML('beforeend',link('','welcome.html#feedback','Send feedback')+(p?link('','welcome.html#profile','My Caddie · '+esc(p.golfer||'')):'')+
+    link('','welcome.html','Switch golfer',G.list().length+' profile'+(G.list().length===1?'':'s')+' on this phone')+
+    (p?link('','welcome.html#copy','Backup my caddie','Copy your caddie code to keep or move it'):'')+link('','welcome.html#import','Restore a caddie from a code')+
+    btn('','data-m="offline"','Prepare for offline')+btn('','data-m="install"','Add to Home Screen (optional)')+
+    '<label class="card sw"><span>Don\'t count visits from this device<br><span class="mut">Anonymous visit counts only; no names, scores or GPS.</span></span><input type="checkbox" id="gcx"'+(ex?' checked':'')+'></label>'+
+    '<button class="btn ghost" data-m="close"><span>Close</span></button><p class="ver">AI Caddie · Beta · version '+esc(VER)+'<br>Courses: '+COURSES.map(function(c){return esc(c.short||c.name)+' '+esc(c.data_version)}).join(' · ')+'</p>');
+  b.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(){d.remove();if(x.dataset.m!=='close')go(x.dataset.m)}});
+  var g=b.querySelector('#gcx');g.onchange=function(){try{A.setExcluded(g.checked)}catch(e){}}}
+route();
+try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}catch(e){}
+window.__home={allRounds:allRounds,summary:summary,endRound:endRound,claim:claim,route:route,download:download,cacheState:cacheState};
+})();
+</script>
+</body>
+</html>
