@@ -2,6 +2,10 @@
 
 All changes to the V3 project, newest first. V3 is separate from production: nothing here changes the live app (V2.3.1 at scottamcintire.github.io/pocasset_caddie), its repository, the archived V2.2.1, or the approved greens. Git tags mark preserved versions.
 
+## 13 Dec 2026 — AI Caddie v6.1.1-pilot.4 (owner iPhone corrections, same /ai-caddie/ URL)
+
+gh-pages 3e70aa3 (rollback rollback/pre-v6.1.1-pilot.4-pages). Root causes, fixes and tests: ai-caddie-platform docs/CHANGELOG.md.
+
 ## 13 Dec 2026 — AI Caddie multi-course pilot v6.1.0-pilot.3
 
 New folder `gh-pages` `ai-caddie/` (f03ee4c; rollback `rollback/pre-v6.1-multicourse-pages` c098f2d): home screen, shared onboarding/profile, Falmouth Osprey + Talon + Pocasset, history, statistics, explore, offline. Built by `tools/make_multicourse.py` from the published builds; source `multicourse/`. Tests: `tests/test_multicourse.js` 63/63; Pocasset suites on the integrated page 249/249. `/pilot/` and production unchanged. Full record: ai-caddie-platform `docs/POCASSET_V6_PLAN.md` §12.
