@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Build the AI Caddie multi-course pilot (one app, one URL) from already-published course builds.
+
+    python3 -I tools/make_multicourse.py --out /tmp/mc/ai-caddie --version 6.1.0-pilot.3 \
+        --course pocasset=<pilot folder> --course osprey=<falmouth-caddie docs/play-test-v0.13.0> \
+        --course talon=<falmouth-talon-caddie docs/play-test-v0.4.0>
+
+Nothing is re-rendered and no course data is changed: every course folder is a copy of its published build, with
+a few documented text patches to index.html so it uses the shared golfer profile (v6profile.js), the shared
+onboarding (welcome.html), analytics, the shared service worker and the integration layer (aic-course.js).
+Course list, order and storage prefixes: multicourse/courses.json. Each course keeps its existing storage prefix,
+so rounds and history already on the phone appear in the new app. A patch that does not match stops the build.
+"""
+import argparse, hashlib, json, os, re, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHELL = os.path.join(ROOT, 'multicourse', 'shell')
+
+
+def rd(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def wr(p, t):
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(t)
+
+
+def sub1(t, old, new, what, count=1):
+    n = t.count(old)
+    if n != count:
+        sys.exit('patch failed (%s): expected %d match(es), found %d' % (what, count, n))
+    return t.replace(old, new)
+
+
+def resub1(t, pat, new, what):
+    t2, n = re.subn(pat, new, t, count=1)
+    if n != 1:
+        sys.exit('patch failed (%s)' % what)
+    return t2
+
+
+def course_data(folder):
+    t = rd(os.path.join(folder, 'course.js'))
+    return json.JSONDecoder().raw_decode(t[t.index('{'):])[0]
+
+
+def js_str(s):
+    return json.dumps(s, ensure_ascii=False)
+
+
+def patch_pocasset(d, c, ver):
+    p = os.path.join(d, 'index.html'); t = rd(p)
+    t = resub1(t, r'data-ver="[^"]*"', 'data-ver="%s"' % ver, 'data-ver')
+    t = sub1(t, 'href="icons/pocasset-icon-180.png"', 'href="../icons/aic-icon-180.png"', 'icon 180')
+    t = sub1(t, 'href="icons/pocasset-icon-192.png"', 'href="../icons/aic-icon-192.png"', 'icon 192')
+    t = sub1(t, 'href="manifest.webmanifest"', 'href="../manifest.webmanifest"', 'manifest')
+    t = resub1(t, r'<meta name="apple-mobile-web-app-title" content="[^"]*">', '<meta name="apple-mobile-web-app-title" content="AI Caddie">', 'app title')
+    t = resub1(t, r'<meta name="application-name" content="[^"]*">', '<meta name="application-name" content="AI Caddie">', 'app name')
+    # first visits go to the AI Caddie home screen, not to a course page
+    t = sub1(t, "location.replace('welcome.html')", "location.replace('../')", 'first-visit redirect')
+    t = resub1(t, r"<small>v[^<]*· beta</small>", '<small>%s · v%s · beta</small>' % (c['short'], ver), 'header label')
+    t = sub1(t, '<a class="btn2 menuitem" href="../">All holes · hole list ›</a>', '<a class="btn2 menuitem" href="../">⌂ AI Caddie home ›</a>', 'home link')
+    t = resub1(t, r"window\.AICADDIE_ANALYTICS=\{[^}]*\};",
+               "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'%s',label:'%s',hosts:['scottamcintire.github.io']};"
+               "window.AIC_COURSE=%s;window.AIC_COURSES_ROOT='../';" % (c['analytics'], c['name'], js_str(c['page_cfg'])), 'analytics config')
+    t = sub1(t, '<script src="analytics.js"></script>', '<script src="../analytics.js?v=%s"></script>' % ver, 'analytics src')
+    t = resub1(t, r'<script src="v6profile\.js\?v=[^"]*"></script>', '<script src="../v6profile.js?v=%s"></script><script src="../aic-course.js?v=%s"></script>' % (ver, ver), 'profile src')
+    t = resub1(t, r"if\('serviceWorker' in navigator&&location\.protocol==='https:'\)window\.addEventListener\('load',function\(\)\{navigator\.serviceWorker\.register\('sw\.js'\)\.catch\(function\(\)\{\}\)\}\);",
+               '/* multi-course pilot: the shared service worker (../sw.js) is registered by aic-course.js */', 'sw registration')
+    t = resub1(t, r'<script src="v6ui\.js\?v=[^"]*"></script>', '<script src="v6ui.js?v=%s"></script>' % ver, 'v6ui src')
+    t = resub1(t, r'<title>[^<]*</title>', '<title>%s · AI Caddie</title>' % c['name'], 'title')
+    wr(p, t)
+    p = os.path.join(d, 'v6ui.js'); t = rd(p)
+    t = sub1(t, "'welcome.html#profile'", "'../welcome.html#profile'", 'v6ui profile link')
+    t = sub1(t, "prof.href = 'welcome.html';", "prof.href = '../welcome.html';", 'v6ui setup link')
+    t = sub1(t, "'welcome.html#feedback'", "'../welcome.html#feedback'", 'v6ui feedback link')
+    t = sub1(t, "prompt.href = 'welcome.html';", "prompt.href = '../welcome.html';", 'v6ui prompt link')
+    t = sub1(t, "'Pocasset AI Caddie · Beta · version '", "'AI Caddie · Pocasset · Beta · version '", 'v6ui version line')
+    wr(p, t)
+    for f in ('sw.js', 'manifest.webmanifest', 'welcome.html', 'v6profile.js', 'analytics.js'):
+        if os.path.exists(os.path.join(d, f)):
+            os.remove(os.path.join(d, f))
+    if os.path.isdir(os.path.join(d, 'icons')):
+        shutil.rmtree(os.path.join(d, 'icons'))
+
+
+def patch_falmouth(d, c, ver, data):
+    p = os.path.join(d, 'index.html'); t = rd(p)
+    t = sub1(t, '<html lang="en">', '<html lang="en" data-ver="%s">' % ver, 'data-ver')
+    t = resub1(t, r'<title>[^<]*</title>',
+               '<title>%s · AI Caddie</title>\n<link rel="apple-touch-icon" sizes="180x180" href="../icons/aic-icon-180.png">\n'
+               '<link rel="icon" type="image/png" sizes="192x192" href="../icons/aic-icon-192.png">\n<link rel="manifest" href="../manifest.webmanifest">\n'
+               '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="AI Caddie">\n<meta name="application-name" content="AI Caddie">' % c['name'], 'title/head')
+    m = re.search(r'var ADV_RULES=(\{[^}]*\});', t)
+    if not m:
+        sys.exit('patch failed (ADV_RULES)')
+    rules = m.group(1)
+    cfg = ("<script>/* multi-course pilot: shared golfer profile, analytics and course integration */\n"
+           "window.AICADDIE_COURSE=%s;window.AIC_COURSE=%s;\n"
+           "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'%s',label:'%s',hosts:['scottamcintire.github.io']};\n"
+           "window.ADVISOR_CONFIG={version:1,holes:(window.COURSE||{}).flyover_holes||[],clubs:[],preferences:{},hole_strategy:{},rules:%s};</script>\n"
+           '<script src="../analytics.js?v=%s"></script>\n<script src="../v6profile.js?v=%s"></script>\n<script src="../aic-course.js?v=%s"></script>\n'
+           % (js_str(c['profile_course']), js_str(c['page_cfg']), c['analytics'], c['name'], rules, ver, ver, ver))
+    t = resub1(t, r'(<script src="course\.js\?v=[^"]*"></script>\n)', lambda mm: mm.group(1) + cfg, 'config block')
+    # the golfer profile comes from the shared store (v6profile.js builds window.ADVISOR_CONFIG with this course's rules)
+    t = resub1(t, r"function getProfile\(\)\{try\{var p=JSON\.parse\(localStorage\.getItem\(PROFILE_KEY\)", "function getProfile(){var G=window.AIC_GOLFERS;return G&&G.get?G.get():null}\nfunction oldGetProfile(){try{var p=JSON.parse(localStorage.getItem(PROFILE_KEY)", 'getProfile')
+    t = sub1(t, "cfg=null;try{cfg=advisorConfig(p)}catch(e){cfg=null}", "cfg=null;try{cfg=p?window.ADVISOR_CONFIG||null:null}catch(e){cfg=null}", 'advisor config')
+    # menu: My caddie, Send feedback, AI Caddie home (profile removal now lives in My caddie)
+    t = sub1(t, "L.push(['unprof','Remove golfer profile from this phone'])", "0", 'menu unprof')
+    t = sub1(t, "L.push(['home','Course page']);",
+             "L.push(['caddie',getProfile()?'My caddie · '+escH(getProfile().golfer||'profile'):(window.AIC_GOLFERS&&AIC_GOLFERS.list().length?'Choose my caddie profile':'Set up my caddie (2–3 min)')]);"
+             "L.push(['fb','Send feedback']);L.push(['home','⌂ AI Caddie home']);", 'menu items')
+    t = sub1(t, "else if(m==='home')location.href='../';else if(m==='end')endRound()});",
+             "else if(m==='home')location.href='../';else if(m==='end')endRound();"
+             "else if(m==='caddie')location.href='../welcome.html'+(getProfile()?'#profile':'');else if(m==='fb')location.href='../welcome.html#feedback'});", 'menu actions')
+    t = resub1(t, r"\$\('brandSub'\)\.textContent='[^']*'\+\(C\.app_version\|\|'\?'\);",
+               "$('brandSub').textContent=%s+' · beta · course v'+(C.app_version||'?');" % js_str(c['short']), 'brand subtitle')
+    t = sub1(t, 'Rounds are saved on this phone only, separately from the Pocasset apps.', 'Rounds are saved on this phone only. All your rounds: AI Caddie home › Round History.', 'history note')
+    if "profileMsg='Golfer profile saved on this phone.'" in t:   # the old Falmouth link import is handled by v6profile.js now
+        t = sub1(t, "localStorage.setItem(PROFILE_KEY,JSON.stringify(p));profileMsg='Golfer profile saved on this phone.'", "profileMsg=''", 'old link import')
+    wr(p, t)
+
+
+def file_list(base, sub):
+    out, total = [], 0
+    for dp, dn, fn in os.walk(os.path.join(base, sub)):
+        dn.sort()
+        for f in sorted(fn):
+            rel = os.path.relpath(os.path.join(dp, f), base).replace(os.sep, '/')
+            out.append(rel); total += os.path.getsize(os.path.join(dp, f))
+    return out, total
+
+
+def digest(base, files):
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f.encode()); h.update(hashlib.sha256(open(os.path.join(base, f), 'rb').read()).digest())
+    return h.hexdigest()[:12]
+
+
+def notes_for(c, data, page):
+    n, sc = [], data['scorecard']
+    m = re.search(r'var N=(\{[^}]*\});', page or '')
+    if m:
+        N = json.loads(m.group(1))
+        hs = sorted(int(k) for k in N)
+        if hs:
+            n.append('Unverified aerial geometry on hole%s %s (labelled during play)' % ('s' if len(hs) > 1 else '', ', '.join(map(str, hs))))
+        for k in sorted(N, key=int):
+            if 'tee not mapped' in N[k]:
+                n.append('Hole %s: tee not mapped' % k)
+    prov = [k for k, v in (sc.get('display', {}).get('use') or {}).items() if v == 'provisional']
+    if prov:
+        n.append('Provisional yardages for %s tees' % ', '.join(prov))
+    if 'UNVERIFIED' in (sc.get('status_note') or ''):
+        n.append("Scorecard not yet checked against the club's own card")
+    return n
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--version', required=True)
+    ap.add_argument('--course', action='append', default=[], help='id=published build folder')
+    a = ap.parse_args()
+    src = dict(x.split('=', 1) for x in a.course)
+    reg = json.load(open(os.path.join(ROOT, 'multicourse', 'courses.json')))
+    out, ver = a.out, a.version
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    os.makedirs(out)
+    courses = []
+    for c in reg['courses']:
+        if c['id'] not in src:
+            sys.exit('missing --course %s=...' % c['id'])
+        d = os.path.join(out, c['folder'])
+        shutil.copytree(src[c['id']], d)
+        data = course_data(d)
+        page0 = rd(os.path.join(d, 'index.html'))
+        c['page_cfg'] = {'id': c['id'], 'name': c['name'], 'short': c['short'], 'start': c['start'], 'prompt': c['family'] == 'v3-falmouth', 'analytics': c['family'] == 'v3-falmouth', 'exploreRound': c['family'] == 'v3-pocasset-v6'}
+        if c['family'] == 'v3-pocasset-v6':
+            patch_pocasset(d, c, ver)
+        elif c['family'] == 'v3-falmouth':
+            patch_falmouth(d, c, ver, data)
+        else:
+            sys.exit('unknown app family ' + c['family'])
+        sc = data['scorecard']; par = sc['par']
+        courses.append({'id': c['id'], 'name': c['name'], 'short': c['short'], 'club': c['club'], 'folder': c['folder'], 'prefix': c['prefix'],
+                        'holes': len(par), 'par': par, 'par_total': sum(par), 'tees': list(sc['original']['tees'].keys()),
+                        'beta': True, 'notes': notes_for(c, data, page0), 'data_version': c['data_version']})
+        # the copied build must use the storage prefix the registry says (rounds already on the phone stay visible)
+        if ("'%s'" % c['prefix']) not in rd(os.path.join(d, 'caddie.js')):
+            sys.exit('storage prefix mismatch for ' + c['id'])
+    # shared shell
+    for f in ('aic-course.js',):
+        shutil.copy2(os.path.join(SHELL, f), os.path.join(out, f))
+    for f in ('v6profile.js', 'analytics.js'):
+        shutil.copy2(os.path.join(ROOT, 'app', f), os.path.join(out, f))
+    wr(os.path.join(out, 'index.html'), rd(os.path.join(SHELL, 'index.html')).replace('__VER__', ver))
+    w = rd(os.path.join(ROOT, 'prototype', 'play_src', 'welcome.html'))
+    w = resub1(w, r'data-ver="[^"]*"', 'data-ver="%s"' % ver, 'welcome ver')
+    w = sub1(w, '<meta name="theme-color" content="#0a1a30">',
+             '<meta name="theme-color" content="#0a1a30">\n<link rel="apple-touch-icon" sizes="180x180" href="icons/aic-icon-180.png">\n'
+             '<link rel="icon" type="image/png" sizes="192x192" href="icons/aic-icon-192.png">\n<link rel="manifest" href="manifest.webmanifest">\n'
+             '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="AI Caddie">\n<meta name="application-name" content="AI Caddie">', 'welcome head')
+    w = resub1(w, r"<script>window\.AIC_COURSE_INFO=\{[^}]*\};window\.AICADDIE_COURSE='[^']*';\nwindow\.AICADDIE_ANALYTICS=\{[^}]*\};</script>",
+               "<script>window.AIC_COURSE_INFO={id:'ai-caddie',name:'',play:'index.html',guest:'Explore as a guest',back:'AI Caddie home'};window.AICADDIE_COURSE='home';\n"
+               "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'aic-home',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>", 'welcome config')
+    w = sub1(w, '<script src="analytics.js"></script>', '<script src="analytics.js?v=%s"></script>' % ver, 'welcome analytics')
+    w = resub1(w, r'<script src="v6profile\.js\?v=[^"]*"></script>', '<script src="courses.js?v=%s"></script>\n<script src="v6profile.js?v=%s"></script>' % (ver, ver), 'welcome profile')
+    wr(os.path.join(out, 'welcome.html'), w)
+    os.makedirs(os.path.join(out, 'icons'))
+    ic = os.path.join(src['pocasset'], 'icons')
+    for s in ('180', '192', '512'):
+        f = os.path.join(ic, 'pocasset-icon-%s.png' % s)
+        if os.path.exists(f):
+            shutil.copy2(f, os.path.join(out, 'icons', 'aic-icon-%s.png' % s))
+    man = {'name': 'AI Caddie', 'short_name': 'AI Caddie', 'start_url': './', 'scope': './', 'display': 'standalone',
+           'background_color': '#0a1a30', 'theme_color': '#0a1a30',
+           'icons': [{'src': 'icons/aic-icon-%s.png' % s, 'sizes': '%sx%s' % (s, s), 'type': 'image/png'} for s in ('192', '512') if os.path.exists(os.path.join(out, 'icons', 'aic-icon-%s.png' % s))]}
+    wr(os.path.join(out, 'manifest.webmanifest'), json.dumps(man, indent=1))
+    wr(os.path.join(out, 'courses.js'), '/* AI Caddie multi-course pilot: course registry (generated by tools/make_multicourse.py from multicourse/courses.json and each course.js) */\n'
+       'window.AIC_COURSES=' + json.dumps(courses, ensure_ascii=False) + ';\n')
+    # offline file lists and cache names; the service worker never touches caches outside the 'aic-mc-' prefix
+    off = {'version': ver, 'courses': {}}
+    for c in courses:
+        files, size = file_list(out, c['folder'])
+        files = [c['folder'] + '/'] + files
+        off['courses'][c['id']] = {'cache': 'aic-mc-%s-%s' % (c['id'], digest(out, files[1:])), 'files': files, 'bytes': size}
+    shell = ['./', 'index.html', 'welcome.html', 'v6profile.js', 'analytics.js', 'aic-course.js', 'courses.js', 'manifest.webmanifest'] + \
+            ['icons/' + f for f in sorted(os.listdir(os.path.join(out, 'icons')))]
+    wr(os.path.join(out, 'offline.js'), '/* generated */\nself.AIC_OFFLINE=' + json.dumps(off) + ';\n')
+    shell.append('offline.js')
+    off_shell = {'cache': 'aic-mc-shell-' + digest(out, shell[1:]), 'files': shell}
+    wr(os.path.join(out, 'offline.js'), '/* generated by tools/make_multicourse.py */\nself.AIC_OFFLINE=' + json.dumps(dict(off, shell=off_shell)) + ';\n')
+    wr(os.path.join(out, 'sw.js'), rd(os.path.join(SHELL, 'sw.js')).replace('__VER__', ver).replace('__SHELL__', off_shell['cache']))
+    print(json.dumps({'out': out, 'version': ver, 'shell_cache': off_shell['cache'],
+                      'courses': {k: {'files': len(v['files']), 'MB': round(v['bytes'] / 1e6, 1), 'cache': v['cache']} for k, v in off['courses'].items()}}, indent=1))
+
+
+if __name__ == '__main__':
+    main()

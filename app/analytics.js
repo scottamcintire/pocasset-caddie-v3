@@ -87,7 +87,10 @@
     'onboard-me', 'golfer-switch', 'golfer-add', 'golfer-signout', 'golfer-delete', 'profile-copy', 'profile-import',
     'visit-first', 'visit-return', 'visit-profile',
     /* pilot.2 (13 Dec): a profile that could not be saved (storage blocked/private), advanced preferences saved */
-    'onboard-save-fail', 'profile-advanced'],
+    'onboard-save-fail', 'profile-advanced',
+    /* multi-course pilot (13 Dec): home screen, course choice (pick-start-<id> / pick-explore-<id>, ids from courses.js),
+       resume, exploration, history, statistics, offline preparation, linking older rounds, ending a round from home */
+    'round-resume', 'explore-start', 'history-open', 'stats-open', 'offline-prepare', 'offline-ready', 'rounds-claim', 'home-round-end'],
     ERRORS = ['load-fail', 'gps-denied', 'gps-timeout', 'hole-retry', 'storage-full', 'script'];
   /* Return visits without cookies or ids: the device keeps only the date of its last visit ('aic_seen_v1', shared by every
      course app on this origin). First visit, a visit on a later day, and whether a golfer profile is active (no content). */
@@ -101,8 +104,9 @@
   A.EVENTS = EVENTS; A.ERRORS = ERRORS; A.sent = [];
   A.event = function (name) {
     try {
-      var m = /^explore-hole-(\d\d)$/.exec(name), e = /^error-([a-z-]+)$/.exec(name);
-      if (!(EVENTS.indexOf(name) >= 0 || (m && +m[1] >= 1 && +m[1] <= 18) || (e && ERRORS.indexOf(e[1]) >= 0))) return false;
+      var m = /^explore-hole-(\d\d)$/.exec(name), e = /^error-([a-z-]+)$/.exec(name), pk = /^pick-(start|explore)-([a-z0-9-]+)$/.exec(name);
+      var ids = (window.AIC_COURSES || []).map(function (c) { return c.id; });
+      if (!(EVENTS.indexOf(name) >= 0 || (m && +m[1] >= 1 && +m[1] <= 18) || (e && ERRORS.indexOf(e[1]) >= 0) || (pk && ids.indexOf(pk[2]) >= 0))) return false;
       if (A.state !== 'on' || excluded() || !window.goatcounter) return false;
       window.goatcounter.count({ path: (C.course || 'course') + '-' + name, title: (C.label || C.course || '') + ' ' + name, event: true });
       A.sent.push(name); return true;
