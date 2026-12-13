@@ -21,11 +21,11 @@ const LEG={schema:'ai-caddie-platform/golfer-profile@1',golfer:'me',distances_ar
     cfgs[f+mode]=await p.evaluate(()=>window.ADVISOR_CONFIG&&JSON.stringify({c:ADVISOR_CONFIG.clubs,p:ADVISOR_CONFIG.preferences}))}}
   const vals=Object.values(cfgs);
   ok(dev+' 4 same 11 clubs and preferences on Osprey, Talon, Pocasset, in Explore and Play',vals.every(v=>v&&v===vals[0])&&JSON.parse(vals[0]).c.length===11&&JSON.parse(vals[0]).c.some(x=>x.name==='W'&&x.full===110),Object.keys(cfgs).filter(k=>cfgs[k]!==vals[0]));
-  for(const f of ['osprey','talon']){
+  for(const f of ['osprey','talon','pocasset']){
     await p.goto(BASE+f+'/?explore=1');await W(1300);
-    const s=await p.evaluate(()=>({mode:__play.S.mode,me:!!__play.S.me,chip:document.getElementById('aicSim').textContent,banner:getComputedStyle(document.getElementById('provBanner')).display,warn:document.getElementById('aicWarn').textContent}));
+    const s=await p.evaluate(()=>({mode:__play.S.mode,me:!!__play.S.me,chip:document.getElementById('aicSim').textContent,banner:document.getElementById('provBanner')?getComputedStyle(document.getElementById('provBanner')).display:'none',warn:(document.getElementById('aicWarn')||{textContent:'n/a'}).textContent}));
     ok(dev+' 5 '+f+': explore opens in simulation with the ball on the tee, label "SIMULATED ball · tap map to move", Reset to tee',s.mode==='sim'&&s.me&&/SIMULATED ball/.test(s.chip)&&/Reset to tee/.test(s.chip),s);
-    ok(dev+' 6 '+f+': fixed BETA banner replaced by the compact warning chip',s.banner==='none'&&/Unverified|Beta/.test(s.warn),s);
+    ok(dev+' 6 '+f+': no fixed BETA banner; Falmouth shows the compact warning chip',s.banner==='none'&&(f==='pocasset'||/Unverified|Beta/.test(s.warn)),s);
     let shown=0,cover=[],one=[];
     for(const h of (f==='talon'?[1,3,5,9]:[1,4,9,16])){await p.evaluate(n=>__play.goHole(n,true),h);await W(900);
       const box=await p.locator('#stage').boundingBox();await p.mouse.click(box.x+box.width*0.5,box.y+box.height*0.55);await W(500);
