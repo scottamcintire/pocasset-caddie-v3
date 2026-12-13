@@ -5,17 +5,16 @@
    - Courses are cached on request from the home screen (Menu › Prepare for offline), one cache per course whose name
      changes only when that course's files change.
    - Pages and scripts: network first (3 s), then the cached copy. Pictures and versioned files: cached copy first.
-   Files are matched without their ?v= query. Old aic-mc- caches whose names are no longer current are removed. */
+   Files are matched without their ?v= query. Out-of-date shell caches are removed; a course's older offline copy is kept
+   (still usable offline) until the golfer downloads the update, then the home screen removes it. */
 importScripts('offline.js?v=__VER__');
 var OFF = self.AIC_OFFLINE, SHELL = '__SHELL__';
-function current() { var k = [SHELL]; Object.keys(OFF.courses).forEach(function (id) { k.push(OFF.courses[id].cache); }); return k; }
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(OFF.shell.files.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
-  var keep = current();
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k.indexOf('aic-mc-') === 0 && keep.indexOf(k) < 0; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k.indexOf('aic-mc-shell-') === 0 && k !== SHELL; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 function fromCache(req) {

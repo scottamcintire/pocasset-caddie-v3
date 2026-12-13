@@ -36,8 +36,8 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   const first=await p.textContent('#app');
   ok('1 first visit: "Set up My Caddie" and "Explore as a guest", no Play/My Golf yet',/Set up My Caddie/.test(first)&&/Explore as a guest/.test(first)&&!/Round History/.test(first),first.slice(0,300));
   await onboard(p,ALEX);
-  ok('2 onboarding done screen returns to the AI Caddie home',/AI Caddie home/.test(await p.locator('#s-done a.btn').innerText()));
-  await p.click('#s-done a.btn');await W(400);
+  ok('2 onboarding done screen returns to the AI Caddie home',/AI Caddie home/.test(await p.locator('#s-done a.btn[href="index.html"]').innerText()));
+  await p.click('#s-done a.btn[href="index.html"]');await W(400);
   const home=await p.textContent('#app');
   ok('3 home: "Welcome back, Alex!", Play Golf / My Golf / Explore, no Resume (no unfinished round)',/Welcome back, Alex!/.test(home)&&/Start a Round/.test(home)&&/Round History/.test(home)&&/My Statistics/.test(home)&&/My Caddie/.test(home)&&/Explore a Course/.test(home)&&!/Resume Round/.test(home),home.slice(0,400));
   const alexId=await p.evaluate(()=>AIC_GOLFERS.activeId());

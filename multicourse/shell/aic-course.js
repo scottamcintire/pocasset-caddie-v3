@@ -50,6 +50,12 @@
     '.aicSheet>div{background:#0d2140;color:#fff;width:min(100%,560px);border-radius:18px 18px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));font:15px/1.45 -apple-system,system-ui,sans-serif}' +
     '.aicSheet h2{margin:0 0 6px;font-size:20px}.aicSheet a,.aicSheet button{display:block;width:100%;box-sizing:border-box;text-align:center;border-radius:12px;padding:14px;margin-top:10px;font-weight:800;font-size:16px;text-decoration:none;border:1px solid #2c5591;background:#18345d;color:#fff}' +
     '.aicSheet a.pri{background:#1d6fe0;border-color:#1d6fe0}' +
+    '#aicWarn{margin-left:auto;margin-right:8px;border:1px solid #6a4a16;background:#2a2410;color:#ffd38a;border-radius:999px;padding:6px 10px;font:800 11px/1.2 -apple-system,system-ui,sans-serif;max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:32px}' +
+    '#aicWarn.on{background:#5a2410;border-color:#c0602a;color:#fff}' +
+    '#aicSim{position:absolute;left:8px;top:8px;z-index:3;display:flex;gap:6px;align-items:center;line-height:1.2;font:800 12.5px/1.2 -apple-system,system-ui,sans-serif;pointer-events:none}' +
+    '#aicSim span{background:rgba(90,59,16,.92);color:#ffe3a8;border:1px solid #c08a2a;border-radius:999px;padding:7px 11px}' +
+    '#aicSim button{pointer-events:auto;background:rgba(10,26,48,.9);color:#fff;border:1px solid #5a8ad0;border-radius:999px;padding:7px 11px;font:inherit;min-height:34px}' +
+    '#advBar .advc.aicSel small{color:#fff}#advBar .advc.aicSel b{text-decoration:underline;text-decoration-color:#7be08f;text-decoration-thickness:3px;text-underline-offset:4px}' +
     '.aicCourse{font-size:11px;font-weight:800;letter-spacing:.6px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}' +
     (EXPLORE ? '#roundBtn,#scoreBtn,#tScore,#v6Score,#finish,[data-m="start"],[data-m="end"],[data-m="gps"]{display:none!important}' : ''));
   function sheet(title, msg, links) {
@@ -100,6 +106,56 @@
       $('flyWrap').appendChild(a);
     }
     if (CFG.analytics) falmouthAnalytics(P2);
+    warnChip(); oneClub(P2); simUI(P2);
+  }
+  /* Course-data warning: the fixed BETA banner (it could cover the Shot Advisor) becomes a compact chip in the scorecard
+     row. It turns amber-red with ⚠ on a hole that has unverified geometry; tapping it shows the full, unchanged text. */
+  function warnChip() {
+    var pb = $('provBanner'), note = $('provNote'), row = document.querySelector('.meta'); if (!pb || !note || !row) return;
+    pb.style.display = 'none';
+    var b = document.createElement('button'); b.id = 'aicWarn'; b.type = 'button'; row.insertBefore(b, $('scoreBtn') || null);
+    function upd() { var n = note.textContent || '', rel = n && !/^none/.test(n); b.className = rel ? 'on' : ''; b.textContent = rel ? '⚠ Unverified ›' : 'Beta map ›';
+      b.setAttribute('aria-label', rel ? 'This hole has unverified map features. Details' : 'Beta course map. Details'); }
+    new MutationObserver(upd).observe(note, { childList: true, characterData: true, subtree: true }); upd();
+    b.onclick = function () { var n = note.textContent || ''; sheet('Course map notes', 'BETA · unverified aerial geometry on this hole: ' + n + '. Yardages and advice use verified data only. ' + (CFG.notes || ''), [{ text: 'Close', pri: true }]); };
+  }
+  /* Shot Advisor: the two recommended clubs are selection buttons; the details show ONE club at a time (the primary one
+     first). Tapping the other club replaces the details; tapping the selected club again closes them. Advice unchanged. */
+  function oneClub(P2) {
+    var bar = $('advBar'), body = $('advBody'); if (!bar || !body || !P2.S) return;
+    var sel = 0, key = '';
+    var cells = function () { return [bar.querySelector('.advc:not(#advCell2)'), $('advCell2')]; };
+    function apply() {
+      var k = (P2.S.hd && P2.S.hd.n) + '|' + ((P2.S.adv && P2.S.adv.attack && P2.S.adv.attack.club) || ''); if (k !== key) { key = k; sel = 0; }
+      var cards = [].slice.call(body.children).filter(function (e) { return e.classList.contains('ac'); });
+      var two = cards.length > 1 && !$('advCell2').hidden; if (!two) sel = 0;
+      cards.forEach(function (c, i) { c.hidden = two && i !== sel; });
+      cells().forEach(function (c, i) { if (c) c.classList.toggle('aicSel', !!(two && P2.S.advOpen && i === sel)); });
+    }
+    bar.addEventListener('click', function (e) {
+      var c = e.target.closest('.advc'); if (!c) return; var i = c.id === 'advCell2' ? 1 : 0;
+      if (P2.S.advOpen && i !== sel) { sel = i; e.stopImmediatePropagation(); e.preventDefault(); apply(); return; }
+      sel = i;
+    }, true);
+    new MutationObserver(apply).observe(body, { childList: true, attributes: true, attributeFilter: ['hidden'] }); apply();
+  }
+  /* Simulation: a short label on the map says what to do ("Tap the map to place your ball"), marks the simulated ball
+     as SIMULATED (never live GPS) and offers Reset to tee. Explore opens in simulation. Nothing here saves a score. */
+  function simUI(P2) {
+    var st = $('stage'); if (!st || !P2.S) return;
+    var d = document.createElement('div'); d.id = 'aicSim'; st.appendChild(d); var last = '';
+    function tee() { var b = [].slice.call(document.querySelectorAll('#presets button')).filter(function (x) { return /tee/i.test(x.textContent); })[0]; if (b) b.click(); }
+    function start() { if (P2.enterSim && !P2.S.simActive) P2.enterSim(); else { var sb = $('simBtn'); if (sb && !P2.S.simOpen) sb.click(); } setTimeout(tee, 250); AN('sim-on'); }
+    function upd() {
+      var S = P2.S, sim = S.mode === 'sim' || S.simActive, h = '';
+      if (sim && !S.me) h = '<span>☝ Tap the map to place your ball</span>';
+      else if (sim) h = '<span>SIMULATED ball · tap map to move</span><button type="button" data-a="tee">Reset to tee</button>';
+      else if (EXPLORE || !(P2.R && P2.R())) h = '<button type="button" data-a="sim">▶ Simulate a shot</button>';
+      if (h !== last) { last = h; d.innerHTML = h; }
+    }
+    d.addEventListener('click', function (e) { var b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); if (b.dataset.a === 'tee') tee(); else start(); });
+    setInterval(upd, 400); upd();
+    if (EXPLORE) start();
   }
   function falmouthAnalytics(P2) {
     function on(id, fn) { var el = $(id); if (el) el.addEventListener('click', fn, true); }

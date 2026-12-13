@@ -45,6 +45,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;font-var
 .sheet>div{background:var(--navy2);width:min(100%,560px);max-height:92svh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
 .sw{display:flex;justify-content:space-between;align-items:center;gap:10px}.sw input{width:26px;height:26px}
 .ver{font-size:11px;color:var(--mut);text-align:center;margin-top:24px}
+.ccard{margin-top:10px}.ccard .btn{margin-top:0}.offrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px 2px;font-size:13.5px;color:#c9d6ea;flex-wrap:wrap}.offrow .ob{border:1px solid #2f7a52;background:#0f3a24;color:#cfeedd;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;min-height:44px}.offrow .ob.done{background:none;border-color:var(--line);color:var(--mut)}.offrow .ok{color:#7be08f;font-weight:800}.offrow .bad{color:#ffb1a6}.offrow .prog{flex-basis:100%;margin-top:4px}.offrow .prog[hidden]{display:none}
 [hidden]{display:none!important}
 </style>
 <script>window.AICADDIE_COURSE='home';
@@ -66,6 +67,7 @@ function rd(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){r
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return localStorage.getItem(k)===JSON.stringify(v)}catch(e){return false}}
 function byId(id){return COURSES.filter(function(c){return c.id===id})[0]}
 function me(){return G?G.get():null}
+function legacy(){try{return G&&G.falmouthProfile?G.falmouthProfile():null}catch(e){return null}}
 function welcomed(){try{return !!localStorage.getItem('aic_welcomed_v1')}catch(e){return false}}
 function golferName(id){var g=G?G.list().filter(function(p){return p.id===id})[0]:null;return g?(g.golfer||'Golfer'):'another golfer'}
 function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))}
@@ -101,10 +103,16 @@ V.first=function(){
     '<div class="warnc" id="noStore" hidden><b>This browser can\'t save.</b> Storage is blocked (some Private Browsing or privacy settings). You can still explore; to keep a caddie profile, open this link in a normal browser window.</div>'+
     link('pri','welcome.html#setup','Set up My Caddie','2–3 minutes · saved on this phone')+
     btn('', 'id="guest"','Explore as a guest','Look around without a profile')+
-    link('ghost','welcome.html#import','I set up on another phone or app')+
+    (legacy()?btn('go','id="useOld"','Use my earlier caddie',legacy().clubs.length+' clubs, saved on this phone before'):'')+
+    link('ghost','welcome.html#import','I already have a caddie code')+
+    '<div class="card" style="font-size:14px"><b>Set up your caddie before?</b> Each browser keeps its own copy. If this link opened inside another app (ChatGPT, Messages, Mail…), your caddie is in the browser where you set it up: open the link there (in the app\'s menu: <b>Open in Safari</b> or <b>Open in browser</b>), or bring it here with your caddie code.'+
+    '<button class="btn" id="copyLink" style="min-height:48px;font-size:15px"><span>Copy this app\'s link</span></button></div>'+
     '<p class="mut" style="margin-top:14px">Private Browsing forgets everything when the tab closes. Adding AI Caddie to your Home Screen is optional.</p>'+
     '<p class="ver">AI Caddie · Beta · version '+esc(VER)+'</p>';
   document.getElementById('noStore').hidden=G.storageOK();
+  var uo=document.getElementById('useOld');if(uo)uo.onclick=function(){var p=JSON.parse(JSON.stringify(legacy()));delete p.id;if(!p.golfer||/^(me|owner)$/i.test(p.golfer))p.golfer='Me';p.updated=new Date().toISOString();
+    var res=G.upsert(p);if(res.status==='added'||res.status==='updated'){AN('profile-import');go('home');route()}else alert('Could not save on this device (storage blocked or Private Browsing).')};
+  document.getElementById('copyLink').onclick=function(){var u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){document.getElementById('copyLink').firstChild.textContent='Link copied: paste it into Safari'},function(){prompt('Copy this link:',u)})};
   document.getElementById('guest').onclick=function(){try{localStorage.setItem('aic_welcomed_v1','1')}catch(e){}AN('onboard-guest');go('home');route()};bind()};
 V.home=function(){var p=me(),gs=G.list(),L=allRounds(),live=L.filter(function(x){return x.live&&(mineFilter(x)||!x.r.golfer)});
   var h=top(false)+'<h1>AI Caddie</h1>'+(p?'<p class="hello">Welcome back, '+esc(p.golfer||'Golfer')+'!</p>':'<p class="hello">Welcome!</p><p class="mut">'+(gs.length?'No golfer chosen on this phone.':'Exploring as a guest. Club advice needs a caddie profile.')+'</p>');
@@ -113,14 +121,15 @@ V.home=function(){var p=me(),gs=G.list(),L=allRounds(),live=L.filter(function(x)
   h+='<h3>My Golf</h3>'+btn('','data-go="history"','Round History')+btn('','data-go="stats"','My Statistics')+
     (p?link('','welcome.html#profile','My Caddie',esc(p.golfer||'')+' · '+p.clubs.length+' clubs'):gs.length?link('','welcome.html','Choose my caddie profile',gs.length+' on this phone'):link('','welcome.html#setup','Set up My Caddie','2–3 minutes'));
   h+='<h3>Explore</h3>'+btn('','data-go="pick/explore"','Explore a Course','Holes, views, green maps · no score kept');
-  if(!standalone())h+='<p class="mut" style="margin-top:18px">Playing without signal? Menu › Prepare for offline, at home on Wi-Fi.</p>';
-  app.innerHTML=h;bind();
+  h+='<h3>Offline play</h3><p class="mut" style="margin:0">Download a course at home on Wi-Fi to play it without signal.</p>';
+  COURSES.forEach(function(c){if(OFF.courses[c.id])h+='<div class="card" style="padding:8px 12px"><b>'+esc(c.name)+'</b>'+offRow(c)+'</div>'});
+  app.innerHTML=h;bind();bindOff(app);
   app.querySelectorAll('[data-resume]').forEach(function(b){b.onclick=function(){AN('round-resume');location.href=byId(b.dataset.resume).folder+'/?resume=1'}})};
 V.pick=function(mode){var st=mode!=='explore';
   var h=top(true)+'<h2>'+(st?'Start a round':'Explore a course')+'</h2><p class="mut">'+(st?'Choose the course. You pick your tee next.':'Look at holes, views and green maps, with simulated positions. Nothing is saved to your rounds.')+'</p>';
-  COURSES.forEach(function(c){h+='<button class="btn '+(st?'':'')+'" data-c="'+c.id+'"><span>'+esc(c.name)+(c.beta?'<span class="badge b-prov">beta</span>':'')+'<small>'+esc(c.club)+' · '+c.holes+' holes · par '+c.par_total+'</small>'+
-    c.notes.map(function(n){return '<small style="color:var(--amber)">⚠ '+esc(n)+'</small>'}).join('')+'</span><span class="chev">›</span></button>'});
-  app.innerHTML=h;bind();
+  COURSES.forEach(function(c){h+='<div class="ccard"><button class="btn" data-c="'+c.id+'"><span>'+esc(c.name)+(c.beta?'<span class="badge b-prov">beta</span>':'')+'<small>'+esc(c.club)+' · '+c.holes+' holes · par '+c.par_total+'</small>'+
+    c.notes.map(function(n){return '<small style="color:var(--amber)">⚠ '+esc(n)+'</small>'}).join('')+'</span><span class="chev">›</span></button>'+offRow(c)+'</div>'});
+  app.innerHTML=h;bind();bindOff(app);
   app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var c=byId(b.dataset.c);AN('pick-'+(st?'start':'explore')+'-'+c.id);
     if(!st){location.href=c.folder+'/?explore=1';return}startAt(c)}})};
 /* never overwrite an unfinished round: resume it, keep it, or end it (kept in its course's history as a partial round) */
@@ -185,24 +194,38 @@ V.stats=function(){AN('stats-open');var p=me(),L=allRounds().filter(mineFilter),
   if(part)h+='<p class="mut" style="margin-top:14px">'+part+' partial round'+(part>1?'s are':' is')+' not included (not every hole scored). Average score is shown per course because pars differ.</p>';
   app.innerHTML=h;bind()};
 /* ---------- offline preparation: downloads a course's files into this app's own cache (names start aic-mc-) */
-function cacheState(id){var o=OFF.courses[id];if(!o||!window.caches)return Promise.resolve(null);
-  return caches.open(o.cache).then(function(ch){return ch.keys()}).then(function(k){return {have:k.length,total:o.files.length}}).catch(function(){return null})}
+/* ---------- offline: each course downloads into its own cache (aic-mc-<course>-<hash>); "ready" only when every file of
+   the current version is in that cache. After an app update an older complete copy keeps working offline until the
+   golfer downloads the update (then the older copy is removed). Nothing downloads without a tap. */
+var DL={};
+function offState(id){var o=OFF.courses[id];if(!o||!window.caches||!navigator.serviceWorker)return Promise.resolve({state:'unsupported'});
+  if(DL[id])return Promise.resolve(DL[id]);
+  return caches.keys().then(function(ks){var old=ks.filter(function(k){return k.indexOf('aic-mc-'+id+'-')===0&&k!==o.cache});
+    return (ks.indexOf(o.cache)>=0?caches.open(o.cache).then(function(ch){return Promise.all(o.files.map(function(f){return ch.match(f).then(function(x){return !!x})}))}):Promise.resolve(o.files.map(function(){return false}))).then(function(a){
+      var have=a.filter(Boolean).length;return {state:have===a.length?'ready':old.length?'update':have?'partial':'none',have:have,total:a.length,old:old}})}).catch(function(){return {state:'unsupported'}})}
 function download(id,onp){var o=OFF.courses[id],done=0,fail=0,i=0;return caches.open(o.cache).then(function(ch){
   return new Promise(function(res){var act=0;function next(){if(i>=o.files.length&&!act){res({ok:!fail,fail:fail});return}
     while(act<6&&i<o.files.length){(function(u){act++;fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;return ch.put(u,r)}).catch(function(){fail++}).then(function(){act--;done++;onp(done,o.files.length);next()})})(o.files[i++])}}next()})})}
-V.offline=function(){var h=top(true)+'<h2>Prepare for offline</h2><p>Do this at home on Wi-Fi before you play. AI Caddie then opens and works on the course without signal: holes, flyovers, green maps, GPS yardages, your caddie and your scores.</p>'+
-  (window.caches&&navigator.serviceWorker?'':'<div class="warnc">This browser does not support offline use. You can still play with signal.</div>')+
-  '<div class="warnc">If you added AI Caddie to your Home Screen, do this <b>in the Home Screen app</b>: it keeps its own copy. GPS works without signal; the map pictures need this download.</div>';
-  COURSES.forEach(function(c){var o=OFF.courses[c.id];if(!o)return;h+='<div class="card" data-off="'+c.id+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(c.name)+'</b><div class="mut" data-st>Checking…</div></div>'+
-    '<button class="btn pri" style="width:auto;margin:0;min-height:44px;padding:10px 14px" data-dl>Download</button></div><div class="prog"><i></i></div></div>'});
-  h+='<p class="mut">After downloading, open the course once (Start a Round or Explore). Downloads are about '+COURSES.map(function(c){var o=OFF.courses[c.id];return o?esc(c.short||c.name)+' '+Math.round(o.bytes/1e6)+' MB':''}).filter(Boolean).join(', ')+'.</p>';
-  app.innerHTML=h;bind();
-  app.querySelectorAll('[data-off]').forEach(function(card){var id=card.dataset.off,st=card.querySelector('[data-st]'),bar=card.querySelector('.prog i'),b=card.querySelector('[data-dl]');
-    function show(s){if(!s){st.textContent='Not available in this browser';b.disabled=true;return}var pc=Math.round(s.have/s.total*100);bar.style.width=pc+'%';
-      st.textContent=s.have>=s.total?'✓ Ready for offline':s.have?pc+'% downloaded':'Not downloaded';b.textContent=s.have>=s.total?'Refresh':'Download'}
-    cacheState(id).then(show);
-    b.onclick=function(){b.disabled=true;AN('offline-prepare');download(id,function(d,t){bar.style.width=Math.round(d/t*100)+'%';st.textContent='Downloading… '+Math.round(d/t*100)+'%'}).then(function(r){b.disabled=false;
-      cacheState(id).then(function(s){show(s);if(r.ok&&s&&s.have>=s.total)AN('offline-ready');else st.textContent='Some files failed ('+r.fail+'). Check the connection and tap Download again.'})}).catch(function(){b.disabled=false;st.textContent='Download failed. Phone storage may be full.'})}})};
+function mb(id){var o=OFF.courses[id];return o?Math.max(1,Math.round(o.bytes/1e6))+' MB':''}
+function offRow(c){return OFF.courses[c.id]?'<div class="offrow" data-off="'+c.id+'"><span data-st>Checking offline copy…</span><button class="ob" data-dl hidden></button><div class="prog" hidden><i></i></div></div>':''}
+function bindOff(root){root.querySelectorAll('[data-off]').forEach(function(row){var id=row.dataset.off,st=row.querySelector('[data-st]'),b=row.querySelector('[data-dl]'),pg=row.querySelector('.prog'),bar=pg.querySelector('i');
+  function show(s){b.hidden=false;b.disabled=false;b.className='ob';pg.hidden=true;
+    if(s.state==='unsupported'){st.textContent='Offline play is not available in this browser';b.hidden=true;return}
+    if(s.state==='downloading'){st.textContent='Downloading… '+s.pc+'%';b.hidden=true;pg.hidden=false;bar.style.width=s.pc+'%';return}
+    if(s.state==='failed'){st.innerHTML='<span class="bad">Download failed ('+s.fail+' of '+s.total+' files). Check Wi-Fi.</span>';b.textContent='Try again · '+mb(id);return}
+    if(s.state==='ready'){st.innerHTML='<span class="ok">✓ Ready for offline play</span>';b.textContent='Re-download';b.className='ob done';return}
+    if(s.state==='update'){st.textContent='Update available (the older offline copy still works)';b.textContent='Download update · '+mb(id);return}
+    if(s.state==='partial'){st.textContent='Download incomplete ('+Math.round(s.have/s.total*100)+'%)';b.textContent='Finish download · '+mb(id);return}
+    st.textContent='Not downloaded for offline play';b.textContent='Download for offline play · '+mb(id)}
+  offState(id).then(show);
+  b.onclick=function(){if(DL[id])return;AN('offline-prepare');var o=OFF.courses[id];DL[id]={state:'downloading',pc:0};show(DL[id]);
+    download(id,function(d,tot){DL[id]={state:'downloading',pc:Math.round(d/tot*100)};show(DL[id])}).then(function(res){delete DL[id];
+      return offState(id).then(function(s){if(s.state==='ready'){AN('offline-ready');(s.old||[]).forEach(function(k){caches.delete(k)});show(s)}else show({state:'failed',fail:res.fail||(s.total-s.have),total:s.total})})})
+      .catch(function(){delete DL[id];show({state:'failed',fail:o.files.length,total:o.files.length})})}})}
+V.offline=function(){var h=top(true)+'<h2>Offline play</h2><p>Download a course at home on Wi-Fi. AI Caddie then works there without signal: holes, flyovers, green maps, GPS yardages, your caddie, scores, history and resuming a round.</p>'+
+  '<div class="warnc">If you use AI Caddie from your Home Screen, download <b>in the Home Screen app</b>: it keeps its own copy. GPS works without signal; the map pictures need this download.</div>';
+  COURSES.forEach(function(c){if(OFF.courses[c.id])h+='<div class="card"><b>'+esc(c.name)+'</b>'+offRow(c)+'</div>'});
+  app.innerHTML=h;bind();bindOff(app)};
 V.install=function(){app.innerHTML=top(true)+'<h2>Add to Home Screen (optional)</h2><p>You can use AI Caddie in Safari or Chrome without installing.</p>'+
   '<div class="card"><b>iPhone (Safari)</b><p>Tap Share (□↑), then <b>Add to Home Screen</b>. The Home Screen app keeps its own storage: open it, choose <b>I set up on another phone or app</b> and paste your caddie code (Menu › Backup my caddie, in Safari), then Prepare for offline inside it.</p></div>'+
   '<div class="card"><b>Android (Chrome)</b><p>Menu (⋮) › <b>Add to Home screen</b> or <b>Install app</b>.</p></div>'+
@@ -212,14 +235,14 @@ function openMenu(){var p=me(),A=window.AICaddieAnalytics,ex=A&&A.excluded&&A.ex
   b.insertAdjacentHTML('beforeend',link('','welcome.html#feedback','Send feedback')+(p?link('','welcome.html#profile','My Caddie · '+esc(p.golfer||'')):'')+
     link('','welcome.html','Switch golfer',G.list().length+' profile'+(G.list().length===1?'':'s')+' on this phone')+
     (p?link('','welcome.html#copy','Backup my caddie','Copy your caddie code to keep or move it'):'')+link('','welcome.html#import','Restore a caddie from a code')+
-    btn('','data-m="offline"','Prepare for offline')+btn('','data-m="install"','Add to Home Screen (optional)')+
+    btn('','data-m="offline"','Offline play','Download courses, check what is ready')+btn('','data-m="install"','Add to Home Screen (optional)')+
     '<label class="card sw"><span>Don\'t count visits from this device<br><span class="mut">Anonymous visit counts only; no names, scores or GPS.</span></span><input type="checkbox" id="gcx"'+(ex?' checked':'')+'></label>'+
     '<button class="btn ghost" data-m="close"><span>Close</span></button><p class="ver">AI Caddie · Beta · version '+esc(VER)+'<br>Courses: '+COURSES.map(function(c){return esc(c.short||c.name)+' '+esc(c.data_version)}).join(' · ')+'</p>');
   b.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(){d.remove();if(x.dataset.m!=='close')go(x.dataset.m)}});
   var g=b.querySelector('#gcx');g.onchange=function(){try{A.setExcluded(g.checked)}catch(e){}}}
 route();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}catch(e){}
-window.__home={allRounds:allRounds,summary:summary,endRound:endRound,claim:claim,route:route,download:download,cacheState:cacheState};
+window.__home={allRounds:allRounds,summary:summary,endRound:endRound,claim:claim,route:route,download:download,offState:offState};
 })();
 </script>
 </body>
