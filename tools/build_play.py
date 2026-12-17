@@ -12,7 +12,9 @@ import argparse, hashlib, json, os, shutil, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 P = lambda *a: os.path.join(ROOT, *a)
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
-ap = argparse.ArgumentParser(); ap.add_argument('--flyover-holes', type=int, nargs='+', required=True); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--flyover-holes', type=int, nargs='+', required=True)
+ap.add_argument('--independent', action='store_true', help='v5.17.0 green-comparison TEST only: add the 18 EXPERIMENTAL independent LiDAR greens')
+a = ap.parse_args()
 out = P('prototype', 'play')
 if os.path.exists(out): shutil.rmtree(out)
 os.makedirs(os.path.join(out, 'img')); os.makedirs(os.path.join(out, 'holes'))
@@ -54,9 +56,27 @@ for t, e in sc['original']['tees'].items():
 for t, e in sc['provisional']['tees'].items():
     assert sum(e['yards']) == e['total'] and len(e['yards']) == 18, t
 assert sum(sc['par']) == 72
+# v5.17.0 TEST only (--independent): EXPERIMENTAL independent LiDAR greens (platform R&D pipeline v0), checksum-verified copies.
+# Each gets a pin model in its own frame (u right, v toward the back, metres; image already has the approach at the bottom, so
+# rotation 0) so the unchanged V2.3.1 pin rule (front distance / depth, side distance) places the pin on this outline.
+indep = None
+if a.independent:
+    IM = json.load(open(P('greens', 'independent_v0', 'independent_manifest.json'))); indep = []
+    assert IM['status'].startswith('EXPERIMENTAL') and len(IM['holes']) == 18
+    for e in IM['holes']:
+        for k in ('map', 'confidence'):
+            f = P('greens', 'independent_v0', e['files'][k]['file'])
+            if sha(f) != e['files'][k]['sha256']: sys.exit('STOP: independent %s image for hole %d does not match its manifest' % (k, e['hole']))
+            shutil.copy2(f, os.path.join(out, 'img', e['files'][k]['file']))
+        fr = e['frame']; ppm = fr['px_per_m_1x']; ox, oy = fr['origin_uv_m']
+        t = {'rotation_deg': 0, 'center_x_px': -ox * ppm, 'center_y_px': oy * ppm, 'scale_x_px_per_m': ppm, 'scale_y_px_per_m': ppm}
+        indep.append({'hole': e['hole'], 'model': 'independent', 'coord_W': fr['width_1x'], 'coord_H': fr['height_1x'], 'points': e['outline_uv_m'],
+                      't': t, 'geoT': t, 'img': 'img/' + e['files']['map']['file'], 'conf': 'img/' + e['files']['confidence']['file'],
+                      'stats': e['stats'], 'book': e['book_check'], 'book_note': e['book_note']})
 course = {'green_map': {str(n): prod[n - 1]['green'] for n in range(1, 19)}, 'hole_paths': {str(n): prod[n - 1]['path'] for n in range(1, 19)},
           'greens': greens, 'green_images': images, 'scorecard': sc, 'flyover_holes': sorted(a.flyover_holes),
           'source': {'course_data': 'data/sources/production/v231_greens_data.json', 'course_data_sha256': sha(src)}}
+if indep: course['indep'] = indep
 open(os.path.join(out, 'course.js'), 'w').write('window.COURSE=' + json.dumps(course, separators=(',', ':')) + ';\n')
 for n in a.flyover_holes:
     proto = P('prototype', 'hole%02d' % n)
