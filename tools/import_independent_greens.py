@@ -19,7 +19,7 @@ from pyproj import Transformer
 from shapely.geometry import Polygon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'greens', 'independent_v0')
+OUT = os.path.join(ROOT, 'greens', os.environ.get('INDEP_SET', 'independent_v0'))   # v5.18.0: INDEP_SET=independent_refined_c
 GEO = os.path.join(ROOT, 'data', 'sources', 'pocaset-GEO.json')
 LL2UTM = Transformer.from_crs('EPSG:4326', 'EPSG:6348', always_xy=True)
 R_EARTH, DEG = 6371008.8, math.pi / 180   # same equirectangular hole frame as app/geo.js and the V2.3.1 pin model
@@ -84,6 +84,8 @@ def main(src, shafile, style=None):
         if SM:
             m = SM[str(n)]; assert m['frame_1x'] == [g1['width_px'], g1['height_px']], 'style render frame differs (hole %d)' % n
             W2, H2 = 2 * g1['width_px'], 2 * g1['height_px']
+            if m.get('map_2x_frame') == 'v0':      # v5.18.0 Refined C: the 2x map is drawn on v0's own 2x grid (same size as v5.17.0)
+                W2, H2 = g2['width_px'], g2['height_px']
             cf = os.path.join(style, 'h%02d_conf_1x.png' % n)        # confidence layer kept at 1x to limit the offline download
             from PIL import Image
             Image.open(os.path.join(style, m['files']['conf'])).resize((g1['width_px'], g1['height_px']), Image.LANCZOS).save(cf, optimize=True)
@@ -120,7 +122,10 @@ def main(src, shafile, style=None):
                       'outline': 'OSM green polygon (not surveyed)', 'commercial_maps_used': False,
                       'book_check': 'experiments/pocasset_greenbook_check_2026-12-17/FINDINGS.md (commit 4cc26fc), desk study'},
            'slope_thresholds_pct': [2.0, 4.0], 'colors': {'green': '#3fa45b', 'yellow': '#f0cf3f', 'red': '#de4a3c'}, 'holes': holes}
-    if style:
+    if style and 'display_style' in json.load(open(os.path.join(style, 'render_meta.json'))):
+        man['display_style'] = json.load(open(os.path.join(style, 'render_meta.json')))['display_style']; man['display_style']['render_meta'] = SM
+        man['colors'] = man['display_style']['colors']
+    elif style:
         man['display_style'] = {'renderer': 'greenkit (unchanged) via platform pipeline/greens/indep_greenkit_render.py', 'palette': 'C2, same as the CURRENT Slope view',
                                 'classes_pct': [2.0, 3.0, 4.0], 'colors': ['#2f9a4c', '#ead86e', '#f08a22', '#d42f2a'], 'render_meta': SM}
     json.dump(man, open(os.path.join(OUT, 'independent_manifest.json'), 'w'), indent=1)

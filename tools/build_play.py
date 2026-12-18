@@ -14,6 +14,7 @@ P = lambda *a: os.path.join(ROOT, *a)
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
 ap = argparse.ArgumentParser(); ap.add_argument('--flyover-holes', type=int, nargs='+', required=True)
 ap.add_argument('--independent', action='store_true', help='v5.17.0 green-comparison TEST only: add the 18 EXPERIMENTAL independent LiDAR greens')
+ap.add_argument('--indep-set', default='independent_v0', help='v5.18.0: folder under greens/ holding the imported independent set (independent_refined_c)')
 a = ap.parse_args()
 out = P('prototype', 'play')
 if os.path.exists(out): shutil.rmtree(out)
@@ -61,11 +62,11 @@ assert sum(sc['par']) == 72
 # rotation 0) so the unchanged V2.3.1 pin rule (front distance / depth, side distance) places the pin on this outline.
 indep = None
 if a.independent:
-    IM = json.load(open(P('greens', 'independent_v0', 'independent_manifest.json'))); indep = []
+    IM = json.load(open(P('greens', a.indep_set, 'independent_manifest.json'))); indep = []
     assert IM['status'].startswith('EXPERIMENTAL') and len(IM['holes']) == 18
     for e in IM['holes']:
         for k in ('map', 'confidence'):
-            f = P('greens', 'independent_v0', e['files'][k]['file'])
+            f = P('greens', a.indep_set, e['files'][k]['file'])
             if sha(f) != e['files'][k]['sha256']: sys.exit('STOP: independent %s image for hole %d does not match its manifest' % (k, e['hole']))
             shutil.copy2(f, os.path.join(out, 'img', e['files'][k]['file']))
         fr = e['frame']; ppm = fr['px_per_m_1x']; ox, oy = fr['origin_uv_m']
