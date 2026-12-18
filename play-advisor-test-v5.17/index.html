@@ -155,7 +155,7 @@ main{min-height:calc(100svh - 260px)}
 </head>
 <body>
 <div class="top">
-  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.17.0 · green comparison <span id="xTag" hidden style="color:#ff9f8a;font-weight:800">· EXPERIMENTAL</span></small></div>
+  <div class="brand"><div><b>Pocasset <i>AI</i> Caddie</b><small>V3 test v5.17.1 · green comparison <span id="xTag" hidden style="color:#ff9f8a;font-weight:800">· EXPERIMENTAL</span></small></div>
     <span style="display:flex;gap:8px;align-items:center"><button class="pillbtn" id="holesBtn" aria-haspopup="dialog">Holes</button><button class="src" id="srcTag" aria-label="GPS off. Tap to start live GPS">GPS OFF</button></span></div>
   <div class="yard" id="yard">
     <div class="hole"><span id="hn">–</span><small id="par">PAR</small></div>
@@ -684,8 +684,8 @@ var BOOKTXT={agrees:'agrees',broadly:'broadly agrees',partly:'only partly agrees
 function indLegend(I){
   if(IVIEW==='confidence')return '<span><i style="background:#8c8c8c"></i>high</span><span><i style="background:#c9ad5a"></i>medium</span><span><i style="background:#c4504a"></i>low confidence</span>'+
     '<small>Confidence of the arrow direction at each spot (separate checks of fit size, shift and edge). Every spot within 1.5 m of the edge is at most medium because the outline is not surveyed. Thresholds are proposals, not yet calibrated in the field.</small>';
-  return '<span><i style="background:#3fa45b"></i>under 2%</span><span><i style="background:#f0cf3f"></i>2–4%</span><span><i style="background:#de4a3c"></i>4% and over</span>'+
-    '<small>White arrows point downhill (longer = steeper); a faded arrow is less certain; a dot means no reliable direction. Lines every 5 cm of height.</small>'}
+  return '<span><i style="background:#2f9a4c"></i>under 2%</span><span><i style="background:#ead86e"></i>2–3%</span><span><i style="background:#f08a22"></i>3–4%</span><span><i style="background:#d42f2a"></i>4% and over</span>'+
+    '<small>Same colours as the current Slope view. White arrows point downhill (longer = steeper); a faded arrow is less certain; a dot means no reliable direction.</small>'}
 function indInfo(I){var S2=I.stats,f=S2.median_slope_pct<1.6;
   return 'Hole '+I.hole+' · confidence grade <b>'+S2.confidence_grade+'</b> ('+Math.round(S2.high_share_pct)+'% of spots high, '+S2.tiers.low+' low) · median slope '+S2.median_slope_pct.toFixed(1)+'%'+
     '<br>Independent LiDAR map from 2021 USGS data, for comparison only: read the green yourself.<br>Desk check against a printed green book: <b>'+BOOKTXT[I.book]+'</b>'+(I.book_note?' ('+esc(I.book_note)+')':'')+'. Neither source is ground truth.'+
@@ -873,7 +873,7 @@ function render(){
 $('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  '<b>Green Slope view (experimental):</b> slope % is derived from the green-reading contours calibrated with 2021 USGS lidar, not surveyed. Resolution is about 1 m, a spot near a threshold may show the neighbouring colour, and the outer edges are partly estimated. Lower confidence on Holes 2, 4, 6, 10 and 15 (weaker calibration). The Elevation view is the approved map. '+
- (HASIND?'<b>INDEPENDENT GREEN (EXPERIMENTAL, test only):</b> made by the AI Caddie green-mapping pipeline v0 from the 2021 USGS 0.5 m bare-earth lidar and the OpenStreetMap green outline, with no commercial map. Slope from 2 m plane fits; green under 2%, yellow 2–4%, red 4% and over (provisional thresholds). Not checked on the ground; a desk comparison with a printed green book agreed on 15 of 18 greens (4 and 15 broadly, 10 partly). Surface as of 2021. The CURRENT GREEN view is the v5.16.0 map set, unchanged. ':'')+
+ (HASIND?'<b>INDEPENDENT GREEN (EXPERIMENTAL, test only):</b> made by the AI Caddie green-mapping pipeline v0 from the 2021 USGS 0.5 m bare-earth lidar and the OpenStreetMap green outline, with no commercial map. Slope from 2 m plane fits, drawn in the same style and colours as the current Slope view (under 2, 2–3, 3–4, 4% and over). Not checked on the ground; a desk comparison with a printed green book agreed on 15 of 18 greens (4 and 15 broadly, 10 partly). Surface as of 2021. The CURRENT GREEN view is the v5.16.0 map set, unchanged. ':'')+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 updWake();
 window.__play={autoViewFor:autoViewFor,resolveView:resolveView,mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
