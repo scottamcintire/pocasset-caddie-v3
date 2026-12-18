@@ -2,7 +2,11 @@
 v5.17.0 green-comparison TEST app. Copies only; never renders, re-fits or changes a map (the maps come from the platform's
 experiments/independent_pipeline_2026-12-14, run unchanged). Approved greens and slope_experimental are not touched.
 
-usage: python3 -I tools/import_independent_greens.py <R&D asset dir: .../out/assets/pocasset> <V0_SHA256.txt>
+usage: python3 -I tools/import_independent_greens.py <R&D asset dir: .../out/assets/pocasset> <V0_SHA256.txt> [<style dir>]
+
+v5.17.1: with <style dir> (output of the platform's pipeline/greens/indep_greenkit_render.py: the same v0 data drawn by the
+approved greenkit renderer in the CURRENT Slope view's style and palette) the map and confidence pictures are taken from there
+(2x of the same 1x frame); otherwise the v0 pictures (green_map_2x.png, confidence_1x.png) are used as in v5.17.0.
 
 Writes greens/independent_v0/: Pocasset_HoleNN_Indep_<W>x<H>.png (map, 2x), Pocasset_HoleNN_IndepConf_<W>x<H>.png
 (confidence overlay, 1x) and independent_manifest.json: per hole the 1x pixel frame, the green outline in that frame
@@ -59,7 +63,8 @@ def png_size(p):
     return int.from_bytes(b[16:20], 'big'), int.from_bytes(b[20:24], 'big')
 
 
-def main(src, shafile):
+def main(src, shafile, style=None):
+    SM = json.load(open(os.path.join(style, 'render_meta.json')))['holes'] if style else None
     ref = {}
     for line in open(shafile):
         h, _, path = line.strip().partition('  ')
@@ -76,9 +81,18 @@ def main(src, shafile):
         assert A['course'] == 'pocasset' and A['hole'] == n and A['status'].startswith('EXPERIMENTAL')
         g1, g2 = A['image_1x'], A['image_2x']
         files = {}
-        for key, fn, w, h in (('map', 'green_map_2x.png', g2['width_px'], g2['height_px']),
-                              ('confidence', 'confidence_1x.png', g1['width_px'], g1['height_px'])):
-            f = os.path.join(d, fn)
+        if SM:
+            m = SM[str(n)]; assert m['frame_1x'] == [g1['width_px'], g1['height_px']], 'style render frame differs (hole %d)' % n
+            W2, H2 = 2 * g1['width_px'], 2 * g1['height_px']
+            cf = os.path.join(style, 'h%02d_conf_1x.png' % n)        # confidence layer kept at 1x to limit the offline download
+            from PIL import Image
+            Image.open(os.path.join(style, m['files']['conf'])).resize((g1['width_px'], g1['height_px']), Image.LANCZOS).save(cf, optimize=True)
+            srcs = (('map', os.path.join(style, m['files']['map']), W2, H2), ('confidence', cf, g1['width_px'], g1['height_px']))
+        else:
+            srcs = (('map', os.path.join(d, 'green_map_2x.png'), g2['width_px'], g2['height_px']),
+                    ('confidence', os.path.join(d, 'confidence_1x.png'), g1['width_px'], g1['height_px']))
+        for key, f, w, h in srcs:
+            fn = os.path.basename(f)
             if png_size(f) != (w, h):
                 sys.exit('STOP: hole %d %s size differs from its asset JSON' % (n, fn))
             name = 'Pocasset_Hole%02d_%s_%dx%d.png' % (n, 'Indep' if key == 'map' else 'IndepConf', w, h)
@@ -106,9 +120,12 @@ def main(src, shafile):
                       'outline': 'OSM green polygon (not surveyed)', 'commercial_maps_used': False,
                       'book_check': 'experiments/pocasset_greenbook_check_2026-12-17/FINDINGS.md (commit 4cc26fc), desk study'},
            'slope_thresholds_pct': [2.0, 4.0], 'colors': {'green': '#3fa45b', 'yellow': '#f0cf3f', 'red': '#de4a3c'}, 'holes': holes}
+    if style:
+        man['display_style'] = {'renderer': 'greenkit (unchanged) via platform pipeline/greens/indep_greenkit_render.py', 'palette': 'C2, same as the CURRENT Slope view',
+                                'classes_pct': [2.0, 3.0, 4.0], 'colors': ['#2f9a4c', '#ead86e', '#f08a22', '#d42f2a'], 'render_meta': SM}
     json.dump(man, open(os.path.join(OUT, 'independent_manifest.json'), 'w'), indent=1)
     print('imported 18 independent greens ->', OUT)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)

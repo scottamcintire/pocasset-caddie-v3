@@ -32,7 +32,7 @@ const G=pg=>pg.evaluate(async()=>{const g=id=>document.getElementById(id),im=g('
   await pg.goto('http://localhost:'+PORT+'/');await settle(pg);await pg.click('#teeGo').catch(()=>{});await settle(pg);
   const D=dev==='iPhone 13'?'':' ['+dev+']';
   if(dev==='iPhone 13'){
-   ok('0a version label v5.17.0 · green comparison, EXPERIMENTAL tag',/V3 test v5\.17\.0 · green comparison/.test(await pg.textContent('.brand small'))&&/EXPERIMENTAL/.test(await pg.textContent('.brand small')),await pg.textContent('.brand small'));
+   ok('0a version label v5.17.1 · green comparison, EXPERIMENTAL tag',/V3 test v5\.17\.1 · green comparison/.test(await pg.textContent('.brand small'))&&/EXPERIMENTAL/.test(await pg.textContent('.brand small')),await pg.textContent('.brand small'));
    ok('0b build carries 18 independent greens, each matching the manifest (file, 1x frame, outline)',await pg.evaluate(()=>COURSE.indep.length)===18&&
      JSON.stringify(await pg.evaluate(()=>COURSE.indep.map(I=>[I.hole,I.img,I.coord_W,I.coord_H,I.points.length,I.t.rotation_deg])))===JSON.stringify(MAN.holes.map(h=>[h.hole,'img/'+h.files.map.file,h.frame.width_1x,h.frame.height_1x,h.outline_uv_m.length,0])));
   }
@@ -54,8 +54,8 @@ const G=pg=>pg.evaluate(async()=>{const g=id=>document.getElementById(id),im=g('
    ok(`2.${h} Hole ${h}${D}: CURRENT = approved set (slope image of this hole, rotated as v5.16.0); INDEPENDENT = this hole's LiDAR map, full size, approach at the bottom (no rotation)`,
      c.n===h&&c.dsrc==='current'&&new RegExp('Hole'+String(h).padStart(2,'0')+'_(Slope|Green)_').test(c.src)&&
      i.n===h&&i.dsrc==='independent'&&i.src==='img/'+M.files.map.file&&i.nw===M.files.map.width_px&&i.nh===M.files.map.height_px&&/rotate\(0(\.0+)?deg\)|rotate\(-0(\.0+)?deg\)/.test(i.rot),{c:[c.src,c.rot],i:[i.src,i.nw,i.nh,i.rot]});
-   ok(`3.${h} Hole ${h}${D}: EXPERIMENTAL banner, 3-class legend, confidence grade ${M.stats.confidence_grade} and desk-check verdict shown; Confidence layer swaps the picture and legend`,
-     /EXPERIMENTAL/.test(i.banner)&&/under 2%.*2–4%.*4% and over/.test(i.legend)&&i.lview==='independent-map'&&new RegExp('Hole '+h+' · confidence grade '+M.stats.confidence_grade).test(i.info)&&/Desk check against a printed green book/.test(i.info)&&
+   ok(`3.${h} Hole ${h}${D}: EXPERIMENTAL banner, 4-class legend (same as current Slope view), confidence grade ${M.stats.confidence_grade} and desk-check verdict shown; Confidence layer swaps the picture and legend`,
+     /EXPERIMENTAL/.test(i.banner)&&/under 2%.*2–3%.*3–4%.*4% and over/.test(i.legend)&&i.lview==='independent-map'&&new RegExp('Hole '+h+' · confidence grade '+M.stats.confidence_grade).test(i.info)&&/Desk check against a printed green book/.test(i.info)&&
      cf.src==='img/'+M.files.confidence.file&&cf.lview==='independent-confidence'&&/high.*medium.*low confidence/.test(cf.legend)&&i.gViewInd&&!i.gView,{b:i.banner,l:i.legend,info:i.info,cf:[cf.src,cf.lview]});
    ok(`4.${h} Hole ${h}${D}: pin flag on the independent map lies inside its green (outline and painted pixel)`+(same?' and within 1 m of the current map’s pin on the ground':' (outlines differ: same yardages on each map)'),
      inside&&i.alpha>0&&c.flag&&(!same||dpx<1),{inside,alpha:i.alpha,dpx,flag:i.flag,iou:M.registration_check.iou_current_outline_vs_osm});

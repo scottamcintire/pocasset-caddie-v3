@@ -25,14 +25,14 @@
    "hole": 1,
    "files": {
     "map": {
-     "file": "Pocasset_Hole01_Indep_1029x1461.png",
-     "sha256": "9885149eceaaf4c9507abda7bb4957839c167a0baa2e0e37b2c8da352d910fdd",
-     "width_px": 1029,
-     "height_px": 1461
+     "file": "Pocasset_Hole01_Indep_1030x1462.png",
+     "sha256": "1dd01de3a1abcce1f1a6569deb0afaeb83bf58ba04abd7d2a3ee6d9a8b260958",
+     "width_px": 1030,
+     "height_px": 1462
     },
     "confidence": {
      "file": "Pocasset_Hole01_IndepConf_515x731.png",
-     "sha256": "2415aacc18040714fd72a5497fa677e2f1f46f5f842d9434695b66fcf7f1a4e1",
+     "sha256": "94572c0ae69893a733e4b914b9b190e45c95b10d502ff8bdce6ef7abf30bae33",
      "width_px": 515,
      "height_px": 731
     }
@@ -259,13 +259,13 @@
    "files": {
     "map": {
      "file": "Pocasset_Hole02_Indep_1334x1540.png",
-     "sha256": "37647147431ce8c5ab14a013ea120419dc0f7c5c90a90c9e813cca6ea1592606",
+     "sha256": "8c465789830ad976ab169f3d6ec14ebcda72b388598073384642ec2df300e072",
      "width_px": 1334,
      "height_px": 1540
     },
     "confidence": {
      "file": "Pocasset_Hole02_IndepConf_667x770.png",
-     "sha256": "5fe802cd49d4fe8825b3e08baa0813c5eb50ac294c44390ef039b040c20c63a4",
+     "sha256": "d101a3823cde60f701c4892fce3763aa19b527e243c7f4f7221aafd6de75ac5e",
      "width_px": 667,
      "height_px": 770
     }
@@ -499,14 +499,14 @@
    "hole": 3,
    "files": {
     "map": {
-     "file": "Pocasset_Hole03_Indep_1163x1514.png",
-     "sha256": "7dbc201c519a78bf9f7e126d7135ce8c41a540f6c989eff03d1d15c5e3d3546b",
-     "width_px": 1163,
+     "file": "Pocasset_Hole03_Indep_1164x1514.png",
+     "sha256": "ffdc289924b43da0e1db39c9743ab9b8029a9ec2536e0a3ef3bbf64100e72382",
+     "width_px": 1164,
      "height_px": 1514
     },
     "confidence": {
      "file": "Pocasset_Hole03_IndepConf_582x757.png",
-     "sha256": "4b72a6aaf9a21c3f5381e7c288df73a6f01d8b2ae3304d328614295ccc6db86c",
+     "sha256": "1374dca40c06b6b9f309b1fe8b407ab83b4e0df2457e4dd63b82bec6cdb6d196",
      "width_px": 582,
      "height_px": 757
     }
@@ -729,13 +729,13 @@
    "files": {
     "map": {
      "file": "Pocasset_Hole04_Indep_1322x1316.png",
-     "sha256": "3684dbf8765fe55c60863514e1b1f6cce128d5fe5205f617edea4bc937108702",
+     "sha256": "25534e08d8c0ea79a857261e8ed9555aab63cfd82188ed8f11d357c4400675a6",
      "width_px": 1322,
      "height_px": 1316
     },
     "confidence": {
      "file": "Pocasset_Hole04_IndepConf_661x658.png",
-     "sha256": "0633d5a2297b56a863a082e6f87a315f8195d496545cdbcdb42db3e1cb065cc0",
+     "sha256": "e7ec95af5d4a533eb7ca9bf04d4a5ef880b60792f85a35471d8a7d3151beaac9",
      "width_px": 661,
      "height_px": 658
     }
@@ -977,14 +977,14 @@
    "hole": 5,
    "files": {
     "map": {
-     "file": "Pocasset_Hole05_Indep_1300x1577.png",
-     "sha256": "44fae9d9fbeb7632de388dcd44664935ea30ffec40ad8230c81716aa10ee349f",
+     "file": "Pocasset_Hole05_Indep_1300x1578.png",
+     "sha256": "5cc76a0da0a8b30b076a7f9994c47715f603ca33b7c4040cfcfcbb70709dd71e",
      "width_px": 1300,
-     "height_px": 1577
+     "height_px": 1578
     },
     "confidence": {
      "file": "Pocasset_Hole05_IndepConf_650x789.png",
-     "sha256": "46e7d3e62c8117a9f1c2cc33567a144a93e3b8f9c167bf5983d18d9a07311b3d",
+     "sha256": "fcddbd2e60c23f2ab97d6bb1f1cfd9c0caf5df8cd269158c47ae730a9eee3cac",
      "width_px": 650,
      "height_px": 789
     }
@@ -1210,14 +1210,14 @@
    "hole": 6,
    "files": {
     "map": {
-     "file": "Pocasset_Hole06_Indep_1264x1563.png",
-     "sha256": "feadfebbe7d833f2b17284dc2e0e843c721a7ba46073e98a64ad7b738c333779",
+     "file": "Pocasset_Hole06_Indep_1264x1564.png",
+     "sha256": "2aa319b381c22333bac613aaa875cf5eb1d8012ac669f102d6b65bc954e7a89d",
      "width_px": 1264,
-     "height_px": 1563
+     "height_px": 1564
     },
     "confidence": {
      "file": "Pocasset_Hole06_IndepConf_632x782.png",
-     "sha256": "0e62d10cb938fde859538c588d7a8ae41b2f2ba65475e0da93921d809e310d68",
+     "sha256": "f0e48016d2f6b7093b34a9c1d732b9b680b02d3dfdbbbcecfdbf02181e014c77",
      "width_px": 632,
      "height_px": 782
     }
@@ -1447,14 +1447,14 @@
    "hole": 7,
    "files": {
     "map": {
-     "file": "Pocasset_Hole07_Indep_1052x1543.png",
-     "sha256": "1a5dccaecf257a039a99b488339e2a18bcc67361d730f4006ff3c96c7e220522",
+     "file": "Pocasset_Hole07_Indep_1052x1544.png",
+     "sha256": "196d5a4ff717660e33a694527bf1e7833b72fa634781df9e4245fcc4b19a8f08",
      "width_px": 1052,
-     "height_px": 1543
+     "height_px": 1544
     },
     "confidence": {
      "file": "Pocasset_Hole07_IndepConf_526x772.png",
-     "sha256": "7b62acb80c12bff30c2483e75c39e3e4c46750c81196e24dde5b8d38f79bba44",
+     "sha256": "ddea6d2cbfc5e84f0ec9635410956fde2f85f3af31ae18c5547ddc43cb6589fc",
      "width_px": 526,
      "height_px": 772
     }
@@ -1640,14 +1640,14 @@
    "hole": 8,
    "files": {
     "map": {
-     "file": "Pocasset_Hole08_Indep_1089x1542.png",
-     "sha256": "07bf515b5b14ee7568290731aa07c6a48cdcc27c609bd440f2fff2beb0ddd305",
-     "width_px": 1089,
+     "file": "Pocasset_Hole08_Indep_1088x1542.png",
+     "sha256": "2d60f565280b4fc4bdd40e636a3bcaba9d3fbd50680bce1e26c7fc12c499ee75",
+     "width_px": 1088,
      "height_px": 1542
     },
     "confidence": {
      "file": "Pocasset_Hole08_IndepConf_544x771.png",
-     "sha256": "ac1075fa7584f5d156383a80d5481e9cc7e2876eab75ce06224e4ae64ff9080e",
+     "sha256": "0813be1118324a36de096b4a0ec2e446454de0b1ff3fdab3288091c1ef23c912",
      "width_px": 544,
      "height_px": 771
     }
@@ -1822,13 +1822,13 @@
    "files": {
     "map": {
      "file": "Pocasset_Hole09_Indep_1070x1646.png",
-     "sha256": "c4ff12661fc4251a9ff21edb9c9e3be0241b0b033c424307de038bc2be372866",
+     "sha256": "397f2e763dcbe766228e47895c8f7d689ab5104cd3a9d4628a8eb884248f1dc2",
      "width_px": 1070,
      "height_px": 1646
     },
     "confidence": {
      "file": "Pocasset_Hole09_IndepConf_535x823.png",
-     "sha256": "0b543637a523088fb27ac999da3e42b5dadda43354d3559fdf3a6fcddb253aaa",
+     "sha256": "7d49319a3c200358eae4d6bea922aea1a49240a3401a5f0f8dc10141b1040041",
      "width_px": 535,
      "height_px": 823
     }
@@ -2026,14 +2026,14 @@
    "hole": 10,
    "files": {
     "map": {
-     "file": "Pocasset_Hole10_Indep_1305x1334.png",
-     "sha256": "855c6da94746a1f29c2d284749adb771527a2151f7f348b89bfd468a6f829c24",
-     "width_px": 1305,
+     "file": "Pocasset_Hole10_Indep_1304x1334.png",
+     "sha256": "160d7d6efbe0525f64f6237f8bd64a70d50ff506d7e737e11259da5d6a280f7f",
+     "width_px": 1304,
      "height_px": 1334
     },
     "confidence": {
      "file": "Pocasset_Hole10_IndepConf_652x667.png",
-     "sha256": "afd2d0aa5a5156b65a3c927b9d4349a5ecfb4561ad1e165deccf32abaaa30a62",
+     "sha256": "47b1ff58e502c53e87e27aa3daaf2ffe69653391f6575800cc2932af14300f94",
      "width_px": 652,
      "height_px": 667
     }
@@ -2223,14 +2223,14 @@
    "hole": 11,
    "files": {
     "map": {
-     "file": "Pocasset_Hole11_Indep_1395x1511.png",
-     "sha256": "6be6c24138846f5bec8b8f7833aa18ce24a84a758577912fb4bb12e50f946315",
-     "width_px": 1395,
-     "height_px": 1511
+     "file": "Pocasset_Hole11_Indep_1394x1510.png",
+     "sha256": "a89e3a1719274e739f1de062ddf0605c80753206a40660f371b8ad2c318c685d",
+     "width_px": 1394,
+     "height_px": 1510
     },
     "confidence": {
      "file": "Pocasset_Hole11_IndepConf_697x755.png",
-     "sha256": "7f3ac31e4a3f551676d2848b9f4981de92b18d595fa6d606f1fa33dfe997221d",
+     "sha256": "da6b9de75386a9b619f2f73fbd09c59bbdf47d51fc8f84dd560f34ef06684ae9",
      "width_px": 697,
      "height_px": 755
     }
@@ -2472,14 +2472,14 @@
    "hole": 12,
    "files": {
     "map": {
-     "file": "Pocasset_Hole12_Indep_1247x1570.png",
-     "sha256": "9bb11e61dd92aaad5997a92531af929e67a27d29093b1bb20454575b940c444b",
-     "width_px": 1247,
+     "file": "Pocasset_Hole12_Indep_1246x1570.png",
+     "sha256": "b9a79a661dc3865e72199d8176bf63378598345b1cf66c4d1b517de9a38205cd",
+     "width_px": 1246,
      "height_px": 1570
     },
     "confidence": {
      "file": "Pocasset_Hole12_IndepConf_623x785.png",
-     "sha256": "3aafd3e49f7fa81f4143fc8a0a56681503b6f2a3500e151853f9ca3b6dba26d4",
+     "sha256": "d5c8b25c8cc4e1b0264b6639e6b3cd2a6584e2e0abd82b854fcb310a91c21d8c",
      "width_px": 623,
      "height_px": 785
     }
@@ -2693,14 +2693,14 @@
    "hole": 13,
    "files": {
     "map": {
-     "file": "Pocasset_Hole13_Indep_1265x1321.png",
-     "sha256": "e3d9717a1bd75b70dd660d9a9ddda948235a81049e7d5bbc782a67ac7b68bd8f",
-     "width_px": 1265,
-     "height_px": 1321
+     "file": "Pocasset_Hole13_Indep_1266x1322.png",
+     "sha256": "9fd867f5040ff40e8aba45cee0778f6bc2dddf97b1deedfc43064937c0ffa9e2",
+     "width_px": 1266,
+     "height_px": 1322
     },
     "confidence": {
      "file": "Pocasset_Hole13_IndepConf_633x661.png",
-     "sha256": "a52eca870082dc309ecb08147a75d95031dd2b46a99580538e91f0be129f4be1",
+     "sha256": "927e00af78be7fc2210b159b58a6721f0e0181b26e085b87e48619f4453c968c",
      "width_px": 633,
      "height_px": 661
     }
@@ -2923,13 +2923,13 @@
    "files": {
     "map": {
      "file": "Pocasset_Hole14_Indep_1194x1322.png",
-     "sha256": "59ad4b5f312fd99622bd3ee6b5959818801087034136509f285ee3fee2c191e3",
+     "sha256": "ad2e163c4d7ea121d7cc8646e7ce7786a09dcafce47a2d400eeda5a0ac6f022c",
      "width_px": 1194,
      "height_px": 1322
     },
     "confidence": {
      "file": "Pocasset_Hole14_IndepConf_597x661.png",
-     "sha256": "7788cbf04e8576d6ed6ad4b1c987254ed5c674de0eace403070f566ed2486b91",
+     "sha256": "4a7f36b5c94d87bb57836060ee3863d337e0d2d66d3eef00a70d5184321b6ab9",
      "width_px": 597,
      "height_px": 661
     }
@@ -3139,14 +3139,14 @@
    "hole": 15,
    "files": {
     "map": {
-     "file": "Pocasset_Hole15_Indep_1274x2137.png",
-     "sha256": "2b1ca51f3ef59d5ed214723d50b55eb85c1ce55887557e8416ba7a3910c9473e",
+     "file": "Pocasset_Hole15_Indep_1274x2136.png",
+     "sha256": "ee964a1243fd17b30849d1439fbc83102fae38c471847dc891e246f8c8227a88",
      "width_px": 1274,
-     "height_px": 2137
+     "height_px": 2136
     },
     "confidence": {
      "file": "Pocasset_Hole15_IndepConf_637x1068.png",
-     "sha256": "46390904063561b68041829b90b9bf3155ab0f69ca78bf00d5ffd7b695be7a8c",
+     "sha256": "aff73ffcd11fdc78dfd2b0e11769cff9990b05e40b3d225e603bbec9788a71a1",
      "width_px": 637,
      "height_px": 1068
     }
@@ -3437,13 +3437,13 @@
    "files": {
     "map": {
      "file": "Pocasset_Hole16_Indep_1352x1390.png",
-     "sha256": "f74bb478b5202f6161ab0be2163eef015b9bfc81f6e674546ba52260fa913afa",
+     "sha256": "c484c677e184b01a7bfa10b6fdd017492ef270ca5d459abcf2324bb9c9568f4b",
      "width_px": 1352,
      "height_px": 1390
     },
     "confidence": {
      "file": "Pocasset_Hole16_IndepConf_676x695.png",
-     "sha256": "b57228d8baf36bdb1f1767bfc0c4b1370f07ceb6fc2d3110f57d8b7cb4436d18",
+     "sha256": "651ebbf7fe8be46a31af73f61fd98970d21429090dbc18db94a3e141785c89a2",
      "width_px": 676,
      "height_px": 695
     }
@@ -3686,14 +3686,14 @@
    "hole": 17,
    "files": {
     "map": {
-     "file": "Pocasset_Hole17_Indep_957x1564.png",
-     "sha256": "3721806edbba3e34b09b0536c6be8bf9188bfe35ec47e4ac95ad54ad963c285e",
-     "width_px": 957,
+     "file": "Pocasset_Hole17_Indep_956x1564.png",
+     "sha256": "fddd3ad388a21cf290bddf65c45475097c5483dcca3f887387ee3e8d8387c7cd",
+     "width_px": 956,
      "height_px": 1564
     },
     "confidence": {
      "file": "Pocasset_Hole17_IndepConf_478x782.png",
-     "sha256": "c336437d68f073959f96061578692748efe652b2b977893cad68d853d2ca3fdb",
+     "sha256": "2c4de3c76728edcacafad456548600e5f1c813e1c7a38c7223e76b3bce1fd061",
      "width_px": 478,
      "height_px": 782
     }
@@ -3923,14 +3923,14 @@
    "hole": 18,
    "files": {
     "map": {
-     "file": "Pocasset_Hole18_Indep_1591x1703.png",
-     "sha256": "c6c02787fd7659eeb4daa187d32781b7bb87b666342335b8330cf3ee672b3672",
-     "width_px": 1591,
-     "height_px": 1703
+     "file": "Pocasset_Hole18_Indep_1592x1702.png",
+     "sha256": "48a1762c99f3664c2fce4527c2f8c55f2bedd0f41e8f191e88152b7b508c524f",
+     "width_px": 1592,
+     "height_px": 1702
     },
     "confidence": {
      "file": "Pocasset_Hole18_IndepConf_796x851.png",
-     "sha256": "d79e7aeb4bdf60d68de578e4c1d95a44dab41d91ca5d7eda2ccaf1a5f25b971a",
+     "sha256": "94ad5140f403863616ae7354cc3733ec20ecfab91e4bf0e87adc2061a1284347",
      "width_px": 796,
      "height_px": 851
     }
@@ -4172,5 +4172,328 @@
     "USGS_OPR_MA_CentralEastern_2021_B21_be_19TCG366615.tif"
    ]
   }
- ]
+ ],
+ "display_style": {
+  "renderer": "greenkit (unchanged) via platform pipeline/greens/indep_greenkit_render.py",
+  "palette": "C2, same as the CURRENT Slope view",
+  "classes_pct": [
+   2.0,
+   3.0,
+   4.0
+  ],
+  "colors": [
+   "#2f9a4c",
+   "#ead86e",
+   "#f08a22",
+   "#d42f2a"
+  ],
+  "render_meta": {
+   "1": {
+    "files": {
+     "map": "h01_map_1030x1462.png",
+     "conf": "h01_conf_1030x1462.png"
+    },
+    "frame_1x": [
+     515,
+     731
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.054,
+    "outline_display_rounding_max_m": 0.072,
+    "arrows": 25,
+    "faded": 1,
+    "dots": 0
+   },
+   "2": {
+    "files": {
+     "map": "h02_map_1334x1540.png",
+     "conf": "h02_conf_1334x1540.png"
+    },
+    "frame_1x": [
+     667,
+     770
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.05,
+    "outline_display_rounding_max_m": 0.091,
+    "arrows": 27,
+    "faded": 4,
+    "dots": 3
+   },
+   "3": {
+    "files": {
+     "map": "h03_map_1164x1514.png",
+     "conf": "h03_conf_1164x1514.png"
+    },
+    "frame_1x": [
+     582,
+     757
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.102,
+    "outline_display_rounding_max_m": 0.06,
+    "arrows": 26,
+    "faded": 0,
+    "dots": 0
+   },
+   "4": {
+    "files": {
+     "map": "h04_map_1322x1316.png",
+     "conf": "h04_conf_1322x1316.png"
+    },
+    "frame_1x": [
+     661,
+     658
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.05,
+    "outline_display_rounding_max_m": 0.048,
+    "arrows": 21,
+    "faded": 2,
+    "dots": 2
+   },
+   "5": {
+    "files": {
+     "map": "h05_map_1300x1578.png",
+     "conf": "h05_conf_1300x1578.png"
+    },
+    "frame_1x": [
+     650,
+     789
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.074,
+    "outline_display_rounding_max_m": 0.078,
+    "arrows": 35,
+    "faded": 0,
+    "dots": 0
+   },
+   "6": {
+    "files": {
+     "map": "h06_map_1264x1564.png",
+     "conf": "h06_conf_1264x1564.png"
+    },
+    "frame_1x": [
+     632,
+     782
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.05,
+    "outline_display_rounding_max_m": 0.093,
+    "arrows": 29,
+    "faded": 0,
+    "dots": 0
+   },
+   "7": {
+    "files": {
+     "map": "h07_map_1052x1544.png",
+     "conf": "h07_conf_1052x1544.png"
+    },
+    "frame_1x": [
+     526,
+     772
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.05,
+    "outline_display_rounding_max_m": 0.092,
+    "arrows": 21,
+    "faded": 0,
+    "dots": 2
+   },
+   "8": {
+    "files": {
+     "map": "h08_map_1088x1542.png",
+     "conf": "h08_conf_1088x1542.png"
+    },
+    "frame_1x": [
+     544,
+     771
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.07,
+    "outline_display_rounding_max_m": 0.12,
+    "arrows": 26,
+    "faded": 0,
+    "dots": 0
+   },
+   "9": {
+    "files": {
+     "map": "h09_map_1070x1646.png",
+     "conf": "h09_conf_1070x1646.png"
+    },
+    "frame_1x": [
+     535,
+     823
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.05,
+    "outline_display_rounding_max_m": 0.092,
+    "arrows": 29,
+    "faded": 0,
+    "dots": 2
+   },
+   "10": {
+    "files": {
+     "map": "h10_map_1304x1334.png",
+     "conf": "h10_conf_1304x1334.png"
+    },
+    "frame_1x": [
+     652,
+     667
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.062,
+    "outline_display_rounding_max_m": 0.079,
+    "arrows": 24,
+    "faded": 1,
+    "dots": 0
+   },
+   "11": {
+    "files": {
+     "map": "h11_map_1394x1510.png",
+     "conf": "h11_conf_1394x1510.png"
+    },
+    "frame_1x": [
+     697,
+     755
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.056,
+    "outline_display_rounding_max_m": 0.036,
+    "arrows": 28,
+    "faded": 0,
+    "dots": 0
+   },
+   "12": {
+    "files": {
+     "map": "h12_map_1246x1570.png",
+     "conf": "h12_conf_1246x1570.png"
+    },
+    "frame_1x": [
+     623,
+     785
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.05,
+    "outline_display_rounding_max_m": 0.17,
+    "arrows": 32,
+    "faded": 0,
+    "dots": 0
+   },
+   "13": {
+    "files": {
+     "map": "h13_map_1266x1322.png",
+     "conf": "h13_conf_1266x1322.png"
+    },
+    "frame_1x": [
+     633,
+     661
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.068,
+    "outline_display_rounding_max_m": 0.049,
+    "arrows": 22,
+    "faded": 1,
+    "dots": 0
+   },
+   "14": {
+    "files": {
+     "map": "h14_map_1194x1322.png",
+     "conf": "h14_conf_1194x1322.png"
+    },
+    "frame_1x": [
+     597,
+     661
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.055,
+    "outline_display_rounding_max_m": 0.088,
+    "arrows": 24,
+    "faded": 0,
+    "dots": 0
+   },
+   "15": {
+    "files": {
+     "map": "h15_map_1274x2136.png",
+     "conf": "h15_conf_1274x2136.png"
+    },
+    "frame_1x": [
+     637,
+     1068
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.102,
+    "outline_display_rounding_max_m": 0.079,
+    "arrows": 43,
+    "faded": 1,
+    "dots": 0
+   },
+   "16": {
+    "files": {
+     "map": "h16_map_1352x1390.png",
+     "conf": "h16_conf_1352x1390.png"
+    },
+    "frame_1x": [
+     676,
+     695
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.059,
+    "outline_display_rounding_max_m": 0.039,
+    "arrows": 30,
+    "faded": 1,
+    "dots": 0
+   },
+   "17": {
+    "files": {
+     "map": "h17_map_956x1564.png",
+     "conf": "h17_conf_956x1564.png"
+    },
+    "frame_1x": [
+     478,
+     782
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.07,
+    "outline_display_rounding_max_m": 0.062,
+    "arrows": 23,
+    "faded": 0,
+    "dots": 1
+   },
+   "18": {
+    "files": {
+     "map": "h18_map_1592x1702.png",
+     "conf": "h18_conf_1592x1702.png"
+    },
+    "frame_1x": [
+     796,
+     851
+    ],
+    "px_per_m": 26.0,
+    "scale_vs_hole2": 0.9250364677838261,
+    "contour_interval_m": 0.063,
+    "outline_display_rounding_max_m": 0.042,
+    "arrows": 39,
+    "faded": 0,
+    "dots": 0
+   }
+  }
+ }
 }
