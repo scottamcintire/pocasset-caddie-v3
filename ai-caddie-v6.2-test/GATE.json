@@ -1,0 +1,23 @@
+{
+ "gate": "ai-caddie-personalization-v1",
+ "passed": true,
+ "digest": "44c2a421cc74d9d1a99e7ad8624d3fa08622a21d7c53bdf2159a5fd88ccf2e93",
+ "platform_commit": "0cd75e49c2e02eecdf362f1564b7cb21b0b5a0b9",
+ "at": "2026-12-19T14:47:27+00:00",
+ "results": [
+  "== modules",
+  "PASS",
+  "== recommendations",
+  "PASS 27/27 passed",
+  "== profiles",
+  "PASS 43/43 passed",
+  "== test_multicourse",
+  "PASS 63/63 passed",
+  "== test_mc_corrections",
+  "PASS 43/43 passed",
+  "== test_mc_advice",
+  "PASS 21/21 passed",
+  "== test_mc_offline",
+  "PASS 11/11 passed"
+ ]
+}
