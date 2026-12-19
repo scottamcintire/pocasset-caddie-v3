@@ -1,6 +1,6 @@
 // Offline readiness states and offline play (service worker). MC_DIR=<build> node tests/test_mc_offline.js
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const DIR=path.resolve(process.env.MC_DIR||'/tmp/mc2/ai-caddie'),PORT=8894,BASE='http://localhost:'+PORT+'/pocasset-caddie-v3/ai-caddie/';
+const CP=process.env.CACHE_PREFIX||'aic-mc-',DIR=path.resolve(process.env.MC_DIR||'/tmp/mc2/ai-caddie'),PORT=8894,BASE='http://localhost:'+PORT+'/pocasset-caddie-v3/ai-caddie/';
 const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]).slice('/pocasset-caddie-v3/ai-caddie'.length);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
   if(!f.startsWith(DIR)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(r)}).listen(PORT);
@@ -11,7 +11,7 @@ const G={schema:'ai-caddie-platform/golfer-profile@1',id:'g1',golfer:'Pat',answe
   await p.evaluate(()=>navigator.serviceWorker.register('sw.js'));await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await W(1200);
   const s0=await p.locator('[data-off]').allInnerTexts();
   ok('1 home lists every course as "Not downloaded" with a size before downloading',s0.length===3&&s0.every(x=>/Not downloaded[\s\S]*Download for offline play · \d+ MB/.test(x)),s0);
-  await p.evaluate(async()=>{const c=await caches.open('aic-mc-osprey-000000000000');await c.put('osprey/index.html',new Response('old'))});await p.reload();await W(1200);
+  await p.evaluate(async(CP)=>{const c=await caches.open(CP+'osprey-000000000000');await c.put('osprey/index.html',new Response('old'))},CP);await p.reload();await W(1200);
   ok('2 an older offline copy shows "Update available (the older offline copy still works)"',/Update available/.test(await st('osprey')),await st('osprey'));
   await ctx.route(/pocasset\/img\/hole0[1-3]_tee\.jpg/,r=>r.abort());
   await p.click('[data-off="pocasset"] [data-dl]');await W(300);const mid=await st('pocasset');
@@ -21,7 +21,7 @@ const G={schema:'ai-caddie-platform/golfer-profile@1',id:'g1',golfer:'Pat',answe
   ok('4 after reload a partly downloaded course says "Download incomplete" with Finish download',/Download incomplete/.test(await st('pocasset'))&&/Finish download/.test(await p.textContent('[data-off="pocasset"] [data-dl]')),await st('pocasset'));
   for(const id of ['talon','osprey']){await p.click('[data-off="'+id+'"] [data-dl]');await p.waitForFunction(i=>/Ready|failed/.test(document.querySelector('[data-off="'+i+'"] [data-st]').textContent),id,{timeout:180000})}
   ok('5 Talon and Osprey: "✓ Ready for offline play" only after every file is cached',/Ready for offline play/.test(await st('talon'))&&/Ready for offline play/.test(await st('osprey')));
-  ok('6 the older Osprey copy is removed once the update is complete',!(await p.evaluate(()=>caches.keys())).includes('aic-mc-osprey-000000000000'));
+  ok('6 the older Osprey copy is removed once the update is complete',!(await p.evaluate(()=>caches.keys())).includes(CP+'osprey-000000000000'));
   await ctx.setOffline(true);
   await p.goto(BASE+'#pick/start');await W(800);await p.click('[data-c="talon"]');await W(1800);await p.click('#teeGo');await W(500);
   await p.evaluate(()=>{__play.enterSim()});await W(300);await p.locator('#presets button',{hasText:/tee/i}).first().click();await W(500);

@@ -3,7 +3,7 @@
 // 18-hole courses, round history and statistics per golfer, exploration isolation, unfinished-round protection,
 // unlinked (pre-pilot) rounds, offline after preparation, cache isolation, every hole loads, screen sizes, analytics names.
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8899,BASE='http://localhost:'+PORT+'/pocasset-caddie-v3/ai-caddie/';
+const CP=process.env.CACHE_PREFIX||'aic-mc-',DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8899,BASE='http://localhost:'+PORT+'/pocasset-caddie-v3/ai-caddie/';
 const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(!p.startsWith('/pocasset-caddie-v3/ai-caddie/')){r.writeHead(404);return r.end()}
   p=p.slice('/pocasset-caddie-v3/ai-caddie'.length);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
@@ -51,7 +51,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   let R=JSON.parse(await LS(p,'falmouth_beta_v1:round'));
   ok('6 round started at Osprey, tagged with Alex and the course, query removed from the address',R&&R.golfer===alexId&&R.course==='osprey'&&R.tee==='White'&&!/start=1/.test(p.url()),R&&{g:R.golfer,c:R.course,t:R.tee,u:p.url()});
   const cfgO=await p.evaluate(()=>window.ADVISOR_CONFIG&&{clubs:ADVISOR_CONFIG.clubs.map(c=>c.name+':'+c.full),r:ADVISOR_CONFIG.rules,holes:ADVISOR_CONFIG.holes.length});
-  ok('7 Osprey advice uses Alex\'s profile (own 6 clubs, short miss -5%), Falmouth rules + safe/right-miss margins, all 18 holes',cfgO&&cfgO.clubs.length===6&&cfgO.clubs.includes('Driver:185')&&cfgO.r.corridor_half_yd===15&&cfgO.r.reach_tolerance_yd===0&&cfgO.r.side_tolerance_pct===10&&cfgO.holes===18,cfgO);
+  ok('7 Osprey advice uses Alex\'s profile (own 6 clubs at her own distances: v6.2 owner decision 19 Dec 2026, no -5% for a short miss), Falmouth rules + safe/right-miss margins, all 18 holes',cfgO&&cfgO.clubs.length===6&&cfgO.clubs.includes('Driver:195')&&cfgO.r.corridor_half_yd===15&&cfgO.r.reach_tolerance_yd===0&&cfgO.r.side_tolerance_pct===10&&cfgO.holes===18,cfgO);
   const advO=await simAdvice(p,[1,2,3,4,5,9,10,14,18]);
   ok('8 Osprey Shot Advisor recommends clubs from Alex\'s bag on simulated tees',advO.filter(Boolean).length>=7&&advO.filter(Boolean).every(c=>ALEX.bag.includes(c)||c==='56° Wedge'),advO);
   await p.evaluate(()=>__play.exitSim());await W(300);
@@ -80,7 +80,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   await p.goto(BASE+'welcome.html#profile');await W(300);await p.click('.hub button[data-go="s-dist"]');await p.click('#dist button[data-c="7-Iron"][data-d="5"]');await p.click('#distNext');await W(200);
   const seven=JSON.parse(await LS(p,'aic_golfers_v1')).golfers[alexId].clubs.find(c=>c.name==='7-Iron').full;
   const c7=[];for(const f of ['osprey/','talon/','pocasset/']){await p.goto(BASE+f+'?explore=1');await W(700);c7.push(await p.evaluate(()=>(ADVISOR_CONFIG.clubs.find(c=>c.name==='7-Iron')||{}).full))}
-  ok('17 one edit (7-Iron +5) appears on Osprey, Talon and Pocasset',c7.every(v=>v===Math.round(seven*0.95)||v===seven-Math.max(3,Math.round(seven*0.05))),{seven,c7});
+  ok('17 one edit (7-Iron +5) appears on Osprey, Talon and Pocasset',c7.every(v=>v===seven)   /* v6.2: saved distance used as entered */,{seven,c7});
   // ---------- 5. exploration isolation
   const before={o:await LS(p,'falmouth_beta_v1:round'),oh:await LS(p,'falmouth_beta_v1:history'),p:await LS(p,'pocasset_v6a:round'),ph:await LS(p,'pocasset_v6a:history')};
   await p.goto(BASE+'osprey/?explore=1');await W(800);
@@ -175,7 +175,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
     ok('45 offline: score survives a reload; round resumes',await q.evaluate(()=>{const R=JSON.parse(localStorage.getItem('talon_beta_v1:round'));return R&&R.holes.some(h=>h.strokes!=null)}));
     await ctx.setOffline(false);
     const cn=await q.evaluate(()=>caches.keys());
-    ok('46 caches: only aic-mc-* created by the app; a Pocasset production cache is left untouched',cn.includes('pcv3-prod-v5160-keepme')&&cn.filter(k=>k!=='pcv3-prod-v5160-keepme').every(k=>/^aic-mc-/.test(k)),cn);
+    ok('46 caches: only this build\'s cache prefix (aic-mc-*, test builds aic-mct-*) created by the app; a Pocasset production cache is left untouched',cn.includes('pcv3-prod-v5160-keepme')&&cn.filter(k=>k!=='pcv3-prod-v5160-keepme').every(k=>k.indexOf(CP)===0),cn);
     const scope=await q.evaluate(()=>navigator.serviceWorker.getRegistration().then(r=>r.scope));
     ok('47 service worker scope is the AI Caddie folder only',/\/pocasset-caddie-v3\/ai-caddie\/$/.test(scope),scope);
     await ctx.close()}
