@@ -1,0 +1,43 @@
+{
+ "schema": "pocasset-v3/source-corrections@1",
+ "hole": 6,
+ "note": "Manual record. Geometry is never edited. Each entry must give evidence.",
+ "assign_to_this_hole": [
+  {
+   "ref": "osm:way/1241448268",
+   "source_said": [
+    9
+   ],
+   "status": "approximate",
+   "evidence": "Course book H6 page: tees T2-T4 lie 19-67 yd along the H6 line. Geometry (R2): 4 m from the start of H6's line, 18 m from H9's.",
+   "added": "2026-12-20"
+  },
+  {
+   "ref": "osm:way/1241448269",
+   "source_said": [
+    9
+   ],
+   "status": "approximate",
+   "evidence": "Course book H6 T2-T4 (as 268). Geometry (R2): 2 m from the start of H6's line, 54 m from H9's.",
+   "added": "2026-12-20"
+  },
+  {
+   "ref": "osm:way/1241448270",
+   "source_said": [
+    9
+   ],
+   "status": "approximate",
+   "evidence": "Course book H6 T2-T4 (as 268). Geometry (R2): 2 m from the start of H6's line, 32 m from H9's.",
+   "added": "2026-12-20"
+  }
+ ],
+ "remove_from_this_hole": [
+  {
+   "ref": "osm:way/1241448265",
+   "now": "hole 7",
+   "evidence": "See hole 7 entry.",
+   "source_said": "hole 6",
+   "added": "2026-12-20"
+  }
+ ]
+}

@@ -1228,101 +1228,175 @@
   {
    "type": "Feature",
    "properties": {
-    "id": "H06-TE-02",
+    "id": "H06-TE-03",
     "class": "tee",
-    "along_m": 189.9,
+    "along_m": 19.9,
     "position": null,
-    "offset_m": 46.3,
+    "offset_m": 1.4,
     "geometry_status": "unverified",
-    "assignment": "source",
+    "assignment": "corrected (source said hole 9; approximate)",
     "source": {
      "file": "pocaset-GEO.json",
-     "ref": "osm:way/1241448265",
+     "ref": "osm:way/1241448268",
      "osm_version": 1,
      "licence": "ODbL-1.0 © OpenStreetMap contributors"
     },
-    "measured_yards": 1,
-    "tee_sets": []
+    "measured_yards": 187,
+    "tee_sets": [
+     "Blue"
+    ]
    },
    "geometry": {
     "type": "Polygon",
     "coordinates": [
      [
       [
-       -70.611763,
-       41.683878
+       -70.612968,
+       41.685039
       ],
       [
-       -70.611776,
-       41.683855
+       -70.612826,
+       41.685081
       ],
       [
-       -70.611781,
-       41.683834
+       -70.612896,
+       41.685255
       ],
       [
-       -70.611781,
-       41.683816
+       -70.612939,
+       41.685243
       ],
       [
-       -70.611777,
-       41.683797
+       -70.612969,
+       41.685229
       ],
       [
-       -70.611768,
-       41.683782
+       -70.612997,
+       41.685211
       ],
       [
-       -70.611753,
-       41.683771
+       -70.613012,
+       41.685192
       ],
       [
-       -70.611726,
-       41.683762
+       -70.613021,
+       41.685176
       ],
       [
-       -70.611701,
-       41.683759
+       -70.613024,
+       41.685158
       ],
       [
-       -70.611678,
-       41.683765
+       -70.613021,
+       41.685142
       ],
       [
-       -70.611665,
-       41.683775
+       -70.613012,
+       41.685119
       ],
       [
-       -70.611662,
-       41.683805
+       -70.612968,
+       41.685039
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H06-TE-04",
+    "class": "tee",
+    "along_m": 38.5,
+    "position": null,
+    "offset_m": 1.7,
+    "geometry_status": "unverified",
+    "assignment": "corrected (source said hole 9; approximate)",
+    "source": {
+     "file": "pocaset-GEO.json",
+     "ref": "osm:way/1241448270",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    },
+    "measured_yards": 166,
+    "tee_sets": [
+     "Green"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.61291,
+       41.685021
       ],
       [
-       -70.611673,
-       41.683831
+       -70.612874,
+       41.684932
       ],
       [
-       -70.611698,
-       41.683868
+       -70.612815,
+       41.684946
       ],
       [
-       -70.611714,
-       41.683885
+       -70.612852,
+       41.685034
       ],
       [
-       -70.611725,
-       41.683891
+       -70.61291,
+       41.685021
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "H06-TE-05",
+    "class": "tee",
+    "along_m": 62.8,
+    "position": null,
+    "offset_m": 1.7,
+    "geometry_status": "unverified",
+    "assignment": "corrected (source said hole 9; approximate)",
+    "source": {
+     "file": "pocaset-GEO.json",
+     "ref": "osm:way/1241448269",
+     "osm_version": 1,
+     "licence": "ODbL-1.0 © OpenStreetMap contributors"
+    },
+    "measured_yards": 140,
+    "tee_sets": [
+     "White",
+     "Bronze",
+     "Silver"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.612834,
+       41.684845
       ],
       [
-       -70.611733,
-       41.683893
+       -70.612766,
+       41.684691
       ],
       [
-       -70.611745,
-       41.683893
+       -70.612703,
+       41.684707
       ],
       [
-       -70.611763,
-       41.683878
+       -70.612771,
+       41.684861
+      ],
+      [
+       -70.612834,
+       41.684845
       ]
      ]
     ]

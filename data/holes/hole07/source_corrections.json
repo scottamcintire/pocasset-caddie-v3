@@ -1,0 +1,16 @@
+{
+ "schema": "pocasset-v3/source-corrections@1",
+ "hole": 7,
+ "note": "Manual record. Geometry is never edited. Each entry must give evidence.",
+ "assign_to_this_hole": [
+  {
+   "ref": "osm:way/1241448265",
+   "source_said": [
+    6
+   ],
+   "status": "approximate",
+   "evidence": "Course book H7 page: forward tee T3. Geometry (R2): 21 m from the start of H7's line, 115 m from H6's; measured 1 yd on H6.",
+   "added": "2026-12-20"
+  }
+ ]
+}

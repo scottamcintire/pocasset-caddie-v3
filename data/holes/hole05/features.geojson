@@ -1359,53 +1359,6 @@
      ]
     ]
    }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "id": "H05-TE-02",
-    "class": "tee",
-    "along_m": 318.9,
-    "position": null,
-    "offset_m": 38.0,
-    "geometry_status": "unverified",
-    "assignment": "source",
-    "source": {
-     "file": "pocaset-GEO.json",
-     "ref": "osm:way/1007824444",
-     "osm_version": 1,
-     "licence": "ODbL-1.0 © OpenStreetMap contributors"
-    },
-    "measured_yards": 2,
-    "tee_sets": []
-   },
-   "geometry": {
-    "type": "Polygon",
-    "coordinates": [
-     [
-      [
-       -70.612406,
-       41.685678
-      ],
-      [
-       -70.612351,
-       41.685638
-      ],
-      [
-       -70.612237,
-       41.685726
-      ],
-      [
-       -70.612292,
-       41.685766
-      ],
-      [
-       -70.612406,
-       41.685678
-      ]
-     ]
-    ]
-   }
   }
  ]
 }

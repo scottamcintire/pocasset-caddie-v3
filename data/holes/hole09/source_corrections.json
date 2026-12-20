@@ -1,0 +1,35 @@
+{
+ "schema": "pocasset-v3/source-corrections@1",
+ "hole": 9,
+ "note": "Manual record. Geometry is never edited. Each entry must give evidence.",
+ "remove_from_this_hole": [
+  {
+   "ref": "osm:way/1241448268",
+   "now": "hole 6",
+   "evidence": "See hole 6 entry.",
+   "source_said": "hole 9",
+   "added": "2026-12-20"
+  },
+  {
+   "ref": "osm:way/1241448269",
+   "now": "hole 6",
+   "evidence": "See hole 6 entry.",
+   "source_said": "hole 9",
+   "added": "2026-12-20"
+  },
+  {
+   "ref": "osm:way/1241448270",
+   "now": "hole 6",
+   "evidence": "See hole 6 entry.",
+   "source_said": "hole 9",
+   "added": "2026-12-20"
+  },
+  {
+   "ref": "osm:way/1007824446",
+   "now": "not assigned (candidate H8 forward tee: HOLD)",
+   "evidence": "Course book: sits by the H9 green, not an H9 tee. Geometry (R2): 153 m from the start of H9's line; measured 105 yd, matches no H9 card tee.",
+   "source_said": "hole 9",
+   "added": "2026-12-20"
+  }
+ ]
+}

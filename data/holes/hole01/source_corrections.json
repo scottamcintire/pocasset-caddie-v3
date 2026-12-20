@@ -8,6 +8,13 @@
    "source_said": "hole 1",
    "now": "not assigned (unknown; possibly hole 10)",
    "evidence": "Long narrow box (5:1) aimed ~12 deg: ~97 deg off hole 1's line of play (109 deg), close to hole 10's first leg (171 deg); 26 m off hole 1's line, 32 m from hole 10's; ground 13.2 m vs 18.2 m on hole 1's tee platform; matched the hole 1 card only by distance (479 yd). Owner, 15 Nov 2026: 'hole 1 looks completely off'. Removal approved by the owner, 15 Nov 2026 ('Fix both')."
+  },
+  {
+   "ref": "osm:way/1241445278",
+   "now": "hole 18",
+   "evidence": "See hole 18 entry.",
+   "source_said": "hole 1",
+   "added": "2026-12-20"
   }
  ]
 }

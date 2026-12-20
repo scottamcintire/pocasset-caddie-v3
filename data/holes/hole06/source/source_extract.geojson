@@ -1111,103 +1111,6 @@
     "coordinates": [
      [
       [
-       -70.611763,
-       41.683878
-      ],
-      [
-       -70.611776,
-       41.683855
-      ],
-      [
-       -70.611781,
-       41.683834
-      ],
-      [
-       -70.611781,
-       41.683816
-      ],
-      [
-       -70.611777,
-       41.683797
-      ],
-      [
-       -70.611768,
-       41.683782
-      ],
-      [
-       -70.611753,
-       41.683771
-      ],
-      [
-       -70.611726,
-       41.683762
-      ],
-      [
-       -70.611701,
-       41.683759
-      ],
-      [
-       -70.611678,
-       41.683765
-      ],
-      [
-       -70.611665,
-       41.683775
-      ],
-      [
-       -70.611662,
-       41.683805
-      ],
-      [
-       -70.611673,
-       41.683831
-      ],
-      [
-       -70.611698,
-       41.683868
-      ],
-      [
-       -70.611714,
-       41.683885
-      ],
-      [
-       -70.611725,
-       41.683891
-      ],
-      [
-       -70.611733,
-       41.683893
-      ],
-      [
-       -70.611745,
-       41.683893
-      ],
-      [
-       -70.611763,
-       41.683878
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "feature_id": "tee-osm-w1241448265",
-    "layer": "tee",
-    "holes": [
-     6
-    ],
-    "source": "osm",
-    "osm_id": "way/1241448265",
-    "osm_version": 1,
-    "verified": false
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Polygon",
-    "coordinates": [
-     [
-      [
        -70.613046,
        41.685345
       ],
@@ -1290,6 +1193,178 @@
     "hole_number_source": "osm_ref",
     "playing_line": "primary",
     "ref": "6"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.612968,
+       41.685039
+      ],
+      [
+       -70.612826,
+       41.685081
+      ],
+      [
+       -70.612896,
+       41.685255
+      ],
+      [
+       -70.612939,
+       41.685243
+      ],
+      [
+       -70.612969,
+       41.685229
+      ],
+      [
+       -70.612997,
+       41.685211
+      ],
+      [
+       -70.613012,
+       41.685192
+      ],
+      [
+       -70.613021,
+       41.685176
+      ],
+      [
+       -70.613024,
+       41.685158
+      ],
+      [
+       -70.613021,
+       41.685142
+      ],
+      [
+       -70.613012,
+       41.685119
+      ],
+      [
+       -70.612968,
+       41.685039
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "feature_id": "tee-osm-w1241448268",
+    "layer": "tee",
+    "holes": [
+     9
+    ],
+    "source": "osm",
+    "osm_id": "way/1241448268",
+    "osm_version": 1,
+    "verified": false,
+    "assignment_correction": {
+     "source_said": [
+      9
+     ],
+     "status": "approximate",
+     "evidence": "Course book H6 page: tees T2-T4 lie 19-67 yd along the H6 line. Geometry (R2): 4 m from the start of H6's line, 18 m from H9's."
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.612834,
+       41.684845
+      ],
+      [
+       -70.612766,
+       41.684691
+      ],
+      [
+       -70.612703,
+       41.684707
+      ],
+      [
+       -70.612771,
+       41.684861
+      ],
+      [
+       -70.612834,
+       41.684845
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "feature_id": "tee-osm-w1241448269",
+    "layer": "tee",
+    "holes": [
+     9
+    ],
+    "source": "osm",
+    "osm_id": "way/1241448269",
+    "osm_version": 1,
+    "verified": false,
+    "assignment_correction": {
+     "source_said": [
+      9
+     ],
+     "status": "approximate",
+     "evidence": "Course book H6 T2-T4 (as 268). Geometry (R2): 2 m from the start of H6's line, 54 m from H9's."
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.61291,
+       41.685021
+      ],
+      [
+       -70.612874,
+       41.684932
+      ],
+      [
+       -70.612815,
+       41.684946
+      ],
+      [
+       -70.612852,
+       41.685034
+      ],
+      [
+       -70.61291,
+       41.685021
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "feature_id": "tee-osm-w1241448270",
+    "layer": "tee",
+    "holes": [
+     9
+    ],
+    "source": "osm",
+    "osm_id": "way/1241448270",
+    "osm_version": 1,
+    "verified": false,
+    "assignment_correction": {
+     "source_said": [
+      9
+     ],
+     "status": "approximate",
+     "evidence": "Course book H6 T2-T4 (as 268). Geometry (R2): 2 m from the start of H6's line, 32 m from H9's."
+    }
    }
   }
  ]

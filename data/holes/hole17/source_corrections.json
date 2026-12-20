@@ -1,0 +1,16 @@
+{
+ "schema": "pocasset-v3/source-corrections@1",
+ "hole": 17,
+ "note": "Manual record. Geometry is never edited. Each entry must give evidence.",
+ "assign_to_this_hole": [
+  {
+   "ref": "osm:way/82336976",
+   "source_said": [
+    2
+   ],
+   "status": "approximate",
+   "evidence": "Course book H17 page: pond right of the drive zone (180 yd dot). One OSM polygon with the H2 pond, filed only under H2. Geometry (R3): 28 m from H17's playing line. Stays filed under H2 as well.",
+   "added": "2026-12-20"
+  }
+ ]
+}

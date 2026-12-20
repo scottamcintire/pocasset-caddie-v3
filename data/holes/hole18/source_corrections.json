@@ -11,6 +11,15 @@
    "needs": "Confirm on current imagery or on the course before marking verified.",
    "added": "2026-11-16",
    "by": "Claude"
+  },
+  {
+   "ref": "osm:way/1241445278",
+   "source_said": [
+    1
+   ],
+   "status": "approximate",
+   "evidence": "Course book H18 page shows it as H18's long left fairway bunker. Geometry (R1): 24 m from H18, 78 m from H1.",
+   "added": "2026-12-20"
   }
  ],
  "remove_from_this_hole": [
@@ -25,6 +34,13 @@
    "source_said": "hole 18",
    "now": "not assigned (unknown)",
    "evidence": "58 m off hole 18's line and 6 yd from the hole 18 green; matches no card tee (42 m off hole 10's line, 152 yd; 101 m off hole 1's)"
+  },
+  {
+   "ref": "osm:way/1241445276",
+   "now": "not assigned until the H10 field check (see hold)",
+   "evidence": "Course book: sits on H10, not H18. Geometry (R1): 78 m from H18, 16 m from H10.",
+   "source_said": "hole 18",
+   "added": "2026-12-20"
   }
  ],
  "schema": "pocasset-v3/source-corrections@1",
