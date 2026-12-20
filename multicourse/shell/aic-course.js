@@ -170,6 +170,20 @@
     var pg = $('pGreen'); if (pg) new MutationObserver(function () { if (!pg.hidden) AN('view-green'); }).observe(pg, { attributes: true, attributeFilter: ['hidden'] });
     window.addEventListener('error', function () { AN('error-script'); });
   }
+  /* Feedback context (pilot sprint, 20 Dec 2026): when the golfer leaves a course page (Send feedback, My caddie, home),
+     remember where they were in this tab only (sessionStorage, never sent anywhere): course, hole, explore/round, GPS or
+     simulation. welcome.html#feedback adds it to the feedback text so the owner knows what the golfer was looking at. */
+  function where() {
+    try {
+      var hn = $('hn'), S = (window.__play || {}).S || {}, R = null; try { R = window.__play && __play.R && __play.R(); } catch (e) {}
+      var w = { course: CFG.name || CFG.id || '', hole: hn ? String(hn.textContent || '').replace(/[^0-9]/g, '') : '', mode: EXPLORE ? 'exploring' : R ? 'round' : 'no round',
+        pos: S.mode === 'live' ? 'live GPS' : (S.mode === 'sim' || S.simActive) ? 'simulated' : 'GPS off', at: Date.now() };
+      sessionStorage.setItem('aic_where_v1', JSON.stringify(w));
+    } catch (e) {}
+  }
+  window.addEventListener('pagehide', where);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') where(); });
+  document.addEventListener('click', function (e) { try { if (e.target.closest && e.target.closest('a,button')) where(); } catch (x) {} }, true);
   if (document.readyState === 'complete') setTimeout(onReady, 0); else window.addEventListener('load', function () { setTimeout(onReady, 0); });
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:')

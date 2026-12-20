@@ -172,7 +172,9 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
   <section id="s-feedback" hidden>
     <h2>Send feedback</h2>
     <p class="mut">What worked, what was confusing, what's missing? It goes to the person who invited you (through your Messages or Mail).</p>
+    <div class="chips" id="fbKind"><button class="chip" data-v="Problem">Something went wrong</button><button class="chip" data-v="Confusing">Confusing</button><button class="chip" data-v="Idea">Idea</button><button class="chip" data-v="Liked">Liked it</button></div>
     <textarea id="fb" placeholder="Your feedback"></textarea>
+    <p class="mut" id="fbWhere"></p>
     <button class="btn" id="fbSend">Send…</button>
     <p class="mut ok" id="fbMsg"></p>
   </section>
@@ -309,8 +311,13 @@ $('shareCode').onclick=function(){AN('profile-copy');var l=G.exportLink();if(nav
 $('failCopy').onclick=function(){var t=codeFor(build());var el=document.createElement('p');el.className='mut';el.id='failMsg';$('doneFail').appendChild(el);copy(t,'Copied. Open the link in a normal window or paste it in the app.','failMsg')};
 $('doImport').onclick=function(){var r=G.importCode($('code').value);$('impMsg').textContent=r.status==='bad'?'That code could not be read. Copy it again and paste the whole code.':r.status==='older'?'This device already has a newer copy of that profile.':r.status==='failed'?'This browser could not save it (storage blocked).':'Profile '+(r.status==='updated'?'updated':'added')+'.';
   if(r.status==='added'||r.status==='updated'){AN('profile-import');reload();edit=true;setTimeout(function(){show('s-profile')},600)}};
-$('fbSend').onclick=function(){var t=$('fb').value.trim();if(!t){$('fb').focus();return}var ctx='\n\n— '+(CI.name||'')+' AI Caddie '+(document.documentElement.dataset.ver||'')+(standalone()?' · Home Screen':' · browser');
+function fbWhere(){try{var w=JSON.parse(sessionStorage.getItem('aic_where_v1')||'null');if(!w||!w.course||Date.now()-w.at>3600e3)return '';return w.course+(w.hole?' · hole '+w.hole:'')+' · '+w.mode+' · '+w.pos}catch(e){return ''}}
+function fbDevice(){var u=navigator.userAgent||'';return (/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':'computer')+(standalone()?' · Home Screen app':' · browser')}
+$('fbSend').onclick=function(){var t=$('fb').value.trim();if(!t){$('fb').focus();return}var kind=($('fbKind').querySelector('.on')||{}).dataset,wh=fbWhere();
+  var ctx='\n\n— '+(kind&&kind.v?kind.v+' · ':'')+'AI Caddie '+(document.documentElement.dataset.ver||'')+(CI.name?' · '+CI.name:'')+(wh?'\nWhere: '+wh:'')+'\nDevice: '+fbDevice();
   AN('feedback-sent');if(navigator.share)navigator.share({title:'AI Caddie feedback',text:t+ctx}).then(function(){$('fbMsg').textContent='Thanks!'},function(){});else copy(t+ctx,'Copied: paste it into a message to the person who invited you.','fbMsg')};
+$('fbKind').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){var on=b.classList.contains('on');$('fbKind').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});if(!on)b.classList.add('on')}});
+(function(){var w=fbWhere();$('fbWhere').textContent=w?'Sent with: '+w+' · '+fbDevice()+' · version '+(document.documentElement.dataset.ver||''):'Sent with: '+fbDevice()+' · version '+(document.documentElement.dataset.ver||'')})();
 window.__welcome={st:function(){return st},build:build,save:save,show:show};
 function route(){var h=location.hash;canSave=G.storageOK();reload();edit=/^#(profile|advanced)/.test(h)&&!!prof;hist=[];
   var d=!edit&&!h?takeDraft():null;$('resume').hidden=!(d&&d.st&&d.cur&&d.cur!=='s-done'&&d.cur!=='s-welcome');$('resume').onclick=function(){st=d.st;edit=false;show(d.cur)};
