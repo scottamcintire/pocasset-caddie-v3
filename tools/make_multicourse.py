@@ -50,7 +50,30 @@ def js_str(s):
     return json.dumps(s, ensure_ascii=False)
 
 
+POCASSET_APP_JS = ('geo.js', 'green.js', 'flyover.js', 'caddie.js', 'pinsheet.js', 'advisor.js', 'advisor_config.js', 'v6ui.js')
+
+
+def overlay_pocasset_source(d):
+    """v6.3: the Pocasset course page and its app scripts come from THIS source tree (prototype/play_src/index.html, app/*.js),
+    laid over the published pilot copy (course data, pictures, greens and vendor files stay the published ones). The published
+    pilot page is the source page plus five Home Screen head lines (build_play.py publish recipe); they are re-added here, so a
+    source tree equal to the pilot's rebuilds the pilot byte-identically (checked by the gate's module/suite steps)."""
+    page = rd(os.path.join(ROOT, 'prototype', 'play_src', 'index.html'))
+    head = ('<link rel="apple-touch-icon" sizes="180x180" href="icons/pocasset-icon-180.png">\n'
+            '<link rel="icon" type="image/png" sizes="192x192" href="icons/pocasset-icon-192.png">\n'
+            '<link rel="manifest" href="manifest.webmanifest">\n'
+            '<meta name="apple-mobile-web-app-title" content="Pocasset Beta">\n'
+            '<meta name="application-name" content="Pocasset Beta">\n')
+    lines = page.split('\n')
+    if len(lines) < 8 or 'apple-touch-icon' in page:
+        sys.exit('overlay failed: unexpected prototype/play_src/index.html head')
+    wr(os.path.join(d, 'index.html'), '\n'.join(lines[:7]) + '\n' + head + '\n'.join(lines[7:]))
+    for f in POCASSET_APP_JS:
+        shutil.copy2(os.path.join(ROOT, 'app', f), os.path.join(d, f))
+
+
 def patch_pocasset(d, c, ver):
+    overlay_pocasset_source(d)
     p = os.path.join(d, 'index.html'); t = rd(p)
     t = resub1(t, r'data-ver="[^"]*"', 'data-ver="%s"' % ver, 'data-ver')
     t = sub1(t, 'href="icons/pocasset-icon-180.png"', 'href="../icons/aic-icon-180.png"', 'icon 180')
