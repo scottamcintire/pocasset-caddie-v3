@@ -1256,47 +1256,6 @@
     "coordinates": [
      [
       [
-       -70.612406,
-       41.685678
-      ],
-      [
-       -70.612351,
-       41.685638
-      ],
-      [
-       -70.612237,
-       41.685726
-      ],
-      [
-       -70.612292,
-       41.685766
-      ],
-      [
-       -70.612406,
-       41.685678
-      ]
-     ]
-    ]
-   },
-   "properties": {
-    "feature_id": "tee-osm-w1007824444",
-    "layer": "tee",
-    "holes": [
-     5
-    ],
-    "source": "osm",
-    "osm_id": "way/1007824444",
-    "osm_version": 1,
-    "verified": false
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Polygon",
-    "coordinates": [
-     [
-      [
        -70.61296,
        41.688652
       ],

@@ -48,6 +48,7 @@
   }
  ],
  "tee_sets_not_mapped": [],
+ "tee_positions": [],
  "counts": {
   "bunker": 6,
   "centerline": 1,
@@ -81,7 +82,7 @@
  ],
  "generated": {
   "by": "tools/pcv3.py standardize",
-  "on": "2026-11-16",
+  "on": "2026-12-20",
   "source_sha256": "8222dec0c585c2ae53f264b32ae64061338b2983a1bcf5fce692028b1228a304"
  }
 }
