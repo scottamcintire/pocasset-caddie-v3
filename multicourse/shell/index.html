@@ -71,6 +71,10 @@ function legacy(){try{return G&&G.falmouthProfile?G.falmouthProfile():null}catch
 function welcomed(){try{return !!localStorage.getItem('aic_welcomed_v1')}catch(e){return false}}
 function golferName(id){var g=G?G.list().filter(function(p){return p.id===id})[0]:null;return g?(g.golfer||'Golfer'):'another golfer'}
 function standalone(){return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))}
+/* in-app browsers that keep their own storage (pilot sprint 20 Dec 2026): Facebook, Instagram, Google app, LinkedIn, Snapchat,
+   WeChat, LINE, X. Mail and Messages open Safari; Gmail's viewer cannot be detected, so the general card below stays. */
+function inApp(){return /FBAN|FBAV|Instagram|GSA\/|LinkedInApp|Snapchat|MicroMessenger|Line\/|Twitter/.test(navigator.userAgent||'')}
+function inAppNote(){return inApp()?'<div class="warnc" id="inApp"><b>You opened AI Caddie inside another app.</b> Its browser keeps a separate copy and may forget your caddie. Use the app\'s menu (⋯ or share) › <b>Open in Safari</b> / <b>Open in browser</b>, then set up there.</div>':''}
 /* ---------- rounds: read from every course's own keys (never combined across golfers) */
 function summary(r,c){var n=c.holes,P=c.par,s=0,ps=0,k=0,pu=0,pk=0,fh=0,fr=0,hs=r.holes||[];
   for(var i=0;i<n;i++){var h=hs[i]||{};if(h.strokes!=null){s+=h.strokes;ps+=P[i];k++}if(h.putts!=null){pu+=h.putts;pk++}if(P[i]>3&&h.fairway){fr++;if(h.fairway==='hit')fh++}}
@@ -99,7 +103,7 @@ function bind(){app.querySelectorAll('[data-back]').forEach(function(b){b.onclic
 function btn(cls,attr,title,sub){return '<button class="btn '+cls+'" '+attr+'><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chev">›</span></button>'}
 function link(cls,href,title,sub){return '<a class="btn '+cls+'" href="'+href+'"><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chev">›</span></a>'}
 V.first=function(){
-  app.innerHTML=top(false)+'<h1>AI Caddie</h1><p>GPS yardages, hole flyovers, green maps and a caddie that knows your clubs, for Falmouth Osprey, Falmouth Talon and Pocasset.</p>'+
+  app.innerHTML=top(false)+'<h1>AI Caddie</h1>'+inAppNote()+'<p>GPS yardages, hole flyovers, green maps and a caddie that knows your clubs, for Falmouth Osprey, Falmouth Talon and Pocasset.</p>'+
     '<div class="warnc" id="noStore" hidden><b>This browser can\'t save.</b> Storage is blocked (some Private Browsing or privacy settings). You can still explore; to keep a caddie profile, open this link in a normal browser window.</div>'+
     link('pri','welcome.html#setup','Set up My Caddie','2–3 minutes · saved on this phone')+
     btn('', 'id="guest"','Explore as a guest','Look around without a profile')+

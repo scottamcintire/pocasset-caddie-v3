@@ -126,6 +126,7 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   let [c3,r]=await mk({ctx:{userAgent:devices['iPhone 13'].userAgent+' GSA/300.0'}});   // in-app browser: its own empty storage
   await r.goto(BASE);await W(400);h=await r.textContent('#app');
   ok('15 in-app browser (separate storage): explains why the caddie is missing, offers Open in Safari / caddie code',/Each browser keeps its own copy/.test(h)&&/Open in Safari/.test(h)&&/caddie code/.test(h),h.slice(0,400));
+  ok('15b detectable in-app browser (Google app): warning at the top to open in Safari before setting up',await r.isVisible('#inApp'));
   await r.goto('about:blank');await r.goto(code);await W(600);await r.goto(BASE);await W(400);
   const imp={home:(await r.textContent('#app')).slice(0,120),nine:await r.evaluate(()=>{const g=AIC_GOLFERS.get();return g&&g.clubs.find(c=>c.name==='9-Iron').full})};
   ok('16 caddie code link brings the same golfer into the other browser (same clubs and distances)',/Welcome back, Jo!/.test(imp.home)&&imp.nine===nine0,{imp,nine0});
