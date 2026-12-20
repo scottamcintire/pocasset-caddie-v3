@@ -403,8 +403,15 @@ function resolveView(n,r){
    positions. Live GPS only: once a view is showing, it is kept until the golfer is AUTO_HYST_YD past a boundary, so GPS jitter
    around 300 or 200 yd does not flip the picture (a simulated tap applies exactly). Zoom levels and framing unchanged. */
 var AUTO_TEE_YD=300,AUTO_APP_YD=200,AUTO_HYST_YD=10;
+/* v6.3 par 3s (sprint item #14, 20 Dec 2026): a par 3 kept the whole-hole Tee View wherever the golfer was, and the view
+   button offered "Fairway" (a frame meant for par 4/5 landing areas). Now: Tee View on the tee (unchanged) and until the
+   golfer is PAR3_OFF_TEE_YD closer than the selected tee's card yardage (so a forward tee is never read as 'off the tee'); after that the Approach view (with the existing edge-distance zoom) frames the
+   green. Live GPS keeps the same AUTO_HYST_YD hold. Par 4/5 rules above are unchanged. */
+var PAR3_OFF_TEE_YD=40;
+function par3View(n,c,cur){var L=+yardsCard(n)||course.pathLengthYd(n),lim=L-PAR3_OFF_TEE_YD;if(!(L>0))return 'tee';
+  if(cur==='approach')return c<lim+AUTO_HYST_YD?'approach':'tee';if(cur==='tee')return c<lim-AUTO_HYST_YD?'approach':'tee';return c<lim?'approach':'tee'}
 function autoViewFor(n,c,cur){
-  if(PARS[n-1]===3)return 'tee';
+  if(PARS[n-1]===3)return par3View(n,c,cur);
   var v=c>AUTO_TEE_YD?'tee':c>=AUTO_APP_YD?'mid':'approach',H=AUTO_HYST_YD;
   if(cur==='tee'&&v==='mid'&&c>AUTO_TEE_YD-H)v='tee';
   else if(cur==='mid'&&v==='tee'&&c<=AUTO_TEE_YD+H)v='mid';
@@ -628,10 +635,10 @@ $('mMe').onclick=function(){setTap('me')};
    render (syncViewButton), so automatic switches by simulation or live GPS update it at once. Green opens only by tapping. */
 var VIEW_NAMES={tee:'Tee View',mid:'Fairway',approach:'Approach',green:'Green',score:'Score'};
 function curView(){return S.tab==='green'?'green':S.tab!=='fly'?'score':S.view==='approach'?'approach':S.mid?'mid':'tee'}
-function nextViewName(){return {tee:'Fairway',mid:'Approach',approach:'Green',green:'Tee',score:'Tee'}[curView()]}
+function nextViewName(){var p3=PARS[hole()-1]===3;return {tee:p3?'Approach':'Fairway',mid:'Approach',approach:'Green',green:'Tee',score:'Tee'}[curView()]}   // v6.3: no Fairway on a par 3
 function syncViewButton(){var c=curView(),b=$('nextView'),nx=nextViewName();b.textContent=nx+' ↻';b.dataset.view=c;b.dataset.next=nx;b.setAttribute('aria-label','Now: '+VIEW_NAMES[c]+'. Tap for '+nx)}
 $('nextView').onclick=function(){var c=curView();S.viewManual=true;
-  if(c==='tee'){S.view='tee';S.mid=true;render()}else if(c==='mid'){S.view='approach';S.mid=false;render()}
+  if(c==='tee'&&PARS[hole()-1]===3){S.view='approach';S.mid=false;render()}else if(c==='tee'){S.view='tee';S.mid=true;render()}else if(c==='mid'){S.view='approach';S.mid=false;render()}
   else if(c==='approach')setTab('green');else{S.view='tee';S.mid=false;setTab('fly')}};
 
 // ---------- GPS (V2.3.1 behaviour via PCaddie.Gps)

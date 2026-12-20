@@ -141,6 +141,13 @@ def patch_falmouth(d, c, ver, data):
     t = resub1(t, r"\$\('brandSub'\)\.textContent='[^']*'\+\(C\.app_version\|\|'\?'\);",
                "$('brandSub').textContent=%s+' · beta · course v'+(C.app_version||'?');" % js_str(c['short']), 'brand subtitle')
     t = sub1(t, 'Rounds are saved on this phone only, separately from the Pocasset apps.', 'Rounds are saved on this phone only. All your rounds: AI Caddie home › Round History.', 'history note')
+    # v6.3 par 3s (sprint #14): same rule as the Pocasset source page (prototype/play_src/index.html par3View): Tee View on the
+    # tee and until the golfer is 40 yd along the hole, then Approach (which still needs the Approach picture to cover the
+    # golfer, else the wider picture is shown). Par 4/5 rules unchanged. The view button already skips Fairway (no mid picture).
+    t = sub1(t, "function autoViewFor(n,c,cur){\n  if(PARS[n-1]===3)return 'tee';",
+             "var PAR3_OFF_TEE_YD=40;\nfunction par3View(n,c,cur){var L=+yardsCard(n)||course.pathLengthYd(n),lim=L-PAR3_OFF_TEE_YD;if(!(L>0))return 'tee';\n"
+             "  if(cur==='approach')return c<lim+AUTO_HYST_YD?'approach':'tee';if(cur==='tee')return c<lim-AUTO_HYST_YD?'approach':'tee';return c<lim?'approach':'tee'}\n"
+             "function autoViewFor(n,c,cur){\n  if(PARS[n-1]===3)return par3View(n,c,cur);", 'par-3 view')
     if "profileMsg='Golfer profile saved on this phone.'" in t:   # the old Falmouth link import is handled by v6profile.js now
         t = sub1(t, "localStorage.setItem(PROFILE_KEY,JSON.stringify(p));profileMsg='Golfer profile saved on this phone.'", "profileMsg=''", 'old link import')
     wr(p, t)
