@@ -105,7 +105,11 @@ function oldAuto(par,c,cur){if(par===3)return 'tee';var v=c>300?'tee':c>=200?'mi
  const mk=(date,tee,sc,g)=>({date,tee,started:date+'T13:00:00Z',finished:date+'T17:00:00Z',golfer:g,holes:sc.map(s=>({strokes:s,putts:2}))});
  const R1=mk('2026-11-02','Green',Array(18).fill(5),'g_dana'),R2=Object.assign(mk('2026-11-20','Green',Array(18).fill(4),'g_dana'),{course:'pocasset'}),R3=mk('2026-11-25','White',Array(18).fill(6),'g_dana');
  const SIX={'pocasset_v6a:history':[R1,R2],'falmouth_beta_v1:history':[R3]};
- await p.goto(BASE);await seed(p,DANA,SIX);await p.goto(BASE+'#history');await W(400);
+ await p.goto(BASE);await seed(p,DANA,SIX);const snap=()=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/history|round$/.test(k)).sort().map(k=>k+'='+localStorage.getItem(k)).join('\n'));const s0=await snap();
+ for(const u of ['','#history','#stats','welcome.html#profile','osprey/?explore=1','talon/?explore=1','pocasset/?explore=1','osprey/','pocasset/']){await p.goto(BASE+u);await W(u.includes('/')?1100:300)}
+ await p.goto(BASE+'welcome.html#profile');await W(300);await p.click('.hub button[data-go="s-dist"]');await p.click('#distNext');await W(300);
+ ok('R1 saved rounds and score history byte-identical after opening home, history, statistics, every course (explore and play pages) and saving the profile',(await snap())===s0&&s0.includes('pocasset_v6a:history'),s0.slice(0,200));
+ await p.goto(BASE+'#history');await W(400);
  const chips=await p.$$eval('[data-f]',e=>e.map(x=>x.textContent));await p.click('[data-f="osprey"]');await W(300);const only=await p.$$eval('.rnd',e=>e.length);
  ok('F1 history: filter by course (All, Osprey, Pocasset)',J(chips)===J(['All courses','Osprey','Pocasset'])&&only===1,{chips,only});
  await p.click('[data-f=""]');await W(300);await p.click('.rnd >> nth=2');await W(300);await p.click('text=Edit round');await W(300);
