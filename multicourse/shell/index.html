@@ -43,6 +43,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;font-var
 .prog{height:8px;background:#1b3558;border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--green);width:0}
 .sheet{position:fixed;inset:0;background:rgba(3,9,18,.82);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--navy2);width:min(100%,560px);max-height:92svh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fchips button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700}.fchips button.on{background:var(--blue,#1f6fe0);border-color:var(--blue,#1f6fe0)}
+.ed input,.ed select,.ed textarea{font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt)}.ed td input{width:52px;padding:6px 4px;text-align:center}.ed label{display:block;margin-top:10px;font-size:13px;color:var(--mut)}.ed label input,.ed label select,.ed label textarea{display:block;width:100%;margin-top:4px}
 .sw{display:flex;justify-content:space-between;align-items:center;gap:10px}.sw input{width:26px;height:26px}
 .ver{font-size:11px;color:var(--mut);text-align:center;margin-top:24px}
 .ccard{margin-top:10px}.ccard .btn{margin-top:0}.offrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px 2px;font-size:13.5px;color:#c9d6ea;flex-wrap:wrap}.offrow .ob{border:1px solid #2f7a52;background:#0f3a24;color:#cfeedd;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;min-height:44px}.offrow .ob.done{background:none;border-color:var(--line);color:var(--mut)}.offrow .ok{color:#7be08f;font-weight:800}.offrow .bad{color:#ffb1a6}.offrow .prog{flex-basis:100%;margin-top:4px}.offrow .prog[hidden]{display:none}
@@ -155,14 +157,36 @@ function roundRow(x,idx){var s=x.sm,b=x.state==='completed'?'<span class="badge 
   return '<button class="rnd" data-r="'+idx+'"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(x.c.name)+'</b>'+b+'<div class="mut">'+esc(dstr(x.r.date))+' · '+esc(x.r.tee||'')+' tee</div></div>'+
     '<div style="text-align:right"><div class="sc">'+(s.strokes==null?'—':s.strokes)+'</div><div class="mut">'+(s.strokes==null?'no scores':rel(s.rel)+' · '+s.scored+'/'+s.holes+' holes')+'</div></div></div></button>'}
 var LIST=[];
-V.history=function(){AN('history-open');var p=me(),L=allRounds(),mine=L.filter(mineFilter),un=p?L.filter(function(x){return !x.r.golfer}):[];LIST=mine.concat(un);
-  var h=top(true)+'<h2>Round history</h2><p class="mut">'+(p?esc(p.golfer||'Golfer')+'\'s rounds on this phone, newest first.':'Rounds on this phone not linked to a golfer.')+'</p>';
+/* v6.3 history management (sprint item F): filter by course, open a round, edit its date/tee/note/scores, delete it with a
+   confirmation. A deleted round is MOVED to aic_deleted_rounds_v1 on this phone (written before it leaves the history), and
+   "Recently deleted" restores it. Nothing is erased without a second tap, and no automatic step ever deletes a round. */
+var TRASH='aic_deleted_rounds_v1';
+function trash(){var T=rd(TRASH);return Array.isArray(T)?T:[]}
+function findIn(H,r){var s=JSON.stringify(r);for(var i=0;i<H.length;i++)if(JSON.stringify(H[i])===s)return i;return -1}
+function delRound(x){var c=x.c,H=rd(c.prefix+'history');if(!Array.isArray(H))return false;var i=findIn(H,x.r);if(i<0)return false;
+  var T=trash();T.push({course:c.id,golfer:x.r.golfer||null,deleted:new Date().toISOString(),round:x.r});if(!wr(TRASH,T))return false;
+  H.splice(i,1);if(wr(c.prefix+'history',H))return true;T.pop();wr(TRASH,T);return false}
+function restoreRound(k){var T=trash(),e=T[k],c=e&&byId(e.course);if(!c)return false;var H=rd(c.prefix+'history');if(!Array.isArray(H))H=[];
+  H.push(e.round);if(!wr(c.prefix+'history',H))return false;T.splice(k,1);return wr(TRASH,T)}
+function saveEdit(x,upd){var c=x.c,H=rd(c.prefix+'history');if(!Array.isArray(H))return false;var i=findIn(H,x.r);if(i<0)return false;
+  var r=JSON.parse(JSON.stringify(H[i]));upd(r);r.edited=new Date().toISOString();H[i]=r;return wr(c.prefix+'history',H)}
+V.history=function(f){AN('history-open');var p=me(),L0=allRounds(),cs=COURSES.filter(function(c){return L0.some(function(x){return x.c.id===c.id&&(mineFilter(x)||(p&&!x.r.golfer))})}),
+  L=f&&byId(f)?L0.filter(function(x){return x.c.id===f}):L0,mine=L.filter(mineFilter),un=p?L.filter(function(x){return !x.r.golfer}):[];LIST=mine.concat(un);
+  var h=top(true)+'<h2>Round history</h2><p class="mut">'+(p?esc(p.golfer||'Golfer')+'\'s rounds on this phone, newest first.':'Rounds on this phone not linked to a golfer.')+' Tap a round to see, edit or delete it.</p>';
+  if(cs.length>1)h+='<div class="fchips" role="group" aria-label="Course">'+[['','All courses']].concat(cs.map(function(c){return [c.id,c.short||c.name]})).map(function(a){return '<button data-f="'+a[0]+'" class="'+((f||'')===a[0]?'on':'')+'">'+esc(a[1])+'</button>'}).join('')+'</div>';
   if(!mine.length)h+='<div class="card">No rounds yet. Start a round and keep score; finished rounds appear here.</div>';
   mine.forEach(function(x,i){h+=roundRow(x,i)});
   if(un.length){h+='<h3>Earlier rounds on this phone, not linked to a golfer ('+un.length+')</h3><p class="mut">Played before profiles were linked to rounds, or as a guest. They are not in your statistics.</p>'+
     '<button class="btn" id="claim"><span>These are my rounds<small>Add all '+un.length+' to '+esc(p.golfer||'my')+' history</small></span></button>';
     un.forEach(function(x,i){h+=roundRow(x,mine.length+i)})}
   app.innerHTML=h;bind();
+  var T=trash().map(function(e,k){return {e:e,k:k}}).filter(function(o){return p?o.e.golfer===p.id||!o.e.golfer:!o.e.golfer});
+  if(T.length){var tl='<h3>Recently deleted ('+T.length+')</h3><p class="mut">Kept on this phone so you can bring them back.</p>';
+    T.slice().reverse().forEach(function(o){var c=byId(o.e.course);if(!c)return;var s=summary(o.e.round,c);tl+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+esc(c.name)+'</b><br><span class="mut">'+esc(dstr(o.e.round.date))+' · '+(s.strokes==null?'no scores':s.strokes+' ('+rel(s.rel)+')')+'</span></span><button class="btn" style="width:auto;margin:0;padding:10px 14px" data-restore="'+o.k+'"><span>Restore</span></button></div>'});
+    app.insertAdjacentHTML('beforeend',tl)}
+  app.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){go('history'+(b.dataset.f?'/'+b.dataset.f:''))}});
+  app.querySelectorAll('[data-restore]').forEach(function(b){b.onclick=function(){if(restoreRound(+b.dataset.restore)){AN('round-restore');route()}else alert('Could not restore that round (phone storage full or blocked). Nothing was changed.')}});
+  bind();
   app.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){openRound(LIST[+b.dataset.r])}});
   var cl=document.getElementById('claim');if(cl){var arm=0;cl.onclick=function(){if(Date.now()-arm>4000){arm=Date.now();cl.querySelector('small').textContent='Tap again to confirm';return}claim(p);AN('rounds-claim');route()}}};
 function claim(p){COURSES.forEach(function(c){var H=rd(c.prefix+'history'),ch=false;if(Array.isArray(H)){H.forEach(function(r){if(r&&!r.golfer){r.golfer=p.id;r.course=r.course||c.id;ch=true}});if(ch)wr(c.prefix+'history',H)}
@@ -176,8 +200,25 @@ function openRound(x){var c=x.c,r=x.r,s=x.sm,P=c.par,rows='',sub=function(a,b){v
     '<div class="stat"><strong>'+(s.putts==null?'—':s.putts)+'</strong><span>Putts</span></div><div class="stat"><strong>'+(s.fwRec?s.fwHit+'/'+s.fwRec:'—')+'</strong><span>Fairways</span></div></div>'+
     '<table><thead><tr><th class="l">Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>FW</th></tr></thead><tbody>'+rows+'<tr class="sum"><td class="l">Total</td><td>'+s.parTotal+'</td><td>'+(s.strokes==null?'—':s.strokes)+'</td><td>'+(s.putts==null?'—':s.putts)+'</td><td></td></tr></tbody></table>'+
     (r.note?'<p class="mut">Note: '+esc(r.note)+'</p>':'')+'</div>';
-  var d=sheet('','',x.live?[['Resume this round','pri',function(){location.href=c.folder+'/?resume=1'}],['Close','ghost',null]]:[['Close','',null]]);
+  if(r.edited)h=h.replace('</p>',' · edited '+esc(dstr(r.edited.slice(0,10)))+'</p>');
+  var d=sheet('','',x.live?[['Resume this round','pri',function(){location.href=c.folder+'/?resume=1'}],['Close','ghost',null]]:
+    [['Edit round','',function(){editRound(x)}],['Delete round','ghost',function(){confirmDelete(x)}],['Close','',null]]);
   d.firstChild.removeChild(d.firstChild.children[0]);d.firstChild.removeChild(d.firstChild.children[0]);d.firstChild.insertAdjacentHTML('afterbegin',h)}
+function confirmDelete(x){var s=x.sm;sheet('Delete this round?',x.c.name+' · '+dstr(x.r.date)+' · '+(s.strokes==null?'no scores':s.strokes+' ('+rel(s.rel)+')')+
+  '. It leaves your history and statistics. You can bring it back from Round History › Recently deleted.',
+  [['Delete round','pri',function(){if(delRound(x)){AN('round-delete');route()}else alert('Could not delete that round (phone storage full or blocked). Nothing was changed.')}],['Keep it','ghost',null]])}
+function editRound(x){var c=x.c,r=x.r,tees=(c.tees||[]).slice();if(r.tee&&tees.indexOf(r.tee)<0)tees.unshift(r.tee);var rows='';
+  for(var i=0;i<c.holes;i++){var hh=r.holes[i]||{};rows+='<tr><td class="l">'+(i+1)+'</td><td>'+c.par[i]+'</td><td><input inputmode="numeric" data-h="'+i+'" data-k="strokes" value="'+(hh.strokes==null?'':hh.strokes)+'" aria-label="Hole '+(i+1)+' score"></td><td><input inputmode="numeric" data-h="'+i+'" data-k="putts" value="'+(hh.putts==null?'':hh.putts)+'" aria-label="Hole '+(i+1)+' putts"></td></tr>'}
+  var d=sheet('Edit round · '+c.name,'Change what was recorded wrongly. Empty = not recorded.',[['Save changes','pri',null],['Cancel','ghost',null]]),b=d.firstChild;
+  b.children[1].insertAdjacentHTML('afterend','<div class="ed"><label>Date<input type="date" id="eDate" value="'+esc(r.date||'')+'"></label><label>Tee<select id="eTee">'+tees.map(function(t){return '<option'+(t===r.tee?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></label>'+
+    '<label>Note<textarea id="eNote" rows="2">'+esc(r.note||'')+'</textarea></label><table><thead><tr><th class="l">Hole</th><th>Par</th><th>Score</th><th>Putts</th></tr></thead><tbody>'+rows+'</tbody></table><p class="mut" id="eErr"></p></div>');
+  var save=b.querySelector('.btn.pri');save.onclick=function(){var bad=[],vals=[];b.querySelectorAll('td input').forEach(function(inp){var v=inp.value.trim(),n=+v;
+      if(v!==''&&!(n===Math.floor(n)&&n>=(inp.dataset.k==='strokes'?1:0)&&n<=20))bad.push('hole '+(+inp.dataset.h+1));vals.push([+inp.dataset.h,inp.dataset.k,v===''?null:n])});
+    if(bad.length){document.getElementById('eErr').textContent='Check '+bad.join(', ')+' (whole numbers, score 1–20).';return}
+    var dt=document.getElementById('eDate').value,te=document.getElementById('eTee').value,no=document.getElementById('eNote').value.trim();
+    if(saveEdit(x,function(z){if(/^\d{4}-\d{2}-\d{2}$/.test(dt))z.date=dt;if(te)z.tee=te;if(no)z.note=no;else delete z.note;z.holes=z.holes||[];
+        vals.forEach(function(v){var hh=z.holes[v[0]]=z.holes[v[0]]||{};if(v[2]==null)delete hh[v[1]];else hh[v[1]]=v[2]})})){AN('round-edit');d.remove();route()}
+    else document.getElementById('eErr').textContent='Could not save (phone storage full or blocked, or the round changed). Nothing was changed.'}}
 V.stats=function(){AN('stats-open');var p=me(),L=allRounds().filter(mineFilter),done=L.filter(function(x){return x.state==='completed'}),part=L.filter(function(x){return x.state==='partial'}).length;
   var h=top(true)+'<h2>My statistics</h2><p class="mut">'+(p?esc(p.golfer||'Golfer')+' · ':'Not linked to a golfer · ')+'completed rounds on this phone. 9- and 18-hole rounds are kept apart; no handicap is calculated.</p>';
   if(!done.length)h+='<div class="card">No completed rounds yet. Finish a round (score every hole) and your statistics appear here.</div>';
@@ -242,7 +283,7 @@ function openMenu(){var p=me(),A=window.AICaddieAnalytics,ex=A&&A.excluded&&A.ex
   var g=b.querySelector('#gcx');g.onchange=function(){try{A.setExcluded(g.checked)}catch(e){}}}
 route();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}catch(e){}
-window.__home={allRounds:allRounds,summary:summary,endRound:endRound,claim:claim,route:route,download:download,offState:offState};
+window.__home={delRound:delRound,restoreRound:restoreRound,saveEdit:saveEdit,trash:trash,allRounds:allRounds,summary:summary,endRound:endRound,claim:claim,route:route,download:download,offState:offState};
 })();
 </script>
 </body>

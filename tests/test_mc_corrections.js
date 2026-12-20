@@ -41,8 +41,9 @@ const LEG={schema:'ai-caddie-platform/golfer-profile@1',golfer:'me',distances_ar
     ok(dev+' 9 '+f+': one club\'s details at a time; tapping the other club replaces them',one.length>0&&one.every(([h,a1,a2])=>a1.length===1&&a2.length===1&&a1[0]!==a2[0]),one)}
   // name the legacy W club without losing its distance
   await p.goto(BASE+'welcome.html#profile');await W(400);const hub=await p.textContent('#hBagList');
-  ok(dev+' 10 My caddie bag list: each club with its distance; W shown as "W (wedge)" (v6.2: owner 19 Dec 2026, W is her pitching wedge)',/W \(wedge\)110 yd/.test(hub)&&/Driver220–230 yd/.test(hub),hub);
-  await p.click('.hub button[data-go="s-dist"]');await p.selectOption('select.ren','50° Wedge');await p.click('#distNext');await W(300);
+  ok(dev+' 10 My caddie bag list: each club with its distance; W shown exactly as the golfer named it, "W" (v6.3: owner sprint 20 Dec 2026 item D, golfer-defined names; replaces the v6.2 "W (wedge)" label)',/W110 yd/.test(hub)&&!/PW|W \(wedge\)/.test(hub)&&/Driver220–230 yd/.test(hub),hub);
+  await p.click('.hub button[data-go="s-dist"]');await p.click('button.ed[data-ren="W"]');await p.fill('.nm input','50° Wedge');await p.press('.nm input','Enter');await W(200);   // v6.3: rename button (the v6.2 "What is this club?" select is gone)
+await p.click('#distNext');await W(300);
   const cl=await p.evaluate(()=>AIC_GOLFERS.get().clubs.map(c=>c.name+':'+JSON.stringify(c.full)));
   ok(dev+' 11 renaming W to 50° Wedge keeps 110 yd and the other 10 clubs',cl.includes('50° Wedge:110')&&!cl.some(x=>/^W:/.test(x))&&cl.length===11,cl);
   if(dev==='iPhone SE'){await p.goto(BASE+'talon/?explore=1');await W(1500);await p.click('#advBar').catch(()=>{});await W(300);await p.screenshot({path:'/tmp/mc_talon_se.png'})}

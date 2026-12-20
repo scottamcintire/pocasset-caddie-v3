@@ -90,7 +90,9 @@
     'onboard-save-fail', 'profile-advanced',
     /* multi-course pilot (13 Dec): home screen, course choice (pick-start-<id> / pick-explore-<id>, ids from courses.js),
        resume, exploration, history, statistics, offline preparation, linking older rounds, ending a round from home */
-    'round-resume', 'explore-start', 'history-open', 'stats-open', 'offline-prepare', 'offline-ready', 'rounds-claim', 'home-round-end'],
+    'round-resume', 'explore-start', 'history-open', 'stats-open', 'offline-prepare', 'offline-ready', 'rounds-claim', 'home-round-end',
+    /* v6.3 sprint (20 Dec): round history management and golfer-named clubs (names only; no club name or score is sent) */
+    'round-edit', 'round-delete', 'round-restore', 'club-custom-add', 'club-rename'],
     ERRORS = ['load-fail', 'gps-denied', 'gps-timeout', 'hole-retry', 'storage-full', 'script'];
   /* Return visits without cookies or ids: the device keeps only the date of its last visit ('aic_seen_v1', shared by every
      course app on this origin). First visit, a visit on a later day, and whether a golfer profile is active (no content). */
