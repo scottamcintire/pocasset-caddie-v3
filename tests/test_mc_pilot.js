@@ -48,7 +48,7 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   await p.goto(BASE+'?fbclid=IwAR0abc&utm_source=messages');await W(500);
   const first=await p.textContent('#app');
   ok('1 shared link with tracking parameters (Messages/Facebook/email) opens the first-visit screen',/Set up My Caddie/.test(first)&&/Explore as a guest/.test(first),first.slice(0,200));
-  ok('2 first screen explains the purpose (GPS yardages, green maps, a caddie that knows your clubs, the three courses) and setup time',/GPS yardages/.test(first)&&/knows your clubs/.test(first)&&/Osprey/.test(first)&&/Talon/.test(first)&&/Pocasset/.test(first)&&/2–3 minutes/.test(first));
+  ok('2 first screen explains the purpose (GPS yardages, green maps, a caddie that knows your clubs, the three courses) and setup time',/personal caddie/.test(first)&&/your own distances/.test(first)&&/course management/.test(first)&&/never played/.test(first)&&/Osprey/.test(first)&&/Talon/.test(first)&&/Pocasset/.test(first)&&/2–3 minutes/.test(first));
   const t0=Date.now();taps=0;await tap(p,'text=Set up My Caddie');await W(400);
   await onboard(p,JO);
   await tap(p,'#s-done a.btn[href="index.html"]');await W(400);
@@ -206,5 +206,23 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
     await o.goto(BASE);await W(300);await o.goto(BASE+'welcome.html#setup');await W(400);
     {const v32=[await vis(),await o.evaluate(()=>__welcome.st().bag.length)];ok('32 #36 "Set up My Caddie" after finishing starts a new, empty setup (no stale draft)',v32[0]==='s-me'&&v32[1]===0,v32)}
     await co.close()}
+  // 6.3.0-rc.4 (owner 21 Dec): consumer course choice, offline in the menu, one-time accuracy sentence, course information
+  { const S3=seed();const [cr,r4]=await mk();await r4.addInitScript(`(${(s=>{if(!localStorage.getItem('aic_golfers_v1'))for(const k in s)localStorage.setItem(k,s[k])}).toString()})(${JSON.stringify(S3)})`);
+    const NOTE='Course maps and yardages are approximate and may not reflect recent course changes.';
+    await r4.goto(BASE);await W(400);const h1=await r4.textContent('#app');await r4.reload();await W(400);const h2=await r4.textContent('#app');
+    ok('33 accuracy sentence shown once on home to a golfer who has not seen it, then never again',h1.includes(NOTE)&&!h2.includes(NOTE));
+    ok('34 home has no offline downloads, sizes or storage messages',!/Offline play|MB|Not downloaded|Checking offline/.test(h2)&&(await r4.locator('[data-off]').count())===0,h2.slice(0,400));
+    await r4.click('text=Start a Round');await W(300);const pk=await r4.textContent('#app'),cards=await r4.locator('[data-c]').allInnerTexts();
+    ok('35 course choice: "Choose your course." and three cards with name and holes only (no beta, warnings, provisional, downloads)',/Choose your course\./.test(pk)&&cards.length===3&&/Falmouth Osprey[\s\S]*18 holes/.test(cards[0])&&/Falmouth Talon[\s\S]*9 holes/.test(cards[1])&&/Pocasset Golf Club[\s\S]*18 holes/.test(cards[2])&&!/beta|⚠|provisional|unverified|not mapped|MB|offline/i.test(pk),[pk.slice(0,300)]);
+    await r4.goto(BASE);await W(300);await r4.click('[data-menu]');await W(200);await r4.click('text=Offline courses');await W(500);const off=await r4.textContent('#app');
+    ok('36 Menu › Offline courses: owner wording, each course with size and status',/Playing somewhere with limited cell service\?/.test(off)&&(await r4.locator('[data-off]').count())===3,off.slice(0,300));
+    await r4.goto(BASE);await W(300);await r4.click('[data-menu]');await W(200);await r4.click('text=Course information');await W(300);const inf=await r4.textContent('#app');
+    ok('37 Menu › Course information: the accuracy sentence, per-course limitations (e.g. Talon hole 8 tee) and attribution',inf.includes(NOTE)&&/Hole 8/.test(inf)&&/OpenStreetMap/.test(inf),inf.slice(0,300));
+    await cr.close();
+    const [cn2,n2]=await mk();await n2.goto(BASE+'welcome.html#setup');await W(300);await n2.fill('#name','Ann');await n2.click('#meNext');for(const c of ['Driver','7-Iron','PW'])await n2.click('#bag .chip[data-c="'+c+'"]');
+    await n2.click('#bagNext');await n2.click('#distNext');await n2.click('#strat .opt[data-v="balanced"]');await n2.click('#prefNext');await W(300);
+    const dn=await n2.textContent('#s-done');await n2.goto(BASE);await W(400);
+    ok('38 new golfer sees the sentence once at the end of setup, not again on home',dn.includes(NOTE)&&!(await n2.textContent('#app')).includes(NOTE));
+    await cn2.close()}
   ok('27 no page errors',errs.length===0,errs.slice(0,5));
   console.log(`\n${n-fails}/${n} passed`);await b.close();srv.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});

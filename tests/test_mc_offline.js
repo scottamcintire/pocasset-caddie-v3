@@ -7,10 +7,11 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
 let fails=0,n=0;const ok=(name,pass,d)=>{n++;if(!pass)fails++;console.log((pass?'PASS ':'FAIL ')+name+(pass?'':' '+JSON.stringify(d).slice(0,500)))};const W=ms=>new Promise(r=>setTimeout(r,ms));
 const G={schema:'ai-caddie-platform/golfer-profile@1',id:'g1',golfer:'Pat',answers:2,updated:'2026-12-13T10:00:00Z',strategy:'balanced',tendencies:{miss:['notsure']},clubs:[['Driver',230],['5-Wood',200],['6-Iron',160],['8-Iron',140],['PW',110],['56° Wedge',80]].map(([name,full])=>({name,full}))};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const st=id=>p.textContent('[data-off="'+id+'"] [data-st]');
-  await p.goto(BASE);await p.evaluate(g=>{localStorage.setItem('aic_golfers_v1',JSON.stringify({schema:'ai-caddie-platform/golfer-store@1',active:g.id,golfers:{[g.id]:g}}))},G);
+  await p.goto(BASE+'#offline');await p.evaluate(g=>{   // 6.3.0-rc.4: downloads live in Menu › Offline courses (owner 21 Dec)
+localStorage.setItem('aic_golfers_v1',JSON.stringify({schema:'ai-caddie-platform/golfer-store@1',active:g.id,golfers:{[g.id]:g}}))},G);
   await p.evaluate(()=>navigator.serviceWorker.register('sw.js'));await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await W(1200);
   const s0=await p.locator('[data-off]').allInnerTexts();
-  ok('1 home lists every course as "Not downloaded" with a size before downloading',s0.length===3&&s0.every(x=>/Not downloaded[\s\S]*Download for offline play · \d+ MB/.test(x)),s0);
+  ok('1 Offline courses lists every course as "Not downloaded" with a size before downloading',s0.length===3&&s0.every(x=>/Not downloaded[\s\S]*Download for offline play · \d+ MB/.test(x)),s0);
   await p.evaluate(async(CP)=>{const c=await caches.open(CP+'osprey-000000000000');await c.put('osprey/index.html',new Response('old'))},CP);await p.reload();await W(1200);
   ok('2 an older offline copy shows "Update available (the older offline copy still works)"',/Update available/.test(await st('osprey')),await st('osprey'));
   await ctx.route(/pocasset\/img\/hole0[1-3]_tee\.jpg/,r=>r.abort());

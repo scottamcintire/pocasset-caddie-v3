@@ -14,7 +14,8 @@ const LEG={schema:'ai-caddie-platform/golfer-profile@1',golfer:'me',distances_ar
   const t=await p.textContent('#app');
   ok(dev+' 1 first screen offers "Use my earlier caddie" (11 clubs) and explains other apps/browsers',/Use my earlier caddie[\s\S]*11 clubs/.test(t)&&/Open in Safari/.test(t),t.slice(0,300));
   await p.click('#useOld');await W(400);
-  ok(dev+' 2 one tap: home says Welcome back, Me! and shows offline downloads per course with size',/Welcome back, Me!/.test(await p.textContent('#app'))&&(await p.locator('[data-off] [data-dl]').allInnerTexts()).filter(x=>/Download for offline play · \d+ MB/.test(x)).length===3);
+  const wb=/Welcome back, Me!/.test(await p.textContent('#app'));await p.goto(BASE+'#offline');await W(500);   // 6.3.0-rc.4: downloads moved from home to Menu › Offline courses (owner 21 Dec)
+  ok(dev+' 2 one tap: home says Welcome back, Me!; Offline courses lists downloads per course with size',wb&&(await p.locator('[data-off] [data-dl]').allInnerTexts()).filter(x=>/Download for offline play · \d+ MB/.test(x)).length===3);await p.goto(BASE);await W(400);
   ok(dev+' 3 legacy profile kept unchanged (never overwritten)',JSON.stringify(JSON.parse(await p.evaluate(()=>localStorage.getItem('aic_profile_v1'))))===JSON.stringify(LEG));
   const cfgs={};
   for(const f of ['osprey','talon','pocasset']){for(const mode of ['?explore=1','?start=1']){await p.goto(BASE+f+'/'+mode);await W(1100);if(mode==='?start=1'&&await p.isVisible('#teeGo'))await p.click('#teeGo');await W(300);

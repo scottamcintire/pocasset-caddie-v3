@@ -135,6 +135,7 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
   <section id="s-done" data-step="5" hidden>
     <h1>You're set</h1>
     <p id="doneTxt"></p>
+    <p class="mut" style="font-size:14px">Course maps and yardages are approximate and may not reflect recent course changes.</p>
     <div class="card mut" id="doneSaved">✓ Saved on this device. You won't need to set up again here. Change it any time: Menu › My caddie.</div>
     <div class="warn" id="doneFail" hidden><b>Couldn't save on this device</b> (storage blocked or Private Browsing). Your answers are kept on this screen: copy your code now and paste it later in a normal browser window or the Home Screen app.<button class="btn" id="failCopy">Copy my caddie code</button></div>
     <div class="grow"></div>
@@ -305,7 +306,7 @@ function drawPref(){clubChips('fav','fav','avoid');clubChips('avoid','avoid','fa
   $('band').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){st.band=b.dataset.v||null;drawPref();saveDraft()}});
   $('prefNext').textContent=edit?'Save playing style':'Save my caddie'}
 $('prefNext').onclick=function(){AN(edit?'profile-edit':'onboard-style');if(edit)save(true);else finish()};
-function finish(){var r=save(false);if(r!=='ok'){AN('onboard-save-fail');$('doneSaved').hidden=true;$('doneFail').hidden=false}else{AN('onboard-done');$('doneSaved').hidden=false;$('doneFail').hidden=true;try{sessionStorage.removeItem(DRAFT)}catch(e){}}
+function finish(){try{localStorage.setItem('aic_maps_note_v1','1')}catch(e){}var r=save(false);if(r!=='ok'){AN('onboard-save-fail');$('doneSaved').hidden=true;$('doneFail').hidden=false}else{AN('onboard-done');$('doneSaved').hidden=false;$('doneFail').hidden=true;try{sessionStorage.removeItem(DRAFT)}catch(e){}}
   var n=st.bag.filter(function(c){return !st.conf[c]}).length;$('doneTxt').textContent=(st.name?st.name+', ':'')+st.bag.length+' clubs, driver '+val('Driver')+' yd'+(n?' ('+n+' estimated: confirm or adjust them any time)':'')+'. The caddie now suggests clubs from your own numbers.';show('s-done')}
 function fmtW(v){return v==null?'':Array.isArray(v)?v[0]+'–'+v[1]:v}
 function drawAdv(){$('ct').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st.ct);b.onclick=function(){st.ct=b.dataset.v;drawAdv()}});$('layOver').value=st.layOver;

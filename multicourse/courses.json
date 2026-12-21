@@ -5,7 +5,7 @@
    "prefix": "falmouth_beta_v1:", "profile_course": "falmouth", "analytics": "aic-osprey", "start": "#roundBtn", "data_version": "v0.13.0"},
   {"id": "talon", "name": "Falmouth Talon", "short": "Talon", "club": "Falmouth Country Club", "folder": "talon", "family": "v3-falmouth",
    "prefix": "talon_beta_v1:", "profile_course": "talon", "analytics": "aic-talon", "start": "#roundBtn", "data_version": "v0.4.0"},
-  {"id": "pocasset", "name": "Pocasset", "short": "Pocasset", "club": "Pocasset Golf Club", "folder": "pocasset", "family": "v3-pocasset-v6",
+  {"id": "pocasset", "name": "Pocasset Golf Club", "short": "Pocasset", "club": "Pocasset Golf Club", "folder": "pocasset", "family": "v3-pocasset-v6",
    "prefix": "pocasset_v6a:", "profile_course": "pocasset", "analytics": "aic-pocasset", "start": "auto", "data_version": "v6.0.0-pilot.2"}
  ]
 }
