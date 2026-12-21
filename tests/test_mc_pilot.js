@@ -183,5 +183,28 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
     ok('25b profile migration of a pilot.4-era golfer: only the v6.2 migration flag is added; clubs, distances, preferences and rounds unchanged',
       JSON.stringify(diff)==='["migrations"]'&&JSON.stringify(g2.migrations)==='["v6.2-repair"]'&&Object.keys(S1).filter(k=>k!=='aic_golfers_v1'&&A1[k]!==S1[k]).length===0,{diff,g2:g2.migrations});
     await cm.close()}
+  // #36 (21 Dec 2026, owner iPhone, Safari): onboarding restarted from the first question after club selection and
+  // customisation. Cause: any reload or back-forward restore of welcome.html#setup ran route() -> st=fresh(). Phone already
+  // has a golfer and rounds (must stay byte-identical).
+  { const S2=seed();const [co,o]=await mk();await o.addInitScript(`(${(s=>{if(!localStorage.getItem('aic_golfers_v1'))for(const k in s)localStorage.setItem(k,s[k])}).toString()})(${JSON.stringify(S2)})`);
+    await o.goto(BASE+'welcome.html#setup');await W(400);await o.fill('#name','Lee');await o.click('#meNext');
+    for(const c of ['Driver','7-Iron','9-Iron','PW'])await o.click('#bag .chip[data-c="'+c+'"]');
+    await o.fill('#cName','Chipper');await o.click('#cAdd');await W(100);
+    const vis=async()=>o.evaluate(()=>[...document.querySelectorAll('section')].filter(s=>!s.hidden).map(s=>s.id).join());
+    await o.reload();await W(500);
+    ok('28 #36 reload on the bag screen (iOS tab reload) keeps the screen, the chosen clubs and the custom club',await vis()==='s-bag'&&await o.evaluate(()=>__welcome.st().bag.join())==='Driver,7-Iron,9-Iron,PW,Chipper',[await vis(),await o.evaluate(()=>__welcome.st().bag)]);
+    await o.click('#bagNext');await W(200);await o.click('#dist button[data-c="Driver"][data-d="5"]');
+    const drv=await o.evaluate(()=>__welcome.st().dist.Driver);
+    await o.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await W(200);
+    ok('29 #36 back-forward cache restore on the distances screen keeps it (no restart)',await vis()==='s-dist'&&await o.evaluate(()=>__welcome.st().dist.Driver)===drv,await vis());
+    await o.goto(BASE);await W(300);await o.goBack();await W(600);
+    ok('30 #36 leaving to home and coming back with Back continues on the distances screen with the same answers',await vis()==='s-dist'&&await o.evaluate(()=>__welcome.st().bag.length)===5&&await o.evaluate(()=>__welcome.st().dist.Driver)===drv,await vis());
+    await o.click('#distNext');await W(200);await o.click('#strat .opt[data-v="balanced"]');await o.click('#prefNext');await W(400);
+    const A2=await ALL(o),gs=JSON.parse(A2.aic_golfers_v1).golfers,lee=Object.values(gs).find(g=>g.golfer==='Lee');
+    ok('31 #36 onboarding completes after the interruptions: Lee saved with Chipper; Kim\'s profile and every round byte-identical',
+      !!lee&&lee.clubs.some(c=>c.name==='Chipper')&&JSON.stringify(gs.g_kim)===JSON.stringify(JSON.parse(S2.aic_golfers_v1).golfers.g_kim)&&Object.keys(S2).filter(k=>k!=='aic_golfers_v1'&&A2[k]!==S2[k]).length===0,lee&&lee.clubs.map(c=>c.name));
+    await o.goto(BASE);await W(300);await o.goto(BASE+'welcome.html#setup');await W(400);
+    {const v32=[await vis(),await o.evaluate(()=>__welcome.st().bag.length)];ok('32 #36 "Set up My Caddie" after finishing starts a new, empty setup (no stale draft)',v32[0]==='s-me'&&v32[1]===0,v32)}
+    await co.close()}
   ok('27 no page errors',errs.length===0,errs.slice(0,5));
   console.log(`\n${n-fails}/${n} passed`);await b.close();srv.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(2)});
