@@ -68,7 +68,7 @@ const moveMe=(pg,uv)=>pg.evaluate(p=>{const P=__play,S=P.S,hd=P.HD[2];document.g
   if(exp.sNote)ok(name+': Play Smart cites your stated preference',exp.sNote.test(r.smart.note),r.smart.note);
   if(exp.aNote)ok(name+': Attack cites your rule',exp.aNote.test(r.attack.note),r.attack.note);
   if(exp.same)ok(name+': same club not forced into a second card',/No meaningfully different option/.test(r.singleNote),r.singleNote);
-  ok(name+': labelled not-confirmed carry, estimates, hazards unverified',/not confirmed carry/.test(r.body)&&/estimate/.test(r.body)&&(/approximate/.test(r.body)||/No mapped hazard/.test(r.body)),r.body.slice(-300));
+  ok(name+': labelled not-confirmed carry, estimates, hazards unverified',/not confirmed carry/.test(r.body)&&/estimate/.test(r.body)&&(/not verified/.test(r.body)||/No mapped hazard/.test(r.body)),r.body.slice(-300));
   ok(name+': target = centre (no pin today), matches header',new RegExp('TO GREEN CENTRE '+r.center+' YD \\(NO PIN TODAY\\)').test(r.tgt),r.tgt);
   ok(name+': no "carry"/"safe" claims',!/carries|(?<!un)safe\b|will clear/i.test(JSON.stringify([r.attack.note,r.smart&&r.smart.note,r.singleNote])));
   if(prev)ok(name+': recommendation updated from previous position',JSON.stringify([r.attack,r.smart,r.center])!==prev);prev=JSON.stringify([r.attack,r.smart,r.center]);

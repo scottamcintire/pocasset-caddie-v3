@@ -175,7 +175,7 @@ main{min-height:calc(100svh - 260px)}
     <div class="nofly" id="noFly" hidden></div>
     <div class="panel">
       <div class="status" id="gpsStatus">GPS off.</div>
-      <details class="hzbox" id="hzBox"><summary id="hzSum">Hazard yardages</summary><div class="list" id="haz"></div><p class="fine" id="hzNote">Hazard distances are approximate. Some bunkers were rebuilt in spring 2026 and may differ from the map. Treat front and carry as estimates.</p></details>
+      <details class="hzbox" id="hzBox"><summary id="hzSum">Hazard yardages</summary><div class="list" id="haz"></div><p class="fine" id="hzNote">Hazard outlines are <b>unverified</b> (mapped before the spring 2026 bunker rebuild; some ponds traced from 2021 lidar). Treat front and carry as estimates.</p></details>
       <button class="btn2 simbtn" id="simBtn" aria-expanded="false" aria-controls="simBox" hidden>SIMULATE ▸</button>
       <div id="simBox"><h3 style="margin-top:16px">Simulate a position</h3>
       <div class="chips" id="presets"></div>
@@ -496,7 +496,7 @@ function renderAdvisor(n,hd,r){
   var a=PAdvisor.recommend({hole:hd.hole,me:me,targetUV:tuv,targetYd:pinOK?r.flag:r.center,targetKind:pinOK?'flag':'centre',centreYd:r.center,par:PARS[n-1],
     teeUVs:hd.tees.map(function(t){return t.uv}),cfg:cfgN,posText:PFly.posText,strategy:hs});
   S.adv=a;$('advBar').setAttribute('aria-expanded',String(S.advOpen));$('advChev').textContent=S.advOpen?'▾':'▴';$('advBody').hidden=!S.advOpen;   // the panel opens upward
-  var lim='Typical playing yards, not confirmed carry; remaining yards are estimates along the playing line. '+(a.hazardCount?'Hazard distances are approximate: never treat a shot as safe.':'No mapped hazard in range; the hazard map for this hole is incomplete.');
+  var lim='Typical playing yards, not confirmed carry; remaining yards are estimates along the playing line. '+(a.hazardCount?'Hazard positions are not verified — never treat a shot as safe.':'No mapped hazard in range; the hazard map for this hole is incomplete.');
   function remTxt(c){if(c.remaining==null)return '<br>';var lo=Math.min(c.remLo,c.remHi),hi=Math.max(c.remLo,c.remHi),main=c.past?'≈'+c.remaining+' yd past':'≈'+c.remaining+' yd left',
       spread=c.remLo===c.remHi?'':c.overHi&&c.shortLo?'range: from '+c.remLo+' yd short to '+c.remHi+' yd past':c.overHi?'range: '+c.remLo+'–'+c.remHi+' yd past':lo===hi?'':'range: '+lo+'–'+hi+' yd left';
     return '<div class="rem"><strong>'+main+'</strong><span>'+(spread?spread+' · ':'')+'estimate</span></div>'}
@@ -909,7 +909,7 @@ function render(){
   syncViewButton();   // v5.14.0: last, after every automatic or manual view change
 }
 if(HASPINS)$('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
- 'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>, except the left fairway bunker on Hole 8 (GPS survey on the course, 22 Dec 2026, about ±3 m); the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
+ 'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  '<b>Green Slope view (experimental):</b> slope % is derived from the green-reading contours calibrated with 2021 USGS lidar, not surveyed. Resolution is about 1 m, a spot near a threshold may show the neighbouring colour, and the outer edges are partly estimated. Lower confidence on Holes 2, 4, 6, 10 and 15 (weaker calibration). The Elevation view is the approved map. '+
  (HASIND?'<b>INDEPENDENT GREEN (experimental):</b> made by the AI Caddie green-mapping pipeline from the 2021 USGS 0.5 m bare-earth lidar and the OpenStreetMap green outline, with no commercial map. Slope from 2 m plane fits (green under 2%, yellow 2–4%, red 4% and over; same thresholds on every green); no arrow where the slope is under 1% or the direction is not reliable. Not checked on the ground; a desk comparison with a printed green book agreed on 15 of 18 greens (4 and 15 broadly, 10 partly). Surface as of 2021. The CURRENT GREEN view is the approved map set, unchanged. ':'')+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';

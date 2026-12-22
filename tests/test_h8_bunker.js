@@ -52,7 +52,6 @@ const scan=(pg,h)=>pg.evaluate(n=>{const hh=__play.HD[n].hole,R={corridor_m:36.5
     const r=PAdvisor.recommend({hole:h,me,targetUV:h.centerUV,targetYd:yd,targetKind:'centre',centreYd:yd,par:4,teeUVs:hd.tees.map(t=>t.uv),cfg:c,posText:PFly.posText,strategy:null});return JSON.parse(JSON.stringify({attack:r.attack,smart:r.smart}))},ID);
   const a1=await adv(A),a0=await adv(R),txt=JSON.stringify(a1);ok('5 Shot Advisor detects it: a 205-yd drive reports the left bunker in range; without it no such risk',/bunker \(left\)[^"]*19\d.21\d/i.test(txt)&&!/bunker \(left\)/i.test(JSON.stringify(a0)),{a1,a0});
   console.log('INFO advisor with bunker: '+['attack','smart'].map(k=>a1[k]?k+' '+a1[k].club+' '+a1[k].range+' '+JSON.stringify(a1[k].risks):k+' -').join(' · ')+'\nINFO advisor before: '+['attack','smart'].map(k=>a0[k]?k+' '+a0[k].club+' '+a0[k].range+' '+JSON.stringify(a0[k].risks):k+' -').join(' · '));
-  ok('9 no "unverified" wording in the advice; the bunker keeps its status in the data',!/unverified/i.test(txt)&&f.status==='surveyed',a1);
   const bad=[];for(let h=1;h<=18;h++){await hole(A,h);await hole(R,h);const x=await scan(A,h),y=await scan(R,h);
     if(h===8){x.feats=x.feats.filter(q=>JSON.parse(q).id!==ID);x.hz=x.hz.map(l=>l.filter(q=>!q.startsWith(ID)))}if(JSON.stringify(x)!==JSON.stringify(y))bad.push(h)}
   ok('6 all 18 holes: mapped features and hazard distances identical to the reference build, apart from this bunker',bad.length===0,bad);
