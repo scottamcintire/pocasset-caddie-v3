@@ -1,0 +1,20 @@
+{
+ "schema": "pocasset-v3/vegetation-corrections@1",
+ "hole": 8,
+ "note": "Manual record (drawn woods only; never geography, distances or advice). The locked canopy grid is 2023 imagery and is not edited: tools/render_flyover.py leaves out woods inside the areas listed here, for this hole's pictures only. Each area is the convex hull of the named mapped features, so no width or tree line is invented.",
+ "cleared": [
+  {
+   "id": "H08-VC-01",
+   "where": "left side, between the tees and the surveyed fairway bunker",
+   "hull_of": ["H08-TE-01", "H08-TE-02", "H08-TE-03", "H08-BK-02"]
+  },
+  {
+   "id": "H08-VC-02",
+   "where": "left side, between the surveyed fairway bunker and the green",
+   "hull_of": ["H08-BK-02", "H08-GR-01"]
+  }
+ ],
+ "source": "Owner's observation on the course, 22 Dec 2026: trees removed along the left side of Hole 8; the corridor between the tee and the new bunker, and between the bunker and the green, is now largely open.",
+ "status": "owner-observed; extent not surveyed. Woods outside the two corridors are unchanged until the new tree line is surveyed.",
+ "added": "2026-12-22"
+}

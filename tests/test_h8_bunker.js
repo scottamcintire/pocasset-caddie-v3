@@ -41,11 +41,18 @@ const scan=(pg,h)=>pg.evaluate(n=>{const hh=__play.HD[n].hole,R={corridor_m:36.5
   const past=await A.evaluate(()=>__play.HD[8].hole.alongFromGreen(120)),sp=await at(A,8,past);ok('3 past the bunker (120 yd out): no longer listed',!sp.rows.some(r=>/^Bunker · left/i.test(r)),sp);
   const near=await A.evaluate(()=>__play.HD[8].hole.alongFromGreen(200)),sn=await at(A,8,near);ok('3 short of the bunker (200 yd out): listed ahead',sn.rows.some(r=>/^Bunker · left/i.test(r)),sn);await W(400);await A.screenshot({path:path.join(OUT,'h8_200yd.png')});
   const s1=await sand(A,f.c),s0=await sand(R,f.c);ok('4 Tee View picture: sand inside the outline (was grass) '+JSON.stringify([s0.rgb,s1.rgb]),s1.rgb[0]>150&&s1.rgb[0]>s1.rgb[1]&&s0.rgb[1]>s0.rgb[0],[s0,s1]);
+  // the owner's question of 22 Dec: each tee button puts the golfer on that tee's own box (Green = the forward box)
+  for(const [t,box,e] of [['Green','H08-TE-03',[184,207]],['Blue','H08-TE-02',[196,219]],['Gold','H08-TE-01',[209,232]]]){
+    const q=await A.evaluate(t=>{const x=[...document.querySelectorAll('#presets button')].find(b=>b.textContent.indexOf(t+' tee')===0);x.click();const r=[...document.querySelectorAll('#haz tr')].map(r=>[...r.children].map(c=>c.textContent)).find(r=>/^Bunker · left/.test(r[0]));return {box:(__play.mappedTee(__play.HD[8],t,8)||{}).id,row:r&&r.slice(1).map(Number),lab:__play.S.meLabel}},t);
+    ok('8 '+t+' tee button: box '+box+', bunker '+e.join('/')+' yd',q.box===box&&JSON.stringify(q.row)===JSON.stringify(e),q)}
+  for(const [pg,nm] of [[R,'before'],[A,'after']]){await pg.evaluate(()=>{[...document.querySelectorAll('#presets button')].find(b=>/^Green tee/.test(b.textContent)).click();window.scrollTo(0,0)});await W(400);await pg.screenshot({path:path.join(OUT,'h8_green_tee_'+nm+'.png')});
+    await pg.evaluate(()=>{const h=__play.HD[8].hole,q=h.alongFromGreen(130);__play.S.me=h.frame.toLonLat(q[0],q[1]);__play.S.viewManual=false;__play.render();__play.render()});await W(400);await pg.screenshot({path:path.join(OUT,'h8_approach_'+nm+'.png')})}
   // Shot Advisor: a 205-yd tee shot from the Blue/Green box lands at the bunker's depth
   const adv=pg=>pg.evaluate(id=>{const P=__play,hd=P.HD[8],h=hd.hole,me=hd.tees.find(t=>t.id==='H08-TE-02').uv,yd=Math.round(Math.hypot(me[0]-h.centerUV[0],me[1]-h.centerUV[1])/0.9144),c=window.ADVISOR_CONFIG;
     const r=PAdvisor.recommend({hole:h,me,targetUV:h.centerUV,targetYd:yd,targetKind:'centre',centreYd:yd,par:4,teeUVs:hd.tees.map(t=>t.uv),cfg:c,posText:PFly.posText,strategy:null});return JSON.parse(JSON.stringify({attack:r.attack,smart:r.smart}))},ID);
   const a1=await adv(A),a0=await adv(R),txt=JSON.stringify(a1);ok('5 Shot Advisor detects it: a 205-yd drive reports the left bunker in range; without it no such risk',/bunker \(left\)[^"]*19\d.21\d/i.test(txt)&&!/bunker \(left\)/i.test(JSON.stringify(a0)),{a1,a0});
   console.log('INFO advisor with bunker: '+['attack','smart'].map(k=>a1[k]?k+' '+a1[k].club+' '+a1[k].range+' '+JSON.stringify(a1[k].risks):k+' -').join(' · ')+'\nINFO advisor before: '+['attack','smart'].map(k=>a0[k]?k+' '+a0[k].club+' '+a0[k].range+' '+JSON.stringify(a0[k].risks):k+' -').join(' · '));
+  ok('9 no "unverified" wording in the advice; the bunker keeps its status in the data',!/unverified/i.test(txt)&&f.status==='surveyed',a1);
   const bad=[];for(let h=1;h<=18;h++){await hole(A,h);await hole(R,h);const x=await scan(A,h),y=await scan(R,h);
     if(h===8){x.feats=x.feats.filter(q=>JSON.parse(q).id!==ID);x.hz=x.hz.map(l=>l.filter(q=>!q.startsWith(ID)))}if(JSON.stringify(x)!==JSON.stringify(y))bad.push(h)}
   ok('6 all 18 holes: mapped features and hazard distances identical to the reference build, apart from this bunker',bad.length===0,bad);

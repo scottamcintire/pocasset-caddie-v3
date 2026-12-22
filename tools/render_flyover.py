@@ -226,6 +226,10 @@ def build_world(sc, style):
         play_dist = (ndimage.distance_transform_edt(cv_.mask(polys) == 0) / cv_.ppm).astype(np.float32)
         buf = int(round(TR['clear_buffer_m'] * cv_.ppm))
         keep = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * buf + 1, 2 * buf + 1)))
+        cleared = cleared_areas(sc)      # woods the owner reports as removed since the canopy imagery (vegetation_corrections.json)
+        if cleared:                      # same treatment as a playing surface: no canopy inside, no crown reaching in
+            cm_ = cv_.mask(cleared); keep = np.maximum(keep, cm_)
+            play_dist = np.minimum(play_dist, ndimage.distance_transform_edt(cm_ == 0) / cv_.ppm).astype(np.float32)
         Cf = Cf * (1 - keep)
         n = fbm(cv_.U, cv_.V, (9.0, 4.0), (0.6, 0.4), 31)
         cm = smooth((Cf - TR['threshold'] + 0.12 * n) / 0.12)
@@ -247,6 +251,15 @@ def build_world(sc, style):
     print('world raster %dx%d (1 m) in %.1fs' % (cols, rows, time.time() - t0), flush=True)
     return {'u0': u0, 'v1': v1, 'cell': cell, 'cols': cols, 'rows': rows, 'Hb': Hb.astype(np.float32), 'Hg': Hg, 'cm': cm.astype(np.float32),
             'shadow': shadow.astype(np.float32), 'ao': ao.astype(np.float32), 'nodata': nodata, 'ex': ex, 'play_dist': play_dist}
+
+
+def cleared_areas(sc):
+    """Hole-frame polygons of data/holes/holeNN/vegetation_corrections.json (manual record): convex hulls of named mapped features."""
+    p = os.path.join(sc['dir'], 'vegetation_corrections.json')
+    if not os.path.exists(p):
+        return []
+    ring = {f['properties']['id']: f['geometry']['coordinates'][0] for f in sc['feats'] if f['geometry']['type'] == 'Polygon'}
+    return [cv2.convexHull(np.array([sc['F'].uv(c) for i in a['hull_of'] for c in ring[i]], np.float32))[:, 0].tolist() for a in json.load(open(p))['cleared']]
 
 
 def crown_heights(cv_, cm, r_u0, r_v1, r_ppm, TR, play_dist=None):
@@ -684,7 +697,8 @@ def render(hole, view_name):
         'inputs_sha256': {'features.geojson': sh(os.path.join(d, 'features.geojson')), 'camera.json': sh(os.path.join(d, 'camera.json')),
                           'flyover_style.json': sh(pcv3.p('style', 'flyover_style.json')), 'course_source': sc['src']['sha256'],
                           'elevation_source': terrain.elevation_source(sc['hole'])['sha256'],
-                          'canopy_source': terrain.canopy_source(sc['hole'])['sha256'] if sc['C'] is not None else None},
+                          'canopy_source': terrain.canopy_source(sc['hole'])['sha256'] if sc['C'] is not None else None,
+                          **({'vegetation_corrections.json': sh(os.path.join(d, 'vegetation_corrections.json'))} if os.path.exists(os.path.join(d, 'vegetation_corrections.json')) else {})},
         'trees': 'ILLUSTRATIVE woods where the locked 2023 NAIP canopy grid shows canopy; crown shapes, %.0f m nominal height and colours are style, not surveyed trees' % style['trees']['height_m'],
         'terrain': '2021 USGS 3DEP lidar bare earth (2 m), vertical exaggeration %.2fx; bunker depths and tee/green edge bevels are cosmetic' % world['ex'],
         'material_ids': {v: k for k, v in MAT.items()},

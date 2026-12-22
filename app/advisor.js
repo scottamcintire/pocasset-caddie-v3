@@ -117,12 +117,12 @@
             for (var vi = 0; vi < hf.length; vi++) md = Math.min(md, segD(hf[vi], z0, z1));
             if (!inRing(z0, hf) && !inRing(z1, hf) && md > tol) return; }
         }
-        var unv = h.status !== 'verified' ? ' (position unverified)' : '';
+        // owner 22 Dec 2026: no per-hazard "position unverified" text; the page says once that hazard distances are approximate. The status stays in the hazard data.
         var r = Math.round(h.reach), c = Math.round(h.carry), nm = hzName(h, posText);
         var line = h.cls === 'water' || h.position === 'across' || /^green-front/.test(h.position || '');
-        if (o.lo <= h.carry && o.hi >= h.reach) risks.push({ id: h.id, cls: h.cls, kind: 'in', line: line, text: (line ? 'In range of mapped ' : 'Side bunker in range: ') + nm + ' ' + r + '–' + c + unv });
-        else if (h.cls === 'water' && o.lo > h.carry && o.lo - h.carry < R.water_carry_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'fly', line: true, text: 'Must fly pond (far edge ' + c + '); carry unconfirmed' + unv });
-        else if (h.cls === 'water' && o.hi < h.reach && h.reach - o.hi < R.water_short_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'short', line: true, text: 'Ends ≤' + Math.ceil(h.reach - o.hi) + ' yd short of pond' + unv });
+        if (o.lo <= h.carry && o.hi >= h.reach) risks.push({ id: h.id, cls: h.cls, kind: 'in', line: line, text: (line ? 'In range of mapped ' : 'Side bunker in range: ') + nm + ' ' + r + '–' + c });
+        else if (h.cls === 'water' && o.lo > h.carry && o.lo - h.carry < R.water_carry_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'fly', line: true, text: 'Must fly pond (far edge ' + c + '); carry unconfirmed' });
+        else if (h.cls === 'water' && o.hi < h.reach && h.reach - o.hi < R.water_short_margin_yd) risks.push({ id: h.id, cls: h.cls, kind: 'short', line: true, text: 'Ends ≤' + Math.ceil(h.reach - o.hi) + ' yd short of pond' });
       });
       var cut = aim ? maxOff(ang, Math.min(o.mid * YD, dist(me, T))) : 0;
       if (aim && cut > CUT) risks.push({ id: 'cut', cls: 'corridor', kind: 'cut', line: true, text: 'Straight line cuts the dogleg: passes up to ~' + Math.round(cut / YD) + ' yd off the playing line (trees not mapped)' });
@@ -321,8 +321,6 @@
       return t.join(' · ');
     }
     var blockNote = inRange && !directOK ? 'Green in range only across the dogleg: the straight line leaves the playing corridor' : '';
-    if (teeNote && /Must fly/.test(teeNote) && haz.some(function (h) { return h.status !== 'verified'; })) teeNote += ' · hazard position unverified, carry not confirmed';
-    if (why && /bunker|pond/.test(why) && !/unverified/.test(why) && haz.some(function (h) { return h.status !== 'verified'; })) why += ' · hazard position unverified';
     function withGeo(note, e) { var g = geoNote(e); return g ? (note ? note + ' · ' : '') + g : note; }
     function card(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note, landOff: e.landOff, inFairway: e.inFairway, onLine: e.ok }; }
     var attackNote = teeNote || (stratGo ? 'Your rule: go for it from ' + st.go_for_green_within_yd + ' or closer' + (attack.risks.length ? ' · ' : '') : '') + (attack.risks.length ? attack.risks[0].text : stratGo ? '' : 'No mapped hazard in range');
