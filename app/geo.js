@@ -116,7 +116,7 @@
     this.lineLen = length(this.line);
     this.greenLL = featureCollection.features.filter(function (f) { return f.properties['class'] === 'green'; })[0].geometry.coordinates[0].slice(0, -1);
     this.lineLL = featureCollection.features.filter(function (f) { return f.properties['class'] === 'centerline'; })[0].geometry.coordinates;
-    this.centerLL = holeJson.production_green_center;
+    this.centerLL = holeJson.production_green_center || holeJson.frame.origin_lonlat;   // rc.5: a course without a production green centre (Falmouth) uses the frame origin, the same point as its GPS engine
     this.centerUV = this.centerLL ? F.toUV(this.centerLL[0], this.centerLL[1]) : [0, 0];
   }
   /* Green front/center/back along the line from the player through the green centre (origin). */

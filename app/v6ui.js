@@ -45,7 +45,7 @@
   sheet.insertBefore(fb, prof.nextSibling);
   var info = $('infoBox'); if (info) { sheet.insertBefore(info, close); }
   var ver = document.createElement('p'); ver.className = 'v6ver';
-  ver.textContent = 'Pocasset AI Caddie · Beta · version ' + (document.documentElement.dataset.ver || '6'); sheet.insertBefore(ver, close);
+  ver.textContent = 'Pocasset AI Caddie · Beta · version ' + (document.documentElement.dataset.ver || '6'); if (info) info.appendChild(ver); else sheet.insertBefore(ver, close);   // rc.5: version only inside Course information
   if (window.AIC_V6_PROFILE && window.AIC_V6_PROFILE.message) { try { P.toast ? P.toast(window.AIC_V6_PROFILE.message) : 0; } catch (e) {} }
   // alpha.3 (BL-141): no profile = no club advice; a slim prompt sits where the advisor bar would be (Flyover only)
   var prompt = null;

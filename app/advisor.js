@@ -14,7 +14,7 @@
 (function (root) {
   'use strict';
   var YD = 0.9144, SWINGS = ['quarter', 'half', 'three_quarter', 'controlled', 'full'],   // platform: 'controlled' = between ¾ and full
-      SWING_TXT = { quarter: '¼ SWING', half: '½ SWING', three_quarter: '¾ SWING', controlled: 'CONTROLLED', full: 'FULL' }, SWING_SHORT = { quarter: '¼', half: '½', three_quarter: '¾', controlled: 'Ctrl', full: 'FULL' };
+      SWING_TXT = { quarter: '¼ SWING', half: '½ SWING', three_quarter: '¾ SWING', controlled: 'CONTROLLED', full: 'FULL', partial: 'PARTIAL SWING' }, SWING_SHORT = { quarter: '¼', half: '½', three_quarter: '¾', controlled: 'Ctrl', full: 'FULL' };
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   function inRing(q, ring) { var c = false; for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) { var a = ring[i], b = ring[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
   // point m metres along polyline L; past the end it continues in the last segment's direction
@@ -52,7 +52,21 @@
     var base = { targetYd: D, targetKind: a.targetKind, onTee: onTee, hazardsVerified: verified && haz.length > 0, hazardCount: haz.length,
                  basis: verified && haz.length ? 'hazard-checked' : 'distance-based' };
     var all = options(cfg), minLo = Math.min.apply(null, all.map(function (o) { return o.lo; }));
-    if (inRing(a.me, a.hole.green) || D < minLo) return Object.assign(base, { mode: 'green', message: D < minLo ? 'Inside ' + minLo + ' yd — shorter than any distance in your table.' : 'On the green — putt.' });
+    if (inRing(a.me, a.hole.green)) return Object.assign(base, { mode: 'green', message: 'On the green — putt.' });
+    /* v6.3.0-rc.5 (owner 22 Dec 2026, BL-245): closer than every distance the golfer entered. Was a generic "Inside N yd" message
+       with no club; now the golfer's own clubs: TIGHT LIE = their tight-lie club (else their shortest club they do not avoid from
+       tight lies), ROUGH = their shortest club, each as a PARTIAL swing shorter than their shortest entered swing. No distance is
+       invented: the card shows only "shorter than <their shortest> yd" and no remaining-distance estimate. */
+    if (D < minLo) {
+      var SGb = cfg.preferences.short_game || {}, avB = SGb.tight_lie_avoid || [], use = all.filter(function (o) { return !o.teeOnly; });
+      if (!use.length) use = all;
+      var shortest = function (list) { return list.slice().sort(function (x, y) { return x.lo - y.lo || x.order - y.order; })[0]; };
+      var ownB = use.filter(function (o) { return o.club === SGb.tight_lie_club; }), okB = use.filter(function (o) { return avB.indexOf(o.club) < 0; });
+      var tB = shortest(ownB.length ? ownB : okB.length ? okB : use), rB = shortest(use), tSh = String(SGb.tight_lie_club || '').replace(' Wedge', '');
+      var pc = function (o, note) { return { club: o.club, swing: 'partial', swingText: 'partial', range: 'shorter than ' + o.lo + ' yd', lo: null, hi: o.lo, remaining: null, remLo: null, remHi: null, overHi: false, shortLo: false, past: false, warn: false, risks: [],
+        note: note + ' · shorter than your ' + SWING_TXT[o.swing].toLowerCase().replace(' swing', '') + ' swing (' + rangeTxt(o) + '): a softer partial swing' }; };
+      return Object.assign(base, { mode: 'short', belowTable: true, tight: pc(tB, ownB.length ? 'Your ' + tSh + ' from tight lies' : 'Your shortest club for a tight lie'), rough: pc(rB, rB.club === tB.club ? 'Same as tight lie' : 'Your shortest club') });
+    }
 
     var route = a.hole.route(a.me); route[route.length - 1] = a.targetUV;
     // ---- v0.6 straight-line geometry (BL-052)
@@ -129,10 +143,12 @@
       var why34 = function (e, list) { return part(e) && list.some(function (o) { return o.swing === 'full' && gapOf(o) === 0; }) ? ' · ' + SWING_SHORT[e.swing] + ' rather than full' : ''; };
       var hz = function (e) { return e.lr.length ? ' · ' + e.lr[0].text : ''; };
       var avoid = SG.tight_lie_avoid || [], evT = ev.filter(function (e) { return avoid.indexOf(e.club) < 0; });   // platform: clubs never suggested from a tight lie
-      var tlName = SG.tight_lie_club, tlOwn = evT.filter(function (e) { return e.club === tlName && gapOf(e) === 0; });
+      /* v6.3.0-rc.5 (owner 22 Dec 2026, BL-246): the golfer's tight-lie club is used when one of its swings is within
+         TL_TOL_YD of the distance (was: only an exact fit, so 41 yd with a 30–40 yd 52° half went to another club). */
+      var TL_TOL_YD = 5, tlName = SG.tight_lie_club, tlOwn = evT.filter(function (e) { return e.club === tlName && gapOf(e) <= TL_TOL_YD; });
       var tight = tlOwn.length ? best(tlOwn) : best(evT.length ? evT : ev), rough = best(ev);
       var tShort = String(tlName).replace(' Wedge', '');
-      var tNote = (tlOwn.length ? 'Your ' + tShort + ' from tight lies' : tight.club === tlName ? 'Your ' + tShort + ', nearest swing (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : 'No ' + tShort + ' swing fits: closest club') + why34(tight, tlOwn.length ? tlOwn : evT) + hz(tight);
+      var tNote = (tlOwn.length ? 'Your ' + tShort + ' from tight lies' + (gapOf(tight) ? ' (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : '') : tight.club === tlName ? 'Your ' + tShort + ', nearest swing (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : 'No ' + tShort + ' swing fits: closest club') + why34(tight, tlOwn.length ? tlOwn : evT) + hz(tight);
       var rNote = (rough === tight ? 'Same as tight lie' : 'Closest club and swing' + why34(rough, ev)) + hz(rough);
       function sc(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
       return Object.assign(base, { mode: 'short', tight: sc(tight, tNote), rough: sc(rough, rNote) });

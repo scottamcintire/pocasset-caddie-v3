@@ -1,10 +1,10 @@
 {
- "_note": "AI Caddie multi-course pilot: courses shown in the app, in this order. family = which published app build the course uses (patch recipe in tools/make_multicourse.py). prefix = the course build's existing storage prefix (rounds/history already on the phone stay visible). profile_course = key for per-course settings in a golfer profile (course_strategy). New courses built with the standard V3 pipeline use family v3-falmouth.",
+ "_note": "AI Caddie multi-course pilot: courses shown in the app, in this order. family = which published app build the course uses (patch recipe in tools/make_multicourse.py). prefix = the course build's existing storage prefix (rounds/history already on the phone stay visible). profile_course = key for per-course settings in a golfer profile (course_strategy). New courses built with the standard V3 pipeline use family v6-course (rc.5: the Pocasset course page with the course's own data); v3-falmouth = the older Falmouth page (kept for rebuilding rc.4 and earlier).",
  "courses": [
-  {"id": "osprey", "name": "Falmouth Osprey", "short": "Osprey", "club": "Falmouth Country Club", "folder": "osprey", "family": "v3-falmouth",
-   "prefix": "falmouth_beta_v1:", "profile_course": "falmouth", "analytics": "aic-osprey", "start": "#roundBtn", "data_version": "v0.13.0"},
-  {"id": "talon", "name": "Falmouth Talon", "short": "Talon", "club": "Falmouth Country Club", "folder": "talon", "family": "v3-falmouth",
-   "prefix": "talon_beta_v1:", "profile_course": "talon", "analytics": "aic-talon", "start": "#roundBtn", "data_version": "v0.4.0"},
+  {"id": "osprey", "name": "Falmouth Osprey", "short": "Osprey", "club": "Falmouth Country Club", "folder": "osprey", "family": "v6-course",
+   "prefix": "falmouth_beta_v1:", "profile_course": "falmouth", "analytics": "aic-osprey", "start": "auto", "data_version": "v0.13.0"},
+  {"id": "talon", "name": "Falmouth Talon", "short": "Talon", "club": "Falmouth Country Club", "folder": "talon", "family": "v6-course",
+   "prefix": "talon_beta_v1:", "profile_course": "talon", "analytics": "aic-talon", "start": "auto", "data_version": "v0.4.0"},
   {"id": "pocasset", "name": "Pocasset Golf Club", "short": "Pocasset", "club": "Pocasset Golf Club", "folder": "pocasset", "family": "v3-pocasset-v6",
    "prefix": "pocasset_v6a:", "profile_course": "pocasset", "analytics": "aic-pocasset", "start": "auto", "data_version": "v6.0.0-pilot.2"}
  ]

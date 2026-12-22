@@ -244,12 +244,12 @@ main{min-height:calc(100svh - 260px)}
   <h2>Holes</h2>
   <a class="btn2 menuitem" href="../">All holes · hole list ›</a>
   <button class="btn2 menuitem" style="text-align:center;margin-top:10px" id="advOnOff">AI Caddie Shot Advisor · ON</button>
-  <h3 style="margin-top:18px">Pin sheet</h3>
+  <div id="psSec"><h3 style="margin-top:18px">Pin sheet</h3>
   <p class="fine" style="margin-top:0" id="psState"></p>
   <label class="big menuitem" style="text-align:center" for="psFile" id="psUpload">Upload Pins PDF</label>
   <input type="file" id="psFile" class="vh" accept="application/pdf,.pdf">
   <button class="btn2 menuitem" style="text-align:center" id="psClear">Clear saved pins</button>
-  <p class="fine">Upload the EZLocator pin sheet once; the orange flags move on all 18 greens. Saved on this phone only. A sheet is never deleted when it gets old — it is marked EXPIRED until you upload a newer one or clear it.</p>
+  <p class="fine">Upload the EZLocator pin sheet once; the orange flags move on all 18 greens. Saved on this phone only. A sheet is never deleted when it gets old — it is marked EXPIRED until you upload a newer one or clear it.</p></div>
   <div class="row"><button class="btn2" id="menuClose" style="width:100%">Close</button></div>
 </div></div>
 <div class="modal" id="psReview" role="dialog" aria-label="Review pin sheet"><div class="sheet">
@@ -280,6 +280,12 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
 var C=window.COURSE, K=PCaddie, $=function(id){return document.getElementById(id)};
 var store=new K.Store(localStorage), course=new K.Course(C), auto=new K.AutoHole(course), card=new K.Card(C.scorecard);
 var pins=new K.Pins(store,C.greens,PGreen.placePin), PARS=card.par, YD=0.9144;
+/* v6.3.0-rc.5 (owner 22 Dec 2026, BL-247): ONE course page for every course. Pocasset is the master; another course built with the
+   standard pipeline (Falmouth Osprey 18, Talon 9) uses this same page with its own data. Course differences come from the data
+   only: number of holes, tee sets and default tee, and whether the course has a pin model (Pocasset's approved greens: pins, pin
+   sheet, green with flag) or green pictures only (Falmouth: elevation map, slope map where one exists). Pocasset behaviour unchanged. */
+var NH=PARS.length, HASPINS=!!C.greens, CSHORT=(window.AIC_COURSE&&AIC_COURSE.short)||'Pocasset', CID=(window.AIC_COURSE&&AIC_COURSE.id)||'pocasset';
+var DEF_TEE=(C.scorecard.display&&C.scorecard.display.default_tee)||(card.yards('White')?'White':card.tees()[0]);
 /* Uploaded EZLocator pin sheet (v5.4.0). Saved as pocasset_v3:pinsheet; never removed or changed by date — only replaced
    by a confirmed upload or the Clear button. Where a flag comes from: a pin typed today (V2.3.1 rules, unchanged) →
    the uploaded sheet (src 'sheet', CURRENT / EXPIRED / FUTURE by the phone's calendar date) → the Oct 21 sample.
@@ -291,9 +297,9 @@ function sheetStatus(){return SHEET?PPinSheet.status(SHEET.date):null}
   pins.pinFor=function(n){var t=basePinFor(n);return t.src==='today'||!SHEET||!SHEET.pins[n]?t:{src:'sheet',p:SHEET.pins[n]}};
   pins.todayPinLL=function(n){var x=this.placed(n);return x.src!=='sample'?x.ll:null};
 })(pins.pinFor.bind(pins));
-var TEE_COLORS={Gold:'#d4a017',Blue:'#2f6fd6',Green:'#2e9e4f',White:'#f2f2f2',Bronze:'#a0643a',Silver:'#b9c0c8'};
-var TEE_ORDER=['Green','Blue','Gold','White','Bronze','Silver'];
-var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee='Green'; if(typeof prefs.autoHole!=='boolean')prefs.autoHole=true;
+var TEE_COLORS={Gold:'#d4a017',Blue:'#2f6fd6',Green:'#2e9e4f',White:'#f2f2f2',Bronze:'#a0643a',Silver:'#b9c0c8',Red:'#d0352b'};
+var TEE_ORDER=['Green','Blue','Gold','White','Bronze','Silver','Red'].filter(function(t){return !!card.yards(t)});
+var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee=DEF_TEE; if(typeof prefs.autoHole!=='boolean')prefs.autoHole=true;
 function savePrefs(){store.set('prefs',prefs)}
 var R=store.get('round');            // current V3 round (null until started)
 function saveRound(){if(R)store.set('round',R)}
@@ -356,11 +362,11 @@ function renderHeader(){
   var n=hole(),tee=R?R.tee:prefs.tee,src=card.source(tee);
   $('hn').textContent=n;$('par').textContent='PAR '+PARS[n-1];
   $('cardTxt').innerHTML='<span class="dot" style="background:'+TEE_COLORS[tee]+'"></span>'+tee+' tee · <b>'+yardsCard(n)+' yd</b>';   // v5.11.0: no SCORECARD · PROVISIONAL label; card status is in Course information
-  var orig=card.original(tee),cur=card.yards(tee),dif=[];for(var i=0;i<18;i++)if(orig[i]!==cur[i])dif.push('Hole '+(i+1)+' '+cur[i]+' (published '+orig[i]+')');
+  var orig=card.original(tee),cur=card.yards(tee),dif=[];for(var i=0;i<NH;i++)if(orig[i]!==cur[i])dif.push('Hole '+(i+1)+' '+cur[i]+' (published '+orig[i]+')');
   $('cardInfo').innerHTML='<b>Scorecard yardage, '+tee+' tee.</b> '+(src==='provisional'?'Uses the newer '+tee+' yardages you supplied (16 Nov 2026). No club-issued card confirms them, so they remain <b>provisional</b>. '+
     (dif.length?'They differ from the published card on '+dif.join(', ')+'. ':'')+'The published card (GolfPass scorecard page, checked 9 Dec 2026) matches the app’s original card on every Green and Blue hole. ':'From the published scorecard. ')+
     'Scorecard yardage is fixed for the tee and never replaces GPS distances. Mapped tee positions are unverified until surveyed.';
-  $('prev').disabled=n===1;$('next').disabled=n===18;
+  $('prev').disabled=n===1;$('next').disabled=n===NH;
   var tag=$('srcTag');
   if(S.mode==='live'&&gps.wanted()){tag.className='src live';tag.textContent='GPS ON'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'');tag.setAttribute('aria-label','GPS on. Tap to stop live GPS')}
   else if(gps.wanted()){tag.className='src acq';tag.textContent='GPS ACQUIRING';tag.setAttribute('aria-label','Acquiring GPS. Tap to cancel')}
@@ -379,7 +385,7 @@ function renderReadout(){
   if(!r.onCourse){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';return r}
   $('yF').textContent=r.front;$('yC').textContent=r.center;$('yB').textContent=r.back;
   var fsrc=r.flag!=null?pins.placed(n).src:null,fst=fsrc==='sheet'?sheetStatus():null;
-  $('flagTxt').textContent=r.flag!=null?'FLAG '+r.flag+' yd'+(fst==='expired'?' · EXPIRED':fst==='future'?' · FUTURE DATE':''):'flag: no pin today';
+  $('flagTxt').textContent=r.flag!=null?'FLAG '+r.flag+' yd'+(fst==='expired'?' · EXPIRED':fst==='future'?' · FUTURE DATE':''):(HASPINS?'flag: no pin today':'');
   $('flagTxt').className='flag'+(fst&&fst!=='current'?' '+fst:'');
   return r;
 }
@@ -442,11 +448,11 @@ function renderFly(){
       (mh?fh.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
       var hzList=mh?fh.hazards(me,RULE):o.hz,unv=hzList.some(function(h){return h.status==='unverified'});
       $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazard ahead</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
-      $('hzSum').innerHTML='Hazard yardages ('+hzList.length+')'+(unv?' · <span class="tag">UNVERIFIED</span>':'');$('hzNote').hidden=!unv;
+      $('hzSum').innerHTML='Hazard yardages ('+hzList.length+')'+'';$('hzNote').hidden=!unv;   // rc.5 consumer cleanup (owner 22 Dec): no UNVERIFIED badge; the plain accuracy note below the list stays
       $('ov').innerHTML=o.svg;applyBox(v,zb);
     }
   }
-  if(S.offCourse&&S.mode==='live')setStatus('You appear to be away from Pocasset (more than 180 m from every hole). No on-course yardages are shown. Use a simulated position to preview.','warn');
+  if(S.offCourse&&S.mode==='live')setStatus('You appear to be away from '+CSHORT+' (more than 180 m from every hole). No on-course yardages are shown. Use a simulated position to preview.','warn');
   renderPresets(hd);
   renderAdvisor(n,hd,r);
 }
@@ -457,7 +463,7 @@ var ADV=store.get('advisor')||{};if(typeof ADV.on!=='boolean')ADV.on=true;if(ADV
 function saveAdv(){store.set('advisor',ADV)}
 S.advOpen=false;   // v5.8.0: clubs shown on the bar automatically; details expand on tap (owner, 4 Dec 2026). Not stored.
 function clubAbbr(c){var m=/^(\d+)-Hybrid$/.exec(c);if(m)return m[1]+'H';m=/^(\d+)-Iron$/.exec(c);if(m)return m[1]+'I';return c.replace(' Wedge','')}
-function shotAbbr(e){var sw={quarter:'¼',half:'½',three_quarter:'¾',controlled:'Ctrl',full:''}[e.swing];return clubAbbr(e.club)+(sw?' · '+sw:'')}
+function shotAbbr(e){var sw={quarter:'¼',half:'½',three_quarter:'¾',controlled:'Ctrl',full:'',partial:'partial'}[e.swing];return clubAbbr(e.club)+(sw?' · '+sw:'')}
 function renderAdvisor(n,hd,r){
   var el=$('adv'),cfg=window.ADVISOR_CONFIG;
   var ok=ADV.on&&S.tab==='fly'&&!!cfg&&cfg.holes.indexOf(n)>=0&&!!hd&&!!S.me&&!!r&&r.onCourse&&!S.offCourse;
@@ -475,10 +481,10 @@ function renderAdvisor(n,hd,r){
     teeUVs:hd.tees.map(function(t){return t.uv}),cfg:cfgN,posText:PFly.posText,strategy:hs});
   S.adv=a;$('advBar').setAttribute('aria-expanded',String(S.advOpen));$('advChev').textContent=S.advOpen?'▾':'▴';$('advBody').hidden=!S.advOpen;   // the panel opens upward
   var lim='Typical playing yards, not confirmed carry; remaining yards are estimates along the playing line. '+(a.hazardCount?'Hazard positions are not verified — never treat a shot as safe.':'No mapped hazard in range; the hazard map for this hole is incomplete.');
-  function remTxt(c){var lo=Math.min(c.remLo,c.remHi),hi=Math.max(c.remLo,c.remHi),main=c.past?'≈'+c.remaining+' yd past':'≈'+c.remaining+' yd left',
+  function remTxt(c){if(c.remaining==null)return '<br>';var lo=Math.min(c.remLo,c.remHi),hi=Math.max(c.remLo,c.remHi),main=c.past?'≈'+c.remaining+' yd past':'≈'+c.remaining+' yd left',
       spread=c.remLo===c.remHi?'':c.overHi&&c.shortLo?'range: from '+c.remLo+' yd short to '+c.remHi+' yd past':c.overHi?'range: '+c.remLo+'–'+c.remHi+' yd past':lo===hi?'':'range: '+lo+'–'+hi+' yd left';
     return '<div class="rem"><strong>'+main+'</strong><span>'+(spread?spread+' · ':'')+'estimate</span></div>'}
-  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+esc(c.club)+' · '+esc(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — typical '+esc(c.range)+remTxt(c)+esc(c.note||'')+(function(){var rk=(c.risks||[]).filter(function(t){return (c.note||'').indexOf(t)<0});return rk.length?'<br>⚠ '+esc(rk.join(' · ')):''})()+'</div>'}
+  function card(c,label){return '<div class="ac"><div class="k">'+label+'</div><b>'+esc(c.club)+' · '+esc(PAdvisor.SWING_TXT[c.swing]||c.swing)+'</b> — '+(c.swing==='partial'?'':'typical ')+esc(c.range)+remTxt(c)+esc(c.note||'')+(function(){var rk=(c.risks||[]).filter(function(t){return (c.note||'').indexOf(t)<0});return rk.length?'<br>⚠ '+esc(rk.join(' · ')):''})()+'</div>'}
   var tgt='<button class="advx" aria-label="Close club advice">×</button><div class="k" style="padding-top:6px">'+(pinOK?'TO FLAG '+r.flag+' YD':'TO GREEN CENTRE '+r.center+' YD'+why.toUpperCase())+'</div>';
   $('advCell2').hidden=false;
   if(a.mode==='green'){$('advL1').textContent=/putt/i.test(a.message)?'ON THE GREEN':'SHORT';$('advC1').textContent=/putt/i.test(a.message)?'Putt':'Inside '+(a.message.match(/\d+/)||[''])[0]+' yd';$('advCell2').hidden=true;
@@ -671,7 +677,21 @@ function greenLegend(n){
     '<small>Slope derived from contour and lidar data, not surveyed. Estimate only.'+(LOWCONF.indexOf(n)>=0?' Lower confidence on this green.':'')+'</small>'}
 function setGreenView(v){GVIEW=v==='elevation'?'elevation':'slope';store.set('green_view',GVIEW);render()}
 $('gvSlope').onclick=function(){setGreenView('slope')};$('gvElev').onclick=function(){setGreenView('elevation')};
+/* rc.5: a course without a pin model (Falmouth): its own green pictures (elevation map; slope map where one was made), the same
+   Slope | Elevation switch and preference, no flag and no pin entry. Same pictures and legends as the Falmouth page before rc.5. */
+function renderGreenPlain(){
+  var n=hole(),G=(C.green_images||{})[n];$('pGreen').querySelector('.panel').hidden=true;$('gLegend').dataset.view='';
+  if(!G){$('gView').hidden=true;$('greenHost').innerHTML='';$('gLegend').innerHTML='';$('pinMsg').className='pinmsg';$('pinMsg').textContent='No green map for Hole '+n+'.';return}
+  var sl=!!G.slope&&GVIEW==='slope',src=sl?G.slope:G.heatmap;$('gView').hidden=!G.slope;
+  $('gvSlope').classList.toggle('on',sl);$('gvElev').classList.toggle('on',!sl);$('gvSlope').setAttribute('aria-pressed',String(sl));$('gvElev').setAttribute('aria-pressed',String(!sl));
+  var gi=$('greenHost').querySelector('img');if(!gi||gi.getAttribute('src')!==src){$('greenHost').innerHTML='<img src="'+src+'" style="display:block;max-width:100%;max-height:62svh;margin:0 auto;border-radius:12px">';gi=$('greenHost').querySelector('img')}
+  gi.alt='Hole '+n+' green, '+(sl?'slope':'elevation')+' map';gi.dataset.view=sl?'slope':'elevation';gi.dataset.src='current';
+  $('gLegend').innerHTML=sl?'<span><i style="background:#2f9a4c"></i>under 2%</span><span><i style="background:#ead86e"></i>2–3%</span><span><i style="background:#f08a22"></i>3–4%</span><span><i style="background:#d42f2a"></i>4% and over</span><small>Slope derived from contour and lidar data, not surveyed. Estimate only.'+(G.slope_lower_confidence?' Lower confidence on this green.':'')+'</small>':
+    '<span>Low</span><span class="gbar"></span><span>High</span><small>Elevation colours are relative within this green (not a height). Arrows show the fall.</small>';
+  $('gLegend').dataset.view=sl?'slope':'elevation';$('pinMsg').className='pinmsg';$('pinMsg').textContent='';
+}
 function renderGreen(){
+  if(!HASPINS)return renderGreenPlain();
   var n=hole(),M=C.greens[n-1],pl=pins.placed(n),today=pl.src==='today',sl=GVIEW==='slope';
   PGreen.drawGreen($('greenHost'),M,sl?slopeImg(n):C.green_images[n-1],pl.p,{sample:pl.src==='sample'});
   var gi=$('greenHost').querySelector('img');if(gi){gi.alt=(sl?'Slope (experimental) map of Hole ':'Approved elevation map of Hole ')+n+' green';gi.dataset.view=GVIEW}
@@ -782,9 +802,9 @@ function renderScore(){
   function sum(a,b){var x=K.totals(R,PARS,a,b),y=0;for(var i=a-1;i<b;i++)y+=yds[i];var p=0;for(i=a-1;i<b;i++)p+=PARS[i];var pu=0,any=false;for(i=a-1;i<b;i++)if(R.holes[i].putts!=null){pu+=R.holes[i].putts;any=true}
     return '<td>'+p+'</td><td'+(src==='provisional'?' class="prov"':'')+'>'+y+'</td><td>'+(x.strokes==null?'—':x.strokes)+'</td><td>'+(any?pu:'—')+'</td>'}
   var rows='<tr><th>HOLE</th><th>PAR</th><th>'+R.tee.toUpperCase()+'</th><th>SCORE</th><th>PUTTS</th></tr>';
-  for(var i=0;i<18;i++){var x=R.holes[i];rows+='<tr data-n="'+(i+1)+'"'+(i+1===n?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+PARS[i]+'</td><td'+(src==='provisional'?' class="prov"':'')+'>'+yds[i]+'</td><td>'+(x.strokes==null?'—':x.strokes)+'</td><td>'+(x.putts==null?'—':x.putts)+'</td></tr>';
-    if(i===8)rows+='<tr class="sum"><td>OUT</td>'+sum(1,9)+'</tr>'}
-  rows+='<tr class="sum"><td>IN</td>'+sum(10,18)+'</tr><tr class="sum"><td>TOT</td>'+sum(1,18)+'</tr>';
+  for(var i=0;i<NH;i++){var x=R.holes[i];rows+='<tr data-n="'+(i+1)+'"'+(i+1===n?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+PARS[i]+'</td><td'+(src==='provisional'?' class="prov"':'')+'>'+yds[i]+'</td><td>'+(x.strokes==null?'—':x.strokes)+'</td><td>'+(x.putts==null?'—':x.putts)+'</td></tr>';
+    if(i===8&&NH>9)rows+='<tr class="sum"><td>OUT</td>'+sum(1,9)+'</tr>'}
+  rows+=(NH>9?'<tr class="sum"><td>IN</td>'+sum(10,NH)+'</tr>':'')+'<tr class="sum"><td>TOT</td>'+sum(1,NH)+'</tr>';
   $('scTable').innerHTML=rows;
   var tot=card.yards(R.tee).reduce(function(a,b){return a+b},0),orig=card.original(R.tee).reduce(function(a,b){return a+b},0);
   $('scNote').innerHTML=src==='provisional'?R.tee+' yardages are the <b>newer figures (provisional)</b> — total '+tot.toLocaleString()+' yd; not yet confirmed against a club-issued card. Published card: '+orig.toLocaleString()+' yd. Scorecard yardage stays fixed; live GPS distances are measured separately.':R.tee+' yardages from the published scorecard (total '+tot.toLocaleString()+' yd). Live GPS distances are measured separately.';
@@ -801,8 +821,8 @@ $('pinText').oninput=function(e){R.holes[hole()-1].pin=e.target.value;saveRound(
 $('roundDate').onchange=function(e){R.date=e.target.value;saveRound();render()};
 function download(name,text){var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},2000)}
 function roundCSV(r){var src=card.source(r.tee);return K.csv(r,PARS,card.yards(r.tee),src==='provisional'?'newer card (provisional)':'published card')}
-$('export').onclick=function(){download('pocasset_v3_round_'+R.date+'.csv',roundCSV(R))};
-$('history').addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var r=(store.get('history')||[])[+b.dataset.h];if(r)download('pocasset_v3_round_'+r.date+'.csv',roundCSV(r))});
+$('export').onclick=function(){download((CID==='pocasset'?'pocasset_v3':CID)+'_round_'+R.date+'.csv',roundCSV(R))};
+$('history').addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var r=(store.get('history')||[])[+b.dataset.h];if(r)download((CID==='pocasset'?'pocasset_v3':CID)+'_round_'+r.date+'.csv',roundCSV(r))});
 $('finish').onclick=function(){if(!confirm('Finish this round? It is saved to V3 round history and a new round starts.'))return;
   var H=store.get('history')||[];R.finished=new Date().toISOString();H.push(R);store.set('history',H);R=null;store.remove('round');openTee('start')};
 
@@ -810,22 +830,22 @@ $('finish').onclick=function(){if(!confirm('Finish this round? It is saved to V3
 var teeMode='start',teePick=null;
 function openTee(mode){teeMode=mode;teePick=R?R.tee:prefs.tee;
   $('teeTitle').textContent=mode==='start'?'Start a round':'Change tee';
-  $('teeSub').textContent=mode==='start'?'Confirm your tee. Green is the default; you can change it during the round.':'Scorecard yardages switch to the new tee. Scores already entered are kept. Live GPS distances don’t depend on the tee.';
+  $('teeSub').textContent=mode==='start'?'Confirm your tee. '+DEF_TEE+' is the default; you can change it during the round.':'Scorecard yardages switch to the new tee. Scores already entered are kept. Live GPS distances don’t depend on the tee.';
   $('dateRow').hidden=mode!=='start';$('teeCancelRow').hidden=mode==='start';$('teeGo').textContent=mode==='start'?'Start round':'Use this tee';
   $('startDate').value=K.todayStr();drawTees();$('teeModal').classList.add('open')}
 function drawTees(){$('teeList').innerHTML=TEE_ORDER.map(function(t){var y=card.yards(t),tot=y.reduce(function(a,b){return a+b},0),src=card.source(t),o=C.scorecard.original.tees[t];
-  return '<button class="teebtn'+(t===teePick?' on':'')+'" data-t="'+t+'"><span><span class="dot" style="background:'+TEE_COLORS[t]+'"></span>'+t+(t==='Green'?' (default)':'')+'</span><small>'+tot.toLocaleString()+' yd'+(src==='provisional'?' · provisional<br>published '+o.total.toLocaleString():'')+'<br>rating '+o.rating+' / slope '+o.slope+'</small></button>'}).join('');
-  $('cardSrc').innerHTML='Green and Blue use the newer yardages you supplied (<b>provisional</b> — not yet confirmed against a club-issued card). Other tees use the published card. '+C.scorecard.original.sources[0].name+'.'}
+  return '<button class="teebtn'+(t===teePick?' on':'')+'" data-t="'+t+'"><span><span class="dot" style="background:'+TEE_COLORS[t]+'"></span>'+t+(t===DEF_TEE?' (default)':'')+'</span><small>'+tot.toLocaleString()+' yd'+(src==='provisional'?' · provisional<br>published '+o.total.toLocaleString():'')+(o.rating?'<br>rating '+o.rating+' / slope '+o.slope:'')+'</small></button>'}).join('');
+  $('cardSrc').innerHTML=(TEE_ORDER.some(function(t){return card.source(t)==='provisional'})?'Green and Blue use the newer yardages you supplied (<b>provisional</b> — not yet confirmed against a club-issued card). Other tees use the published card. ':'')+C.scorecard.original.sources[0].name+'.'}
 $('teeList').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;teePick=b.dataset.t;drawTees()});
 $('teeGo').onclick=function(){prefs.tee=teePick;savePrefs();
-  if(teeMode==='start'){R=K.newRound(teePick,$('startDate').value||K.todayStr());saveRound()}else{R.tee=teePick;saveRound()}
+  if(teeMode==='start'){R=K.newRound(teePick,$('startDate').value||K.todayStr(),NH);saveRound()}else{R.tee=teePick;saveRound()}
   if(teeMode==='start'&&S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=hole();if(S.hd&&S.hd.n===hole()&&S.hd.data){S.simTee=null;simToTee(hole(),S.hd.data)}}   // v5.12.0: simulated start follows the tee confirmed for a new round
   $('teeModal').classList.remove('open');render()};
 $('teeCancel').onclick=function(){$('teeModal').classList.remove('open')};
 $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclick=function(){openTee('change')};
 
 // ---------- holes / tabs
-function goHole(n,manual){if(!R||n<1||n>18)return;if(manual&&n!==R.hole)gcHole(n);R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
+function goHole(n,manual){if(!R||n<1||n>NH)return;if(manual&&n!==R.hole)gcHole(n);R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
   S.view='tee';S.tf={n:n};S.zoom=null;S.box=null;if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;   // v5.10.0: every hole is a fresh Tee View (scores/round untouched)
   if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
   if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n;setTap('me');if(S.hd&&S.hd.n===n&&S.hd.data){S.simTee=null;simToTee(n,S.hd.data)}}   // v5.10.0: Simulation stays on; player moves to the new tee box once the hole loads; GPS stays OFF
@@ -836,7 +856,7 @@ function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'p
 $('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
 
 function render(){
-  if(pins.rollover())toast('New day — enter today’s pins.');
+  if(HASPINS&&pins.rollover())toast('New day — enter today’s pins.');
   var n=hole();
   if(!S.hd||S.hd.n!==n){S.hd={n:n,data:null};loadHole(n,function(d){if(S.hd&&S.hd.n===n){S.hd.data=d;if(S.simTee===n&&S.mode==='sim'){S.simTee=null;simToTee(n,d)}render()}})}
   renderHeader();
@@ -845,10 +865,15 @@ function render(){
   if(S.tab==='score')renderScore();
   syncViewButton();   // v5.14.0: last, after every automatic or manual view change
 }
-$('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
+if(HASPINS)$('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  '<b>Green Slope view (experimental):</b> slope % is derived from the green-reading contours calibrated with 2021 USGS lidar, not surveyed. Resolution is about 1 m, a spot near a threshold may show the neighbouring colour, and the outer edges are partly estimated. Lower confidence on Holes 2, 4, 6, 10 and 15 (weaker calibration). The Elevation view is the approved map. '+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
+else{$('fine').innerHTML='Live GPS: front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
+  'Course outlines (tees, fairways, bunkers, water) are mapped from OpenStreetMap and aerial imagery and are not surveyed: confirm hazards on the course. Woods are illustrative. '+
+  'Green maps are redrawn in the AI Caddie green style; colours show relative high and low only. <b>Slope view (experimental, where available):</b> slope derived from contour and lidar data, not surveyed. '+
+  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
+  $('psSec').hidden=true;$('hzNote').innerHTML='Hazard outlines are mapped from OpenStreetMap and aerial imagery, not surveyed. Treat front and carry as estimates.'}
 updWake();
 window.__play={autoViewFor:autoViewFor,resolveView:resolveView,mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
@@ -860,7 +885,7 @@ gps.attach();
    tee = the documented start-of-line fallback with its warning), Move Me, Tee View. Round, current hole, scores, pins,
    profiles and history are not reset; only the selected tee changes to Green (scores kept). Tapping GPS OFF ends
    Simulation and starts live GPS (srcTag handler, unchanged). */
-function startupDefaults(){prefs.tee='Green';savePrefs();if(R&&R.tee!=='Green'){R.tee='Green';saveRound()}
+function startupDefaults(){prefs.tee=DEF_TEE;savePrefs();if(R&&R.tee!==DEF_TEE){R.tee=DEF_TEE;saveRound()}
   S.mode='sim';S.me=null;S.acc=null;S.meLabel='';S.target=null;S.simTee=hole();setTap('me');
   S.tab='fly';S.view='tee';S.mid=false;S.viewManual=false;S.zoom=null;S.box=null;S.tf={n:hole()}}
 startupDefaults();

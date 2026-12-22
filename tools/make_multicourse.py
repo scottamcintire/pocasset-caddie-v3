@@ -87,7 +87,7 @@ def patch_pocasset(d, c, ver):
     t = sub1(t, '<a class="btn2 menuitem" href="../">All holes · hole list ›</a>', '<a class="btn2 menuitem" href="../">⌂ AI Caddie home ›</a>', 'home link')
     t = resub1(t, r"window\.AICADDIE_ANALYTICS=\{[^}]*\};",
                "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'%s',label:'%s',hosts:['scottamcintire.github.io']};"
-               "window.AIC_COURSE=%s;window.AIC_COURSES_ROOT='../';" % (c['analytics'], c['name'], js_str(c['page_cfg'])), 'analytics config')
+               "window.AIC_COURSE=%s;window.AIC_COURSES_ROOT='../';window.AICADDIE_COURSE=%s;" % (c['analytics'], c['name'], js_str(c['page_cfg']), js_str(c['profile_course'])), 'analytics config')
     t = sub1(t, '<script src="analytics.js"></script>', '<script src="../analytics.js?v=%s"></script>' % ver, 'analytics src')
     t = resub1(t, r'<script src="v6profile\.js\?v=[^"]*"></script>', '<script src="../v6profile.js?v=%s"></script><script src="../aic-course.js?v=%s"></script>' % (ver, ver), 'profile src')
     t = resub1(t, r"if\('serviceWorker' in navigator&&location\.protocol==='https:'\)window\.addEventListener\('load',function\(\)\{navigator\.serviceWorker\.register\('sw\.js'\)\.catch\(function\(\)\{\}\)\}\);",
@@ -107,6 +107,26 @@ def patch_pocasset(d, c, ver):
             os.remove(os.path.join(d, f))
     if os.path.isdir(os.path.join(d, 'icons')):
         shutil.rmtree(os.path.join(d, 'icons'))
+
+
+FALMOUTH_APP_FILES = ('index.html', 'caddie.js', 'flyover.js', 'geo.js', 'advisor.js')
+
+
+def patch_v6_course(d, c, ver):
+    """v6.3.0-rc.5 (owner 22 Dec 2026, BL-247): a course built with the standard pipeline (Falmouth Osprey, Talon) runs on the SAME
+    course page as Pocasset (the master template): the published build's course data (course.js, holes/, img/) is kept byte for
+    byte; its older page and scripts are replaced by this source tree's page and app scripts, with the course's own storage prefix
+    (rounds already on the phone stay visible), name, analytics and hole list. The page takes course differences from the data."""
+    for f in FALMOUTH_APP_FILES:
+        os.remove(os.path.join(d, f))
+    patch_pocasset(d, c, ver)
+    p = os.path.join(d, 'caddie.js')
+    wr(p, sub1(rd(p), "var PREFIX = 'pocasset_v6a:';", "var PREFIX = '%s';" % c['prefix'], 'storage prefix'))
+    holes = course_data(d)['flyover_holes']
+    p = os.path.join(d, 'advisor_config.js')
+    wr(p, resub1(rd(p), r'holes: \[[0-9, ]+\],', 'holes: %s,' % json.dumps(sorted(holes)), 'advisor holes'))
+    p = os.path.join(d, 'v6ui.js')
+    wr(p, sub1(rd(p), "'AI Caddie · Pocasset · Beta · version '", "'AI Caddie · %s · Beta · version '" % c['short'], 'v6ui version line'))
 
 
 def patch_falmouth(d, c, ver, data):
@@ -214,9 +234,11 @@ def main():
         shutil.copytree(src[c['id']], d)
         data = course_data(d)
         page0 = rd(os.path.join(d, 'index.html'))
-        c['page_cfg'] = {'id': c['id'], 'name': c['name'], 'short': c['short'], 'start': c['start'], 'prompt': c['family'] == 'v3-falmouth', 'analytics': c['family'] == 'v3-falmouth', 'exploreRound': c['family'] == 'v3-pocasset-v6'}
+        c['page_cfg'] = {'id': c['id'], 'name': c['name'], 'short': c['short'], 'start': c['start'], 'prompt': c['family'] == 'v3-falmouth', 'analytics': c['family'] == 'v3-falmouth', 'exploreRound': c['family'] in ('v3-pocasset-v6', 'v6-course')}
         if c['family'] == 'v3-pocasset-v6':
             patch_pocasset(d, c, ver)
+        elif c['family'] == 'v6-course':
+            patch_v6_course(d, c, ver)
         elif c['family'] == 'v3-falmouth':
             patch_falmouth(d, c, ver, data)
         else:

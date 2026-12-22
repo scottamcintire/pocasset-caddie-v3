@@ -25,7 +25,7 @@
   };
   Course.prototype.nearestHole = function (point) {
     var self = this, c = [];
-    for (var i = 0; i < 18; i++) c.push({ number: i + 1, d: self.lineDist(point, i + 1) });
+    Object.keys(this.GREEN_MAP).forEach(function (k) { c.push({ number: +k, d: self.lineDist(point, +k) }); });   // v6.3 rc.5: every mapped hole (18 at Pocasset, 9 at Talon)
     c.sort(function (a, b) { return a.d - b.d; });
     return c;
   };
@@ -97,8 +97,8 @@
   function Pins(store, greens, placePin) { this.s = store; this.G = greens; this.place = placePin; this.P = store.get('pins') || {}; var P = this.P; P.pins = P.pins || {}; P.depths = P.depths || {}; P.sideDraft = P.sideDraft || {}; this.rollover(); }
   Pins.prototype.save = function () { this.s.set('pins', this.P); };
   Pins.prototype.rollover = function (now) { var t = todayStr(now), P = this.P; if (P.date !== t) { if (Object.keys(P.pins).length) P.previous = { date: P.date, pins: P.pins }; P.pins = {}; P.date = t; this.save(); return true; } return false; };
-  Pins.prototype.pinFor = function (n) { var p = this.P.pins[n]; return p ? { src: 'today', p: p } : { src: 'sample', p: this.G[n - 1].sample }; };
-  Pins.prototype.depthFor = function (n) { var p = this.P.pins[n]; return p && p.depth != null ? p.depth : this.P.depths[n] != null ? this.P.depths[n] : this.G[n - 1].depth; };
+  Pins.prototype.pinFor = function (n) { var p = this.P.pins[n]; if (!this.G) return { src: 'none', p: null }; return p ? { src: 'today', p: p } : { src: 'sample', p: this.G[n - 1].sample }; };   // rc.5: no pin model (Falmouth) = no flag
+  Pins.prototype.depthFor = function (n) { var p = this.P.pins[n]; if (!this.G) return null; return p && p.depth != null ? p.depth : this.P.depths[n] != null ? this.P.depths[n] : this.G[n - 1].depth; };
   Pins.prototype.set = function (n, f, e, side, d) {   // V2.3.1 readEntry
     if (d !== '' && d != null) this.P.depths[n] = +d;
     if (f === '' || e === '' || d === '' || f == null || e == null || d == null) delete this.P.pins[n];
@@ -107,7 +107,7 @@
   };
   Pins.prototype.clear = function (n) { delete this.P.pins[n]; this.save(); };
   Pins.prototype.clearAll = function () { this.P.pins = {}; this.save(); };
-  Pins.prototype.placed = function (n) { var st = this.pinFor(n), H = this.G[n - 1], r = this.place(H, st.p); return { src: st.src, p: st.p, res: r, ll: r.px ? uv2ll(H, r.uv[0], r.uv[1]) : null }; };
+  Pins.prototype.placed = function (n) { if (!this.G) return { src: 'none', p: null, res: { err: 'No pin model for this course.' }, ll: null }; var st = this.pinFor(n), H = this.G[n - 1], r = this.place(H, st.p); return { src: st.src, p: st.p, res: r, ll: r.px ? uv2ll(H, r.uv[0], r.uv[1]) : null }; };
   Pins.prototype.todayPinLL = function (n) { var x = this.placed(n); return x.src === 'today' ? x.ll : null; };
   /* Read-only copy of TODAY's pins from V2.3.1's storage (never writes V2.3.1's key). Returns the number copied. */
   Pins.prototype.copyFromV231 = function (ls) {
@@ -126,8 +126,8 @@
   Store.prototype.remove = function (k) { try { this.ls.removeItem(this.key(k)); } catch (e) { } };
 
   // ---------- scoring (V2.3.1 rules) ----------
-  function newRound(tee, date) {
-    var h = []; for (var i = 0; i < 18; i++) h.push({ strokes: null, putts: null, fairway: '', notes: '', pin: '' });
+  function newRound(tee, date, holes) {
+    var h = []; for (var i = 0; i < (holes || 18); i++) h.push({ strokes: null, putts: null, fairway: '', notes: '', pin: '' });
     return { id: 'r' + Date.now(), started: new Date().toISOString(), date: date || todayStr(), tee: tee, hole: 1, holes: h };
   }
   function adjust(round, n, field, delta, pars) {   // V2.3.1 adjust: first tap sets par (strokes) / 2 (putts)
