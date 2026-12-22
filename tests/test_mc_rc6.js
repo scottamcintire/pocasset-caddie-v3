@@ -69,10 +69,13 @@ for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ct
 for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ctxFor(dev,[WEDGE]);const pg=await open(c);const bad=[];let cnt=0;
   for(let h=1;h<=18;h++){await hole(pg,h);for(const D of [200,190,183,170,150,120,95,70,50,30,15]){const L=await pg.evaluate(n=>__play.HD[n].hole.lineLen/0.9144,h);if(D>L-25)continue;cnt++;const r=await place(pg,h,D);if(!r.both)bad.push(Object.assign({h,D},r))}}
   // the one hole whose tee picture puts the green at the picture's top edge (Hole 10, dogleg): golfer and green visible but the green centre within 8 px of the edge
-  // known (reported): Hole 13 at 200 yd (Fairway frame, golfer just under the advice bar) and Hole 15 at 120 yd (par 3 Tee View)
-  const real=bad.filter(x=>!(x.h===10&&x.gr&&x.gr[1]>=x.top-2)&&!(x.h===13&&x.D===200)&&!(x.h===15&&x.D===120));
+  // known (reported): Hole 15 at 120 yd (par 3 Tee View). Hole 13 at 200 yd was one until rc.7 (BL-252)
+  const real=bad.filter(x=>!(x.h===10&&x.gr&&x.gr[1]>=x.top-2)&&!(x.h===15&&x.D===120));
   console.log('INFO '+dev+' framing: '+(cnt-bad.length)+'/'+cnt+' both visible; not: '+JSON.stringify(bad.map(x=>x.h+'@'+x.D)));
-  ok('3 '+dev+': golfer and green both on screen, above the advice and tab bars, at '+cnt+' positions (18 holes, 200 yd to 15 yd), apart from 3 reported cases',real.length===0,real.slice(0,6));
+  ok('3 '+dev+': golfer and green both on screen, above the advice and tab bars, at '+cnt+' positions (18 holes, 200 yd to 15 yd), apart from 2 reported cases',real.length===0,real.slice(0,6));
+  // rc.7 (BL-252): Hole 13 from 215 to 185 yd, golfer at least 12 px above the advice bar
+  {await hole(pg,13);const low=[];for(let D=215;D>=185;D-=5){const r=await place(pg,13,D);if(!r.both||r.me[1]>r.lim-12)low.push(Object.assign({D},r));if(D===200){await W(300);await shot(pg,'rc7_h13_200_'+dev.replace(/ /g,'_'))}}
+    ok('3 '+dev+': Hole 13 at 215 to 185 yd, golfer clear of the advice bar and green visible',low.length===0,low)}
   if(dev==='iPhone 13'){for(const [h,D] of [[1,190],[4,183],[3,95]]){await hole(pg,h);const r=await place(pg,h,D);await W(500);
       ok('3 owner case Hole '+h+' at '+D+' yd: golfer and green visible ('+r.view+')',r.both,r);await shot(pg,'rc6_h'+h+'_'+D)}
     await hole(pg,4);const v=[];for(const D of [330,250,60])v.push((await place(pg,4,D)).view);

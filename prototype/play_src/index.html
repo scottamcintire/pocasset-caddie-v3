@@ -578,6 +578,10 @@ function midBox(n,hd,v,me,r){
   var zb=zoomTarget(n,hd,v,me,r);
   var pts=midPoints(n,hd,me,r).map(function(q){return v.V.project(q[0],q[1])});
   var b=frameBox(v.width,v.height,MID_Z_MAX,pts,0.10,0.06,midHiddenFrac());
+  if(b&&me&&S.me&&r&&r.onCourse&&r.center<=MID_REACH_YD){   // rc.7 (BL-252): a golfer inside the frame's reach but behind it (short par 4s: Hole 13 at 190-215 yd) is fitted in too; every other frame is unchanged
+    var p=v.V.project(me[0],me[1]);
+    if(p&&(p[0]<b.x+0.03*b.w||p[0]>b.x+0.97*b.w||p[1]>b.y+(1-midHiddenFrac())*b.h))b=frameBox(v.width,v.height,MID_Z_MAX,pts.concat([p]),0.10,0.06,midHiddenFrac());
+  }
   if(zb&&zb.z>1&&(!b||zb.z>b.z))return zb;   // closer than the mid frame: the existing approach zoom wins
   return b&&b.z>1?b:null;
 }
