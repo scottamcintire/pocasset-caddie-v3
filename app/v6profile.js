@@ -200,7 +200,7 @@
       preferences: {
         more_reliable: own,
         favoured: fav, balance: pr.balance || '', auto_driver_on_par4: false, auto_closest_club: false,
-        short_game: sg && sg.below_yd ? { below_yd: sg.below_yd, tight_lie_club: cn(sg.tight_lie_club || ''), rough_club: cn(sg.rough_club || ''), tight_lie_avoid: strList(sg.tight_lie_avoid), prefer_partial_over_full: !!sg.prefer_partial_over_full, prefer_three_quarter_over_full: !!sg.prefer_partial_over_full } : null,
+        short_game: sg && sg.below_yd ? Object.assign({ below_yd: sg.below_yd, tight_lie_club: cn(sg.tight_lie_club || ''), tight_lie_avoid: strList(sg.tight_lie_avoid), prefer_partial_over_full: !!sg.prefer_partial_over_full, prefer_three_quarter_over_full: !!sg.prefer_partial_over_full }, sg.rough_club ? { rough_club: cn(sg.rough_club) } : {}) : null,   // rc.6: rough club only when the golfer chose one
         approach_layup: al && al.enabled !== false && typeof al.min_distance_yd === 'number' && al.min_distance_yd > 0 ?
           { enabled: true, min_distance_yd: al.min_distance_yd, highly_preferred: strList(al.highly_preferred), preferred: strList(al.preferred), avoid_unless_necessary: strList(al.avoid_unless_necessary) } : { enabled: false }
       },
