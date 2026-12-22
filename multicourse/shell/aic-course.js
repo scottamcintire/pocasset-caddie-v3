@@ -22,7 +22,7 @@
     var demo = null;   // explore on an app that needs a round to move between holes (Pocasset): an in-memory round, never saved
     P.get = function (k) {
       if (EXPLORE && NOSTATE.indexOf(k) >= 0) {
-        if (k === 'round' && CFG.exploreRound && K.newRound) { if (!demo) { var pr = get.call(this, 'prefs') || {}; demo = K.newRound(pr.tee || CFG.tee || 'White', ''); demo.explore = true; } return demo; }
+        if (k === 'round' && CFG.exploreRound && K.newRound) { if (!demo) { var pr = get.call(this, 'prefs') || {}; demo = K.newRound(pr.tee || CFG.tee || 'White', '', ((window.COURSE || {}).scorecard || {}).par ? COURSE.scorecard.par.length : 18); demo.explore = true; } return demo; }
         return null;
       }
       return get.call(this, k);

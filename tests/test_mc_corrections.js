@@ -26,7 +26,7 @@ const LEG={schema:'ai-caddie-platform/golfer-profile@1',golfer:'me',distances_ar
     await p.goto(BASE+f+'/?explore=1');await W(1300);
     const s=await p.evaluate(()=>({mode:__play.S.mode,me:!!__play.S.me,chip:document.getElementById('aicSim').textContent,banner:document.getElementById('provBanner')?getComputedStyle(document.getElementById('provBanner')).display:'none',warn:(document.getElementById('aicWarn')||{textContent:'n/a'}).textContent}));
     ok(dev+' 5 '+f+': explore opens in simulation with the ball on the tee, label "SIMULATED ball · tap map to move", Reset to tee',s.mode==='sim'&&s.me&&/SIMULATED ball/.test(s.chip)&&/Reset to tee/.test(s.chip),s);
-    ok(dev+' 6 '+f+': no fixed BETA banner; Falmouth shows the compact warning chip',s.banner==='none'&&(f==='pocasset'||/Unverified|Beta/.test(s.warn)),s);
+    ok(dev+' 6 '+f+': no BETA banner and no Beta / Unverified chip on the playing screen (owner 22 Dec 2026 consumer cleanup; map notes are in Course information)',s.banner==='none'&&s.warn==='n/a',s);
     let shown=0,cover=[],one=[];
     for(const h of (f==='talon'?[1,3,5,9]:[1,4,9,16])){await p.evaluate(n=>__play.goHole(n,true),h);await W(900);
       const box=await p.locator('#stage').boundingBox();await p.mouse.click(box.x+box.width*0.5,box.y+box.height*0.55);await W(500);

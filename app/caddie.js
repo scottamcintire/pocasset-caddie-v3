@@ -137,7 +137,7 @@
     return h[field];
   }
   function totals(round, pars, from, to) {   // V2.3.1 totals (to-par counts only scored holes); optional hole range
-    from = from || 1; to = to || 18; var strokes = 0, par = 0, putts = 0, scored = 0, fw = 0, fwHit = 0;
+    from = from || 1; to = to || round.holes.length; var strokes = 0, par = 0, putts = 0, scored = 0, fw = 0, fwHit = 0;
     for (var i = from - 1; i < to; i++) { var h = round.holes[i]; if (h.strokes !== null) { strokes += h.strokes; par += pars[i]; scored++; } putts += h.putts || 0; if (pars[i] > 3 && h.fairway) { fw++; if (h.fairway === 'hit') fwHit++; } }
     var rel = strokes - par;
     return { scored: scored, strokes: scored ? strokes : null, toPar: scored ? (rel > 0 ? '+' + rel : rel === 0 ? 'E' : String(rel)) : 'E', putts: putts, fairways: fw ? fwHit + '/' + fw : '—' };

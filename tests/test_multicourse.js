@@ -18,7 +18,8 @@ async function onboard(pg,o){await pg.goto(BASE+'welcome.html#setup');await W(30
   for(let i=0;i<o.drvSteps;i++)await pg.click('#dist button[data-c="Driver"][data-d="5"]');
   await pg.click('#distNext');for(const c of o.fav||[])await pg.click('#fav .chip[data-c="'+c+'"]');for(const c of o.avoid||[])await pg.click('#avoid .chip[data-c="'+c+'"]');
   for(const m of o.miss||[])await pg.click('#miss .chip[data-v="'+m+'"]');await pg.click('#strat .opt[data-v="'+o.strat+'"]');await pg.click('#prefNext');await W(200)}
-async function simAdvice(pg,holes){const out=[];await pg.evaluate(()=>{__play.enterSim()});await W(300);
+const SIM=pg=>pg.evaluate(()=>{const P=__play;if(P.enterSim)P.enterSim();else if(P.S.mode!=='sim'){P.S.mode='sim';P.render()}}),NOSIM=pg=>pg.evaluate(()=>{const P=__play;if(P.exitSim)P.exitSim();else{P.S.mode='off';P.S.me=null;P.render()}});   // rc.5: one course page; simulation is on at load
+async function simAdvice(pg,holes){const out=[];await SIM(pg);await W(300);
   for(const h of holes){await pg.evaluate(n=>__play.goHole(n,true),h);await W(500);await pg.locator('#presets button',{hasText:/tee/i}).first().click().catch(()=>{});await W(300);
     out.push(await pg.evaluate(()=>{const A=__play.S.adv;return A&&A.attack?A.attack.club:''}))}return out}
 const ALEX={name:'Alex',abil:'beginner',bag:['Driver','5-Hybrid','7-Iron','9-Iron','PW','56° Wedge'],drvSteps:3,fav:['7-Iron'],avoid:['5-Hybrid'],miss:['right','short'],strat:'safe'};
@@ -28,9 +29,9 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 0. public files carry rules only; registry
   const reg=fs.readFileSync(path.join(DIR,'courses.js'),'utf8'),C=JSON.parse(reg.slice(reg.indexOf('['),reg.lastIndexOf(']')+1));
   ok('0a registry: Osprey, Talon, Pocasset in that order; 18/9/18 holes; existing storage prefixes kept',C.map(c=>c.id).join()==='osprey,talon,pocasset'&&C.map(c=>c.holes).join()==='18,9,18'&&C.map(c=>c.prefix).join()==='falmouth_beta_v1:,talon_beta_v1:,pocasset_v6a:',C.map(c=>[c.id,c.holes,c.prefix]));
-  ok('0b provisional warnings preserved (Osprey hole 16, Talon hole 8 tee, Pocasset provisional yardages)',/16/.test(C[0].notes.join())&&/Hole 8: tee not mapped/.test(C[1].notes.join())&&/Provisional yardages/.test(C[2].notes.join()),C.map(c=>c.notes));
-  const pub=['osprey/index.html','talon/index.html','pocasset/advisor_config.js'].map(f=>fs.readFileSync(path.join(DIR,f),'utf8'));
-  ok('0c no golfer clubs in public files (Falmouth config: clubs:[]; Pocasset rules only)',/clubs:\[\],preferences:\{\}/.test(pub[0])&&/clubs:\[\],preferences:\{\}/.test(pub[1])&&/clubs:\s*\[\]/.test(pub[2])&&!/aic_profile_v1'\s*,\s*JSON/.test(pub[0]));
+  ok('0b provisional warnings preserved (Osprey hole 16, Talon hole 8 tee, Pocasset provisional yardages)',/16/.test(C[0].notes.join())&&/Hole 8: tee positions are approximate/.test(C[1].notes.join())   /* rc.5: Hole 8 tees added (owner 22 Dec 2026); the note stays, reworded */&&/Provisional yardages/.test(C[2].notes.join()),C.map(c=>c.notes));
+  const pub=['osprey/advisor_config.js','talon/advisor_config.js','pocasset/advisor_config.js']   /* rc.5: every course uses the Pocasset page and its public rules file */.map(f=>fs.readFileSync(path.join(DIR,f),'utf8'));
+  ok('0c no golfer clubs in public files (rules only on every course)',pub.every(x=>/clubs:\s*\[\]/.test(x)&&/preferences:\s*\{\}/.test(x))&&!/aic_profile_v1'\s*,\s*JSON/.test(fs.readFileSync(path.join(DIR,'osprey/index.html'),'utf8')));
   // ---------- 1. first visit
   const [c1,p]=await mk();await p.goto(BASE);await W(400);
   const first=await p.textContent('#app');
@@ -54,14 +55,14 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   ok('7 Osprey advice uses Alex\'s profile (own 6 clubs at her own distances: v6.2 owner decision 19 Dec 2026, no -5% for a short miss), Falmouth rules + safe/right-miss margins, all 18 holes',cfgO&&cfgO.clubs.length===6&&cfgO.clubs.includes('Driver:195')&&cfgO.r.corridor_half_yd===15&&cfgO.r.reach_tolerance_yd===0&&cfgO.r.side_tolerance_pct===10&&cfgO.holes===18,cfgO);
   const advO=await simAdvice(p,[1,2,3,4,5,9,10,14,18]);
   ok('8 Osprey Shot Advisor recommends clubs from Alex\'s bag on simulated tees',advO.filter(Boolean).length>=7&&advO.filter(Boolean).every(c=>ALEX.bag.includes(c)||c==='56° Wedge'),advO);
-  await p.evaluate(()=>__play.exitSim());await W(300);
-  await p.evaluate(()=>{__play.goHole(1,true)});await W(300);await p.evaluate(()=>__play.setTab('score'));await W(200);await p.click('#sPlus');await p.click('#sSave');await W(200);
+  await NOSIM(p);await W(300);
+  await p.evaluate(()=>{__play.goHole(1,true)});await W(300);await p.evaluate(()=>__play.setTab('score'));await W(200);await p.click('#sPlus');await p.click('#sPlus');await W(200);   // rc.5: the score is saved on each tap (no separate Save)
   R=JSON.parse(await LS(p,'falmouth_beta_v1:round'));
   ok('9 score saved on hole 1 (survives in storage)',R.holes[0].strokes===5,R.holes[0]);
-  await p.click('#menuBtn');const menu=await p.locator('#menuList').innerText();
+  await p.click('#holesBtn');const menu=await p.locator('#holesMenu').innerText();
   ok('10 Osprey menu: My caddie · Alex, Send feedback, AI Caddie home; old "Remove golfer profile" gone',/My caddie · Alex/.test(menu)&&/Send feedback/.test(menu)&&/AI Caddie home/.test(menu)&&!/Remove golfer profile/.test(menu),menu);
-  ok('10b course named on screen during play',/Osprey/.test(await p.textContent('#brandSub')));
-  await p.click('[data-m="home"]');await W(500);
+  ok('10b course named on screen during play',/Osprey/.test(await p.textContent('.aicCourse')));
+  await p.click('#holesMenu a[href="../"]');await W(500);
   ok('11 home after leaving: Resume Round · Falmouth Osprey (hole, tee, 1 of 18 scored)',/Resume Round · Falmouth Osprey[\s\S]*1 of 18 holes scored/.test(await p.textContent('#app')));
   // ---------- 3. second course while Osprey unfinished
   await p.click('text=Start a Round');await W(200);await p.click('[data-c="pocasset"]');await W(300);
@@ -84,8 +85,8 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 5. exploration isolation
   const before={o:await LS(p,'falmouth_beta_v1:round'),oh:await LS(p,'falmouth_beta_v1:history'),p:await LS(p,'pocasset_v6a:round'),ph:await LS(p,'pocasset_v6a:history')};
   await p.goto(BASE+'osprey/?explore=1');await W(800);
-  const ex=await p.evaluate(()=>({R:__play.R(),tee:document.getElementById('teeModal').classList.contains('open'),rb:getComputedStyle(document.getElementById('roundBtn')).display,sub:document.getElementById('brandSub').textContent}));
-  ok('18 explore Osprey: no round shown (the active round is not touched), no Start Round, "exploring" label',ex.R===null&&!ex.tee&&ex.rb==='none'&&/exploring/.test(ex.sub),ex);
+  const ex=await p.evaluate(()=>({R:__play.R(),tee:document.getElementById('teeModal').classList.contains('open'),rb:getComputedStyle(document.getElementById('v6Score')).display,sub:document.querySelector('.aicCourse').textContent}));
+  ok('18 explore Osprey: no round shown (the active round is not touched), no Start Round, "exploring" label',(ex.R===null||ex.R.explore===true)&&!ex.tee&&ex.rb==='none'&&/exploring/.test(ex.sub),ex);   // rc.5: same in-memory explore round as Pocasset (never saved: check 21)
   const advE=await simAdvice(p,[3,7,12]);
   ok('19 explore: simulated positions and personalised advice work',advE.filter(Boolean).length>=2,advE);
   await p.goto(BASE+'pocasset/?explore=1');await W(1200);
@@ -96,7 +97,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 6. finish rounds: Osprey 18 complete, Talon 9 complete, Pocasset partial
   await p.goto(BASE+'osprey/');await W(900);if(await p.isVisible('#resumeGo'))await p.click('#resumeGo');
   await p.evaluate(()=>{const R=__play.R();R.holes.forEach((h,i)=>{h.strokes=__play.card.par[i]+1;h.putts=2;h.fairway=i%2?'hit':'left'})});
-  await p.evaluate(()=>__play.finishRound());await W(700);
+  ACCEPT=true;await p.evaluate(()=>document.getElementById('finish').click());await W(700);ACCEPT=false;
   ok('22 finishing a round offers Round History / AI Caddie home',/Round saved/.test(await p.textContent('.aicSheet').catch(()=>'')));
   await p.click('.aicSheet >> text=See it in Round History');await W(500);
   let hist=await p.locator('.rnd').allInnerTexts();
@@ -105,7 +106,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   ok('24 round detail: holes, Out/In, putts 36, fairways 5/... recorded',/Out/.test(det)&&/In/.test(det)&&/36/.test(det)&&/Fairways/.test(det),det.slice(0,300));
   await p.click('.sheet >> text=Close');
   await p.goto(BASE+'talon/?start=1');await W(900);await p.click('#teeGo');await W(400);
-  await p.evaluate(()=>{const R=__play.R();R.holes.forEach((h,i)=>{h.strokes=__play.card.par[i];h.putts=2})});await p.evaluate(()=>__play.finishRound());await W(500);
+  await p.evaluate(()=>{const R=__play.R();R.holes.forEach((h,i)=>{h.strokes=__play.card.par[i];h.putts=2})});ACCEPT=true;await p.evaluate(()=>document.getElementById('finish').click());await W(500);ACCEPT=false;
   const tal=JSON.parse(await LS(p,'talon_beta_v1:history'));
   ok('25 Talon 9-hole round saved with 9 holes, tagged Alex',tal.length===1&&tal[0].holes.length===9&&tal[0].golfer===alexId);
   await p.goto(BASE+'pocasset/');await W(1200);
@@ -171,7 +172,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
     await q.click('#teeGo');await W(400);
     const holesOff=[];for(let h=1;h<=9;h++){await q.evaluate(n=>__play.goHole(n,true),h);let okH=false;for(let t=0;t<25&&!okH;t++){await W(120);okH=await q.evaluate(n=>!!(__play.S.hd&&__play.S.hd.n===n&&__play.S.hd.data)&&document.getElementById('img').complete&&document.getElementById('img').naturalWidth>0,h)}holesOff.push(okH)}
     ok('44 offline: Talon opens, starts a round with the golfer\'s advice, all 9 holes and pictures load',t1.tee&&t1.cfg&&holesOff.every(Boolean),{t1,holesOff});
-    await q.evaluate(()=>{__play.setTab('score')});await W(200);await q.click('#sPlus');await q.click('#sSave');await q.reload();await W(1200);
+    await q.evaluate(()=>{__play.setTab('score')});await W(200);await q.click('#sPlus');await q.reload();await W(1200);
     ok('45 offline: score survives a reload; round resumes',await q.evaluate(()=>{const R=JSON.parse(localStorage.getItem('talon_beta_v1:round'));return R&&R.holes.some(h=>h.strokes!=null)}));
     await ctx.setOffline(false);
     const cn=await q.evaluate(()=>caches.keys());

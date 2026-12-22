@@ -137,6 +137,11 @@ main{min-height:calc(100svh - 260px)}
 .hzbox{margin-top:10px;border-top:1px solid var(--line)}.hzbox summary,.info summary{cursor:pointer;padding:9px 2px;font-size:13px;font-weight:800;color:#cfe0f7;list-style-position:inside}
 .hzbox .list{margin-top:0}.hzbox .fine{margin-top:6px}.info{margin-top:12px;border-top:1px solid var(--line)}.info .fine{margin-top:4px}
 [hidden]{display:none!important}
+/* v5.17/5.18 TEST, in the pilot from rc.5 (owner 22 Dec 2026): CURRENT | INDEPENDENT green maps (Pocasset; Refined C independent maps) */
+.gsrc{display:flex;justify-content:center;margin:0 0 8px}.gsrc .seg button{font-size:12px;letter-spacing:.4px;padding:9px 12px}
+.gsrc .seg button.on.ind{background:#b8432f}
+.xbanner{margin:0 4px 6px;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:9px;background:#3a1610;border:1px solid #b8432f;color:#ffd9cf;font-size:12px;line-height:1.35;text-align:center}
+.gconf{margin:8px 4px 0;font-size:12px;color:#cfe3d4;line-height:1.45;text-align:center}.gconf b{color:#fff}
 /* v5.13.0 green view toggle (Slope | Elevation) and legend */
 .gview{display:flex;justify-content:center;margin:0 0 8px}
 .glegend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;font-size:12px;color:#cfe3d4;margin:8px 4px 0}
@@ -182,7 +187,7 @@ main{min-height:calc(100svh - 260px)}
     </div>
   </section>
   <section id="pGreen" hidden>
-    <div class="greenwrap" id="greenCard"><p class="psline" id="psLine" hidden></p><div class="gview"><div class="seg" id="gView" role="group" aria-label="Green map"><button id="gvSlope" aria-pressed="true">Slope</button><button id="gvElev" aria-pressed="false">Elevation</button></div></div><div class="gedge">↑ BACK</div><div id="greenHost"></div><div class="gedge">FRONT · approach ↓</div><div class="glegend" id="gLegend"></div>
+    <div class="greenwrap" id="greenCard"><p class="psline" id="psLine" hidden></p><div class="gsrc" id="gSrcRow" hidden><div class="seg" id="gSrc" role="group" aria-label="Green map source"><button id="gsCur" aria-pressed="true">CURRENT GREEN</button><button id="gsInd" class="ind" aria-pressed="false">INDEPENDENT GREEN</button></div></div><p class="xbanner" id="xBanner" hidden>Lidar map · not checked on the ground</p><div class="gview"><div class="seg" id="gView" role="group" aria-label="Green map"><button id="gvSlope" aria-pressed="true">Slope</button><button id="gvElev" aria-pressed="false">Elevation</button></div><div class="seg" id="gViewInd" role="group" aria-label="Independent map layer" hidden><button id="giMap" aria-pressed="true">Slope map</button><button id="giConf" aria-pressed="false">Confidence</button></div></div><div class="gedge">↑ BACK</div><div id="greenHost"></div><div class="gedge">FRONT · approach ↓</div><div class="glegend" id="gLegend"></div><p class="gconf" id="gConf" hidden></p>
       <p class="pinmsg" id="pinMsg"></p></div>
     <div class="panel">
       <h3>🚩 Today's pin · Hole <span id="pinHole">1</span></h3>
@@ -193,8 +198,8 @@ main{min-height:calc(100svh - 260px)}
         <label>Green depth (yd)<input id="inDepth" type="number" inputmode="decimal" min="1" step="0.5"></label>
       </div>
       <div class="row" style="justify-content:space-between"><span style="font-size:13px;color:#9fb3cf">From center depth: <b id="offset">—</b> yd</span><button class="btn2" id="clearPin">Clear this pin</button></div>
-      <div class="row"><button class="btn2" id="openSheet" style="flex:1">Enter all 18 pins</button><button class="btn2" id="copyPins" style="flex:1">Copy today's pins from V2.3.1</button></div>
-      <p class="fine">Type the numbers from today's ezLocator sheet. Saved on this phone, in V3's own storage, for today only. “Copy from V2.3.1” only reads the pins you entered today in the live app; it never changes them.</p>
+      <div class="row"><button class="btn2" id="openSheet" style="flex:1">Enter all 18 pins</button><button class="btn2" id="copyPins" style="flex:1" hidden>Copy today's pins from V2.3.1</button></div>
+      <p class="fine">Type the numbers from today's pin sheet. Saved on this phone for today only.</p>
     </div>
   </section>
   <section id="pScore" hidden>
@@ -217,9 +222,9 @@ main{min-height:calc(100svh - 260px)}
         <label class="fld">Tee<button class="btn2" id="teeBtn2" style="width:100%;margin-top:4px;padding:11px">—</button></label>
       </div>
       <div class="row"><button class="btn2" id="export" style="flex:1">Export CSV</button><button class="btn2" id="finish" style="flex:1">Finish round</button></div>
-      <h3 style="margin-top:20px">Round history (V3)</h3>
+      <h3 style="margin-top:20px">Round history</h3>
       <div class="list" id="history"></div>
-      <p class="fine">V3 keeps its rounds separately from the live app (V2.3.1). Your V2.3.1 scores are never read, changed or deleted here.</p>
+      <p class="fine">Rounds are saved on this phone. All your rounds: AI Caddie home › Round History.</p>
     </div>
   </section>
 </main>
@@ -676,6 +681,27 @@ function greenLegend(n){
   return '<span><i style="background:#2f9a4c"></i>under 2%</span><span><i style="background:#ead86e"></i>2–3%</span><span><i style="background:#f08a22"></i>3–4%</span><span><i style="background:#d42f2a"></i>4% and over</span>'+
     '<small>Slope derived from contour and lidar data, not surveyed. Estimate only.'+(LOWCONF.indexOf(n)>=0?' Lower confidence on this green.':'')+'</small>'}
 function setGreenView(v){GVIEW=v==='elevation'?'elevation':'slope';store.set('green_view',GVIEW);render()}
+/* v5.17.0 TEST (owner, 17 Dec 2026): CURRENT GREEN | INDEPENDENT GREEN. Only when the build carries C.indep (tools/build_play.py
+   --independent); otherwise the green tab is exactly v5.16.0. CURRENT = the v5.16.0 maps and Slope | Elevation toggle, unchanged.
+   INDEPENDENT = the platform R&D pipeline v0 LiDAR map (EXPERIMENTAL), with a Slope map | Confidence layer. The same pin entry is
+   placed on each map by the unchanged V2.3.1 rule (front distance / depth, side distance) on that map's own outline. GPS
+   distances, scoring, advice and pins are shared and never depend on this switch. Choice kept in storage (green_source). */
+var HASIND=!!(C.indep&&C.indep.length===NH),GSRC=HASIND&&store.get('green_source')==='independent'?'independent':'current',IVIEW=store.get('green_ind_view')==='confidence'?'confidence':'map';
+function setGreenSrc(v){GSRC=HASIND&&v==='independent'?'independent':'current';store.set('green_source',GSRC);render()}
+function setIndView(v){IVIEW=v==='confidence'?'confidence':'map';store.set('green_ind_view',IVIEW);render()}
+$('gsCur').onclick=function(){setGreenSrc('current')};$('gsInd').onclick=function(){setGreenSrc('independent')};
+$('giMap').onclick=function(){setIndView('map')};$('giConf').onclick=function(){setIndView('confidence')};
+var BOOKTXT={agrees:'agrees',broadly:'broadly agrees',partly:'only partly agrees'};
+function indLegend(I){
+  if(IVIEW==='confidence')return '<span><i style="background:#8c8c8c"></i>high</span><span><i style="background:#c9ad5a"></i>medium</span><span><i style="background:#c4504a"></i>low confidence</span>'+
+    '<small>Confidence of the arrow direction at each spot (separate checks of fit size, shift and edge). Every spot within 1.5 m of the edge is at most medium because the outline is not surveyed. Thresholds are proposals, not yet calibrated in the field.</small>';
+  return '<span><i style="background:#45b06a"></i>under 2%</span><span><i style="background:#ecb84c"></i>2–4%</span><span><i style="background:#c23f36"></i>4% and over</span>'+
+    '<small>Experimental slope colours (Refined C). White arrows point downhill (longer = steeper); a faded arrow is less certain. No arrow where the slope is under 1% or the direction is not reliable. Lines every 5 cm of height.</small>'}
+function indInfo(I){var S2=I.stats,f=S2.median_slope_pct<1.6;
+  return 'Hole '+I.hole+' · confidence grade <b>'+S2.confidence_grade+'</b> ('+Math.round(S2.high_share_pct)+'% of spots high, '+S2.tiers.low+' low) · median slope '+S2.median_slope_pct.toFixed(1)+'%'+
+    '<br>Independent LiDAR map from 2021 USGS data, for comparison only: read the green yourself.<br>Desk check against a printed green book: <b>'+BOOKTXT[I.book]+'</b>'+(I.book_note?' ('+esc(I.book_note)+')':'')+'. Neither source is ground truth.'+
+    (f?'<br>Very gentle green: below 1% the direction is not well defined, so no arrow is drawn there.':'')+
+    ([14,15,16,18].indexOf(I.hole)>=0?'<br>The current map’s outline sits 10–20 m from the OpenStreetMap outline used here; the pin uses the same yardages on each map’s own outline.':'')}
 $('gvSlope').onclick=function(){setGreenView('slope')};$('gvElev').onclick=function(){setGreenView('elevation')};
 /* rc.5: a course without a pin model (Falmouth): its own green pictures (elevation map; slope map where one was made), the same
    Slope | Elevation switch and preference, no flag and no pin entry. Same pictures and legends as the Falmouth page before rc.5. */
@@ -692,18 +718,22 @@ function renderGreenPlain(){
 }
 function renderGreen(){
   if(!HASPINS)return renderGreenPlain();
-  var n=hole(),M=C.greens[n-1],pl=pins.placed(n),today=pl.src==='today',sl=GVIEW==='slope';
-  PGreen.drawGreen($('greenHost'),M,sl?slopeImg(n):C.green_images[n-1],pl.p,{sample:pl.src==='sample'});
-  var gi=$('greenHost').querySelector('img');if(gi){gi.alt=(sl?'Slope (experimental) map of Hole ':'Approved elevation map of Hole ')+n+' green';gi.dataset.view=GVIEW}
+  var n=hole(),ind=HASIND&&GSRC==='independent',I=ind?C.indep[n-1]:null,M=ind?I:C.greens[n-1],pl=pins.placed(n),today=pl.src==='today',sl=GVIEW==='slope';
+  if(ind)pl=Object.assign({},pl,{res:PGreen.placePin(M,pl.p)});
+  PGreen.drawGreen($('greenHost'),M,ind?(IVIEW==='confidence'?I.conf:I.img):sl?slopeImg(n):C.green_images[n-1],pl.p,{sample:pl.src==='sample',label:'Sample pin'});
+  var gi=$('greenHost').querySelector('img');if(gi){gi.alt=ind?'Independent LiDAR '+(IVIEW==='confidence'?'confidence':'slope')+' map of Hole '+n+' green':(sl?'Slope map of Hole ':'Elevation map of Hole ')+n+' green';gi.dataset.view=ind?'independent-'+IVIEW:GVIEW;gi.dataset.src=ind?'independent':'current'}
+  $('gSrcRow').hidden=!HASIND;$('xBanner').hidden=!ind;$('gView').hidden=ind;$('gViewInd').hidden=!ind;$('gConf').hidden=!ind;
+  $('gsCur').classList.toggle('on',!ind);$('gsInd').classList.toggle('on',ind);$('gsCur').setAttribute('aria-pressed',String(!ind));$('gsInd').setAttribute('aria-pressed',String(ind));
+  $('giMap').classList.toggle('on',IVIEW==='map');$('giConf').classList.toggle('on',IVIEW==='confidence');$('giMap').setAttribute('aria-pressed',String(IVIEW==='map'));$('giConf').setAttribute('aria-pressed',String(IVIEW==='confidence'));
   $('gvSlope').classList.toggle('on',sl);$('gvElev').classList.toggle('on',!sl);$('gvSlope').setAttribute('aria-pressed',String(sl));$('gvElev').setAttribute('aria-pressed',String(!sl));
-  $('gLegend').innerHTML=greenLegend(n);$('gLegend').dataset.view=GVIEW;
+  $('gLegend').innerHTML=ind?indLegend(I):greenLegend(n);$('gLegend').dataset.view=ind?'independent-'+IVIEW:GVIEW;if(ind)$('gConf').innerHTML=indInfo(I);
   var msg=$('pinMsg'),ps=$('psLine'),st=pl.src==='sheet'?sheetStatus():null;
   ps.hidden=!st;
   if(st)ps.innerHTML='<span class="psb '+st+'">'+{current:'CURRENT',expired:'EXPIRED',future:'FUTURE DATE'}[st]+'</span> Pin sheet '+esc(SHEET.dateText)+
     (st==='expired'?'<small>Pin positions may have changed.</small>':st==='future'?'<small>This sheet is dated after today — not today’s pins.</small>':'');
-  if(pl.src==='sheet'){msg.className='pinmsg';msg.textContent=pl.res.err?pl.res.err:'Orange flag = uploaded pin sheet: '+fmtPin(pl.p)+' (green depth '+pl.p.depth+' yd). Estimated position ('+(M.model==='course map'?'course-map':'ezLocator-outline')+' pin model), not surveyed.'}
-  else if(today){msg.className='pinmsg';msg.textContent=pl.res.err?pl.res.err:'Orange flag = today’s pin: '+fmtPin(pl.p)+(String(pl.p.entered||'').indexOf('copied from V2.3.1')===0?' (copied from V2.3.1)':'')+'. Estimated position ('+(M.model==='course map'?'course-map':'ezLocator-outline')+' pin model), not surveyed.'}
-  else{msg.className='pinmsg warn';msg.textContent='No pin entered for today on this hole. The dashed flag is the Oct 21 sample ('+fmtPin(pl.p)+') — NOT today’s pin. Enter today’s pin below.'}
+  if(pl.src==='sheet'){msg.className='pinmsg';msg.textContent=pl.res.err?pl.res.err:'Orange flag = uploaded pin sheet: '+fmtPin(pl.p)+' (green depth '+pl.p.depth+' yd). Estimated position ('+(M.model==='course map'?'course-map':M.model==='independent'?'independent-map outline':'ezLocator-outline')+' pin model), not surveyed.'}
+  else if(today){msg.className='pinmsg';msg.textContent=pl.res.err?pl.res.err:'Orange flag = today’s pin: '+fmtPin(pl.p)+(String(pl.p.entered||'').indexOf('copied from V2.3.1')===0?' (copied from V2.3.1)':'')+'. Estimated position ('+(M.model==='course map'?'course-map':M.model==='independent'?'independent-map outline':'ezLocator-outline')+' pin model), not surveyed.'}
+  else{msg.className='pinmsg warn';msg.textContent='No pin entered for today on this hole. The dashed flag is a sample position ('+fmtPin(pl.p)+'), not today’s pin. Enter today’s pin below.'}
   var p=pins.P.pins[n];$('pinHole').textContent=n;
   if(document.activeElement&&['inFront','inEdge','inDepth'].indexOf(document.activeElement.id)>=0){showOffset();return}
   $('inFront').value=p?p.front:'';$('inEdge').value=p?p.edge:'';$('inDepth').value=pins.depthFor(n);
@@ -807,10 +837,10 @@ function renderScore(){
   rows+=(NH>9?'<tr class="sum"><td>IN</td>'+sum(10,NH)+'</tr>':'')+'<tr class="sum"><td>TOT</td>'+sum(1,NH)+'</tr>';
   $('scTable').innerHTML=rows;
   var tot=card.yards(R.tee).reduce(function(a,b){return a+b},0),orig=card.original(R.tee).reduce(function(a,b){return a+b},0);
-  $('scNote').innerHTML=src==='provisional'?R.tee+' yardages are the <b>newer figures (provisional)</b> — total '+tot.toLocaleString()+' yd; not yet confirmed against a club-issued card. Published card: '+orig.toLocaleString()+' yd. Scorecard yardage stays fixed; live GPS distances are measured separately.':R.tee+' yardages from the published scorecard (total '+tot.toLocaleString()+' yd). Live GPS distances are measured separately.';
+  $('scNote').innerHTML=R.tee+' tee · '+tot.toLocaleString()+' yd. Scorecard yardage stays fixed; live GPS distances are measured separately.';   // rc.5 consumer cleanup: card status is in Course information
   $('roundDate').value=R.date;$('teeBtn2').innerHTML='<span class="dot" style="background:'+TEE_COLORS[R.tee]+'"></span>'+R.tee;
   var H=store.get('history')||[];
-  $('history').innerHTML=H.length?'<table>'+H.slice().reverse().map(function(r,i){var t=K.totals(r,PARS);return '<tr><td>'+r.date+' · '+r.tee+'</td><td class="n">'+(t.strokes==null?'—':t.strokes)+' ('+t.toPar+')</td><td class="n">'+t.putts+' putts</td><td class="n"><button class="btn2" data-h="'+(H.length-1-i)+'" style="padding:5px 8px">CSV</button></td></tr>'}).join('')+'</table>':'<table><tr><td>No finished V3 rounds yet.</td></tr></table>';
+  $('history').innerHTML=H.length?'<table>'+H.slice().reverse().map(function(r,i){var t=K.totals(r,PARS);return '<tr><td>'+r.date+' · '+r.tee+'</td><td class="n">'+(t.strokes==null?'—':t.strokes)+' ('+t.toPar+')</td><td class="n">'+t.putts+' putts</td><td class="n"><button class="btn2" data-h="'+(H.length-1-i)+'" style="padding:5px 8px">CSV</button></td></tr>'}).join('')+'</table>':'<table><tr><td>No finished rounds yet.</td></tr></table>';
 }
 $('scTable').addEventListener('click',function(e){var tr=e.target.closest('tr[data-n]');if(tr)goHole(+tr.dataset.n,true)});
 function adj(f,d){K.adjust(R,hole(),f,d,PARS);saveRound();render()}
@@ -823,7 +853,7 @@ function download(name,text){var url=URL.createObjectURL(new Blob([text],{type:'
 function roundCSV(r){var src=card.source(r.tee);return K.csv(r,PARS,card.yards(r.tee),src==='provisional'?'newer card (provisional)':'published card')}
 $('export').onclick=function(){download((CID==='pocasset'?'pocasset_v3':CID)+'_round_'+R.date+'.csv',roundCSV(R))};
 $('history').addEventListener('click',function(e){var b=e.target.closest('button[data-h]');if(!b)return;var r=(store.get('history')||[])[+b.dataset.h];if(r)download((CID==='pocasset'?'pocasset_v3':CID)+'_round_'+r.date+'.csv',roundCSV(r))});
-$('finish').onclick=function(){if(!confirm('Finish this round? It is saved to V3 round history and a new round starts.'))return;
+$('finish').onclick=function(){if(!confirm('Finish this round? It is saved to your round history.'))return;
   var H=store.get('history')||[];R.finished=new Date().toISOString();H.push(R);store.set('history',H);R=null;store.remove('round');openTee('start')};
 
 // ---------- tee choice (start of round / during the round); persisted in V3 prefs
@@ -834,8 +864,8 @@ function openTee(mode){teeMode=mode;teePick=R?R.tee:prefs.tee;
   $('dateRow').hidden=mode!=='start';$('teeCancelRow').hidden=mode==='start';$('teeGo').textContent=mode==='start'?'Start round':'Use this tee';
   $('startDate').value=K.todayStr();drawTees();$('teeModal').classList.add('open')}
 function drawTees(){$('teeList').innerHTML=TEE_ORDER.map(function(t){var y=card.yards(t),tot=y.reduce(function(a,b){return a+b},0),src=card.source(t),o=C.scorecard.original.tees[t];
-  return '<button class="teebtn'+(t===teePick?' on':'')+'" data-t="'+t+'"><span><span class="dot" style="background:'+TEE_COLORS[t]+'"></span>'+t+(t===DEF_TEE?' (default)':'')+'</span><small>'+tot.toLocaleString()+' yd'+(src==='provisional'?' · provisional<br>published '+o.total.toLocaleString():'')+(o.rating?'<br>rating '+o.rating+' / slope '+o.slope:'')+'</small></button>'}).join('');
-  $('cardSrc').innerHTML=(TEE_ORDER.some(function(t){return card.source(t)==='provisional'})?'Green and Blue use the newer yardages you supplied (<b>provisional</b> — not yet confirmed against a club-issued card). Other tees use the published card. ':'')+C.scorecard.original.sources[0].name+'.'}
+  return '<button class="teebtn'+(t===teePick?' on':'')+'" data-t="'+t+'"><span><span class="dot" style="background:'+TEE_COLORS[t]+'"></span>'+t+(t===DEF_TEE?' (default)':'')+'</span><small>'+tot.toLocaleString()+' yd'+(o.rating?'<br>rating '+o.rating+' / slope '+o.slope:'')+'</small></button>'}).join('');
+  $('cardSrc').hidden=true;$('cardSrc').innerHTML=(TEE_ORDER.some(function(t){return card.source(t)==='provisional'})?'Green and Blue use the newer yardages you supplied (<b>provisional</b> — not yet confirmed against a club-issued card). Other tees use the published card. ':'')+C.scorecard.original.sources[0].name+'.'}
 $('teeList').addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;teePick=b.dataset.t;drawTees()});
 $('teeGo').onclick=function(){var oldTee=R?R.tee:prefs.tee;prefs.tee=teePick;savePrefs();
   if(teeMode==='start'){R=K.newRound(teePick,$('startDate').value||K.todayStr(),NH);saveRound()}else{R.tee=teePick;saveRound()}
@@ -868,6 +898,7 @@ function render(){
 if(HASPINS)$('fine').innerHTML='Live GPS uses the same method as the live app (V2.3.1): front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
  'Hazard outlines predate the spring 2026 bunker rebuild and are <b>unverified</b>; the Hole 8 pond is traced from 2021 lidar (approximate). Woods are illustrative. Approved greens are shown unchanged. '+
  '<b>Green Slope view (experimental):</b> slope % is derived from the green-reading contours calibrated with 2021 USGS lidar, not surveyed. Resolution is about 1 m, a spot near a threshold may show the neighbouring colour, and the outer edges are partly estimated. Lower confidence on Holes 2, 4, 6, 10 and 15 (weaker calibration). The Elevation view is the approved map. '+
+ (HASIND?'<b>INDEPENDENT GREEN (experimental):</b> made by the AI Caddie green-mapping pipeline from the 2021 USGS 0.5 m bare-earth lidar and the OpenStreetMap green outline, with no commercial map. Slope from 2 m plane fits (green under 2%, yellow 2–4%, red 4% and over; same thresholds on every green); no arrow where the slope is under 1% or the direction is not reliable. Not checked on the ground; a desk comparison with a printed green book agreed on 15 of 18 greens (4 and 15 broadly, 10 partly). Surface as of 2021. The CURRENT GREEN view is the approved map set, unchanged. ':'')+
  'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
 else{$('fine').innerHTML='Live GPS: front/back follow the line from you through the green centre; straight-line distances, no elevation or wind. Scorecard yardage stays fixed for your tee and never replaces GPS distances. '+
   'Course outlines (tees, fairways, bunkers, water) are mapped from OpenStreetMap and aerial imagery and are not surveyed: confirm hazards on the course. Woods are illustrative. '+

@@ -25,10 +25,12 @@ localStorage.setItem('aic_golfers_v1',JSON.stringify({schema:'ai-caddie-platform
   ok('6 the older Osprey copy is removed once the update is complete',!(await p.evaluate(()=>caches.keys())).includes(CP+'osprey-000000000000'));
   await ctx.setOffline(true);
   await p.goto(BASE+'#pick/start');await W(800);await p.click('[data-c="talon"]');await W(1800);await p.click('#teeGo');await W(500);
-  await p.evaluate(()=>{__play.enterSim()});await W(300);await p.locator('#presets button',{hasText:/tee/i}).first().click();await W(500);
+  await p.evaluate(()=>{(()=>{const P=__play;if(P.enterSim)P.enterSim();else if(P.S.mode!=='sim'){P.S.mode='sim';P.render()}})()});   // rc.5: one course page
+  await W(300);if(await p.locator('#presets button',{hasText:/tee/i}).first().isVisible())await p.locator('#presets button',{hasText:/tee/i}).first().click();await W(500);   // rc.5: simulation already starts on the tee
   const adv=await p.evaluate(()=>({cfg:ADVISOR_CONFIG.clubs.length,adv:!!(__play.S.adv&&__play.S.adv.attack),yC:document.getElementById('yC').textContent}));
   ok('7 offline: Talon round started, golfer profile loaded, distances and Shot Advisor work',adv.cfg===6&&adv.adv&&/\d/.test(adv.yC),adv);
-  await p.evaluate(()=>{__play.exitSim();__play.setTab('score')});await W(300);await p.click('#sPlus');await p.click('#sSave');await W(200);
+  await p.evaluate(()=>{(()=>{const P=__play;if(P.exitSim)P.exitSim();else{P.S.mode='off';P.S.me=null;P.render()}})();__play.setTab('score')});await W(300);await p.click('#sPlus');await p.click('#sPlus');   // rc.5: score saved on each tap; the first tap enters par
+  await W(200);
   const gs=[];for(const h of [2,5,8]){await p.evaluate(n=>{__play.goHole(n,true);__play.setTab('green')},h);await W(900);gs.push(await p.evaluate(()=>{const i=document.querySelector('#greenHost img');return !!(i&&i.complete&&i.naturalWidth>0)}))}
   ok('8 offline: green heat maps load',gs.every(Boolean),gs);
   await p.goto(BASE);await W(800);const home=await p.textContent('#app');

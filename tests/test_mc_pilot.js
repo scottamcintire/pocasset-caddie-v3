@@ -82,24 +82,24 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
     await g.goto(BASE+cid+'/?explore=1');await W(1000);
     const ll=await g.evaluate(()=>new PCaddie.Course(window.COURSE).alongFromGreen(1,150));
     await cg.setGeolocation({longitude:ll[0],latitude:ll[1],accuracy:4});
-    await g.evaluate(()=>{try{__play.exitSim&&__play.exitSim()}catch(e){}});
+    await g.evaluate(()=>{(()=>{const P=__play;if(P.exitSim)P.exitSim();else{P.S.mode='off';P.S.me=null;P.render()}})()});
     if(await g.isVisible('#srcTag'))await g.click('#srcTag');else await g.evaluate(()=>__play.gps&&__play.gps.start&&__play.gps.start());
     await W(1500);await g.evaluate(()=>__play.goHole&&__play.goHole(1,true));await W(800);
     const live=await g.evaluate(()=>({mode:__play.S.mode,c:document.getElementById('yC').textContent}));
     ok('9 '+cid+': live GPS (simulated phone position 150 yd from hole 1 green) gives centre ≈150 yd',live.mode==='live'&&Math.abs(+live.c-150)<=6,live);
     // simulation
-    await g.evaluate(()=>{(__play.enterSim||function(){document.getElementById('simBtn')&&document.getElementById('simBtn').click()})()});await W(300);
+    await g.evaluate(()=>{(()=>{const P=__play;if(P.enterSim)P.enterSim();else if(P.S.mode!=='sim'){P.S.mode='sim';P.render()}})()});await W(300);
     await g.locator('#presets button').first().click().catch(()=>{});await W(500);
     const sim=await g.evaluate(()=>({mode:__play.S.mode,c:document.getElementById('yC').textContent}));
     ok('10 '+cid+': simulated position works (sim mode, yardage shown)',sim.mode==='sim'&&+sim.c>0,sim);
     await cg.close()}
   { // GPS denied, and a phone far from the course
     const [cd,d]=await mk({ctx:{storageState:st1,permissions:[]}});await d.goto(BASE+'talon/?explore=1');await W(900);
-    await d.evaluate(()=>{try{__play.exitSim()}catch(e){}});await d.evaluate(()=>__play.gps&&__play.gps.start&&__play.gps.start());await W(1200);
+    await d.evaluate(()=>{(()=>{const P=__play;if(P.exitSim)P.exitSim();else{P.S.mode='off';P.S.me=null;P.render()}})()});await d.evaluate(()=>__play.gps&&__play.gps.start&&__play.gps.start());await W(1200);
     const s=await d.textContent('#gpsStatus');ok('11 GPS permission denied: plain message, no yardages invented, page keeps working',/GPS|location|permission|denied|off/i.test(s)&&await d.evaluate(()=>__play.S.mode!=='live'),s);
     await cd.close();
     const [cf,f]=await mk({ctx:{storageState:st1,permissions:['geolocation'],geolocation:{latitude:42.36,longitude:-71.06,accuracy:5}}});
-    await f.goto(BASE+'osprey/?explore=1');await W(900);await f.evaluate(()=>{try{__play.exitSim()}catch(e){}});await f.evaluate(()=>__play.gps.start());await W(1500);
+    await f.goto(BASE+'osprey/?explore=1');await W(900);await f.evaluate(()=>{(()=>{const P=__play;if(P.exitSim)P.exitSim();else{P.S.mode='off';P.S.me=null;P.render()}})()});await f.evaluate(()=>__play.gps.start());await W(1500);
     const fs2=await f.evaluate(()=>({s:document.getElementById('gpsStatus').textContent,c:document.getElementById('yC').textContent}));
     ok('12 phone away from the course (Boston): "away from the mapped holes", no on-course yardage',/away from the mapped holes/.test(fs2.s)&&!/^\d+$/.test(fs2.c.trim())||/^—$/.test(fs2.c.trim()),fs2);
     await cf.close()}
@@ -110,7 +110,8 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   if(await q.isVisible('.sheet'))await q.click('.sheet >> text=keep the other round').catch(()=>{});
   if(!/talon/.test(q.url()))await q.goto(BASE+'talon/?start=1');await W(900);
   await q.click('#teeGo');await W(400);
-  await q.evaluate(()=>{const R=__play.R();R.holes.forEach((h,i)=>{h.strokes=__play.card.par[i];h.putts=2})});await q.evaluate(()=>__play.finishRound());await W(600);
+  await q.evaluate(()=>{const R=__play.R();R.holes.forEach((h,i)=>{h.strokes=__play.card.par[i];h.putts=2})});await q.evaluate(()=>{const c=window.confirm;window.confirm=()=>true;document.getElementById('finish').click();window.confirm=c});   // rc.5: unified page finish button
+  await W(600);
   await q.goto(BASE+'osprey/?start=1');await W(900);await q.click('#teeGo').catch(()=>{});await W(400);
   await q.goto(BASE+'pocasset/');await W(1200);
   const keys=await ALL(q);
@@ -148,7 +149,7 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   [c2,q]=await mk({ctx:{storageState:st1},init:()=>{window.__shared=[];navigator.share=d=>{window.__shared.push(d);return Promise.resolve()}}});
   const before=reqs.length;
   await q.goto(BASE+'talon/?explore=1');await W(900);await q.evaluate(()=>__play.goHole(4,true));await W(300);
-  await q.click('#menuBtn');await W(200);await q.click('#menuList >> text=Send feedback');await W(700);
+  await q.click('#holesBtn');await W(200);await q.click('#holesMenu >> text=Send feedback');await W(700);
   ok('21 Send feedback from a course opens the feedback screen',await q.isVisible('#fb'));
   await q.fill('#fb','The green on 4 looked odd');await q.click('#fbSend');await W(400);
   const sh=await q.evaluate(()=>window.__shared);const txt=sh[0]&&sh[0].text||'';
