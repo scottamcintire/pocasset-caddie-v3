@@ -109,6 +109,23 @@ def patch_pocasset(d, c, ver):
         shutil.rmtree(os.path.join(d, 'icons'))
 
 
+def apply_tee_positions(d, rec_path):
+    """rc.5 (BL-248): add owner-authorised tee positions to one built hole file. Only hole.tee_positions and hole.tee_sets_not_mapped
+    change; the build stops if the published hole file is not the one the record was made for (published_sha256)."""
+    rec = json.load(open(os.path.join(ROOT, rec_path), encoding='utf-8'))
+    n = rec['hole']; p = os.path.join(d, 'holes', 'hole%02d.js' % n); raw = open(p, 'rb').read()
+    if hashlib.sha256(raw).hexdigest() != rec['published_sha256']:
+        sys.exit('STOP: %s is not the published file the tee record %s was made for' % (p, rec_path))
+    pre = 'window.PLAYHOLES=window.PLAYHOLES||{};PLAYHOLES[%d]=' % n; t = raw.decode('utf-8')
+    D = json.loads(t[len(pre):].rstrip().rstrip(';'))
+    if pre + json.dumps(D, separators=(',', ':')) + ';\n' != t:
+        sys.exit('STOP: %s does not round-trip byte for byte' % p)
+    sets = [e['tee_set'] for e in rec['tee_positions']]
+    D['hole']['tee_positions'] = (D['hole'].get('tee_positions') or []) + rec['tee_positions']
+    D['hole']['tee_sets_not_mapped'] = [s for s in D['hole'].get('tee_sets_not_mapped', []) if s not in sets]
+    wr(p, pre + json.dumps(D, separators=(',', ':')) + ';\n')
+
+
 FALMOUTH_APP_FILES = ('index.html', 'caddie.js', 'flyover.js', 'geo.js', 'advisor.js')
 
 
@@ -197,10 +214,11 @@ def notes_for(c, data, page):
         N = json.loads(m.group(1))
         hs = sorted(int(k) for k in N)
         if hs:
-            n.append('Unverified aerial geometry on hole%s %s (labelled during play)' % ('s' if len(hs) > 1 else '', ', '.join(map(str, hs))))
+            n.append('Fairways and bunkers on hole%s %s are mapped from aerial imagery (approximate, not surveyed)' % ('s' if len(hs) > 1 else '', ', '.join(map(str, hs))))
+        tp = {json.load(open(os.path.join(ROOT, r)))['hole'] for r in c.get('tee_positions', [])}
         for k in sorted(N, key=int):
             if 'tee not mapped' in N[k]:
-                n.append('Hole %s: tee not mapped' % k)
+                n.append('Hole %s: tee positions are approximate (from aerial imagery), pending a course check' % k if int(k) in tp else 'Hole %s: tee not mapped' % k)
     prov = [k for k, v in (sc.get('display', {}).get('use') or {}).items() if v == 'provisional']
     if prov:
         n.append('Provisional yardages for %s tees' % ', '.join(prov))
@@ -232,6 +250,8 @@ def main():
             sys.exit('missing --course %s=...' % c['id'])
         d = os.path.join(out, c['folder'])
         shutil.copytree(src[c['id']], d)
+        for rp in c.get('tee_positions', []):
+            apply_tee_positions(d, rp)
         data = course_data(d)
         page0 = rd(os.path.join(d, 'index.html'))
         c['page_cfg'] = {'id': c['id'], 'name': c['name'], 'short': c['short'], 'start': c['start'], 'prompt': c['family'] == 'v3-falmouth', 'analytics': c['family'] == 'v3-falmouth', 'exploreRound': c['family'] in ('v3-pocasset-v6', 'v6-course')}

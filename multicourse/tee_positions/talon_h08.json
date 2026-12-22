@@ -1,0 +1,54 @@
+{
+ "_note": "Talon Hole 8 provisional tee positions (BL-248). Applied by tools/make_multicourse.py to the copied Talon build's holes/hole08.js: only hole.tee_positions and hole.tee_sets_not_mapped change; pictures, terrain, features, green, playing line and frame stay byte-identical (the build stops if the published file differs from published_sha256). The only owner-authorised geometry change in 6.3.0-rc.5.",
+ "course": "talon",
+ "hole": 8,
+ "published_sha256": "23656d606a8cc960824516564ccb5ab8b3b46d546247ca91301f6994f1592c47",
+ "references": {
+  "card": "Published Talon scorecard (GolfPass / golflink / golfingrecord, checked 3 Dec 2026) and the owner's assignment: Blue 350, White 330, Red 325 (identical)",
+  "line": "H08-CL-01 green centre to line start = 337.0 yd straight"
+ },
+ "tee_positions": [
+  {
+   "id": "H08-TP-BLUE",
+   "tee_set": "Blue",
+   "lonlat": [
+    -70.5569505,
+    41.6009058
+   ],
+   "measured_yards": 350,
+   "card_yards": 350,
+   "provisional": true,
+   "status": "provisional: approximate position from aerial imagery and the mapped playing line; field verification by the owner pending",
+   "source": "Desk estimate, 22 Dec 2026 (owner-authorised provisional correction, RC5 assignment 22 Dec 2026 09:35 UTC): on the existing mapped playing line (H08-CL-01, unchanged) at the published card yardage measured to the green centre; checked on MassGIS 2025 leaf-off imagery (tile 19TCG690065_SE, SHA-256 df3f7386...a3040): White and Red fall on the open mown area at the start of the playing line, Blue 13 yd behind the line start in the mown lane that runs back between the trees. No tee box outline is visible in the imagery; not surveyed.",
+   "where": "13 yd behind the mapped line start, in the mown lane between the trees"
+  },
+  {
+   "id": "H08-TP-WHITE",
+   "tee_set": "White",
+   "lonlat": [
+    -70.5567595,
+    41.6008247
+   ],
+   "measured_yards": 330,
+   "card_yards": 330,
+   "provisional": true,
+   "status": "provisional: approximate position from aerial imagery and the mapped playing line; field verification by the owner pending",
+   "source": "Desk estimate, 22 Dec 2026 (owner-authorised provisional correction, RC5 assignment 22 Dec 2026 09:35 UTC): on the existing mapped playing line (H08-CL-01, unchanged) at the published card yardage measured to the green centre; checked on MassGIS 2025 leaf-off imagery (tile 19TCG690065_SE, SHA-256 df3f7386...a3040): White and Red fall on the open mown area at the start of the playing line, Blue 13 yd behind the line start in the mown lane that runs back between the trees. No tee box outline is visible in the imagery; not surveyed.",
+   "where": "7 yd in front of the mapped line start, open mown area"
+  },
+  {
+   "id": "H08-TP-RED",
+   "tee_set": "Red",
+   "lonlat": [
+    -70.5567118,
+    41.6008044
+   ],
+   "measured_yards": 325,
+   "card_yards": 325,
+   "provisional": true,
+   "status": "provisional: approximate position from aerial imagery and the mapped playing line; field verification by the owner pending",
+   "source": "Desk estimate, 22 Dec 2026 (owner-authorised provisional correction, RC5 assignment 22 Dec 2026 09:35 UTC): on the existing mapped playing line (H08-CL-01, unchanged) at the published card yardage measured to the green centre; checked on MassGIS 2025 leaf-off imagery (tile 19TCG690065_SE, SHA-256 df3f7386...a3040): White and Red fall on the open mown area at the start of the playing line, Blue 13 yd behind the line start in the mown lane that runs back between the trees. No tee box outline is visible in the imagery; not surveyed.",
+   "where": "12 yd in front of the mapped line start, open mown area"
+  }
+ ]
+}
