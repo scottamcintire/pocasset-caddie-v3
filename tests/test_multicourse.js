@@ -85,12 +85,12 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 5. exploration isolation
   const before={o:await LS(p,'falmouth_beta_v1:round'),oh:await LS(p,'falmouth_beta_v1:history'),p:await LS(p,'pocasset_v6a:round'),ph:await LS(p,'pocasset_v6a:history')};
   await p.goto(BASE+'osprey/?explore=1');await W(800);
-  const ex=await p.evaluate(()=>({R:__play.R(),tee:document.getElementById('teeModal').classList.contains('open'),rb:getComputedStyle(document.getElementById('v6Score')).display,sub:document.querySelector('.aicCourse').textContent}));
+  const ex=await p.evaluate(()=>({R:__play.R(),tee:document.getElementById('teeModal').classList.contains('open'),rb:getComputedStyle(document.getElementById('tScore')).display   /* rc.6: SCORE is the bottom tab again */,sub:document.querySelector('.aicCourse').textContent}));
   ok('18 explore Osprey: no round shown (the active round is not touched), no Start Round, "exploring" label',(ex.R===null||ex.R.explore===true)&&!ex.tee&&ex.rb==='none'&&/exploring/.test(ex.sub),ex);   // rc.5: same in-memory explore round as Pocasset (never saved: check 21)
   const advE=await simAdvice(p,[3,7,12]);
   ok('19 explore: simulated positions and personalised advice work',advE.filter(Boolean).length>=2,advE);
   await p.goto(BASE+'pocasset/?explore=1');await W(1200);
-  ok('20 explore Pocasset: tee choice closed, only an in-memory explore round (never saved), Score hidden',await p.evaluate(()=>!document.getElementById('teeModal').classList.contains('open')&&__play.R()&&__play.R().explore===true&&getComputedStyle(document.getElementById('v6Score')).display==='none'));
+  ok('20 explore Pocasset: tee choice closed, only an in-memory explore round (never saved), Score hidden',await p.evaluate(()=>!document.getElementById('teeModal').classList.contains('open')&&__play.R()&&__play.R().explore===true&&getComputedStyle(document.getElementById('tScore')).display==='none'));
   await p.evaluate(()=>{__play.goHole(5,true)});await W(300);
   const after={o:await LS(p,'falmouth_beta_v1:round'),oh:await LS(p,'falmouth_beta_v1:history'),p:await LS(p,'pocasset_v6a:round'),ph:await LS(p,'pocasset_v6a:history')};
   ok('21 exploring changed no round or history on any course (byte-identical)',JSON.stringify(before)===JSON.stringify(after));

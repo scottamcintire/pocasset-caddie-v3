@@ -62,10 +62,11 @@
       if (!use.length) use = all;
       var shortest = function (list) { return list.slice().sort(function (x, y) { return x.lo - y.lo || x.order - y.order; })[0]; };
       var ownB = use.filter(function (o) { return o.club === SGb.tight_lie_club; }), okB = use.filter(function (o) { return avB.indexOf(o.club) < 0; });
-      var tB = shortest(ownB.length ? ownB : okB.length ? okB : use), rB = shortest(use), tSh = String(SGb.tight_lie_club || '').replace(' Wedge', '');
+      var ownR = use.filter(function (o) { return o.club === SGb.rough_club; });   // rc.6: preferred club from the rough
+      var tB = shortest(ownB.length ? ownB : okB.length ? okB : use), rB = shortest(ownR.length ? ownR : use), tSh = String(SGb.tight_lie_club || '').replace(' Wedge', '');
       var pc = function (o, note) { return { club: o.club, swing: 'partial', swingText: 'partial', range: 'shorter than ' + o.lo + ' yd', lo: null, hi: o.lo, remaining: null, remLo: null, remHi: null, overHi: false, shortLo: false, past: false, warn: false, risks: [],
         note: note + ' · shorter than your ' + SWING_TXT[o.swing].toLowerCase().replace(' swing', '') + ' swing (' + rangeTxt(o) + '): a softer partial swing' }; };
-      return Object.assign(base, { mode: 'short', belowTable: true, tight: pc(tB, ownB.length ? 'Your ' + tSh + ' from tight lies' : 'Your shortest club for a tight lie'), rough: pc(rB, rB.club === tB.club ? 'Same as tight lie' : 'Your shortest club') });
+      return Object.assign(base, { mode: 'short', belowTable: true, tight: pc(tB, ownB.length ? 'Your ' + tSh + ' from tight lies' : 'Your shortest club for a tight lie'), rough: pc(rB, rB.club === tB.club ? 'Same as tight lie' : ownR.length ? 'Your ' + String(SGb.rough_club).replace(' Wedge', '') + ' from the rough' : 'Your shortest club') });
     }
 
     var route = a.hole.route(a.me); route[route.length - 1] = a.targetUV;
@@ -146,10 +147,14 @@
       /* v6.3.0-rc.5 (owner 22 Dec 2026, BL-246): the golfer's tight-lie club is used when one of its swings is within
          TL_TOL_YD of the distance (was: only an exact fit, so 41 yd with a 30–40 yd 52° half went to another club). */
       var TL_TOL_YD = 5, tlName = SG.tight_lie_club, tlOwn = evT.filter(function (e) { return e.club === tlName && gapOf(e) <= TL_TOL_YD; });
-      var tight = tlOwn.length ? best(tlOwn) : best(evT.length ? evT : ev), rough = best(ev);
-      var tShort = String(tlName).replace(' Wedge', '');
-      var tNote = (tlOwn.length ? 'Your ' + tShort + ' from tight lies' + (gapOf(tight) ? ' (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : '') : tight.club === tlName ? 'Your ' + tShort + ', nearest swing (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : 'No ' + tShort + ' swing fits: closest club') + why34(tight, tlOwn.length ? tlOwn : evT) + hz(tight);
-      var rNote = (rough === tight ? 'Same as tight lie' : 'Closest club and swing' + why34(rough, ev)) + hz(rough);
+      /* v6.3.0-rc.6 (owner 22 Dec 2026): an optional preferred club from the rough (short_game.rough_club), used the same way as
+         the tight-lie club: only when one of its swings is within TL_TOL_YD of the distance, otherwise the closest club and swing. */
+      var rcName = SG.rough_club || '', rcOwn = rcName ? ev.filter(function (e) { return e.club === rcName && gapOf(e) <= TL_TOL_YD; }) : [];
+      var tight = tlOwn.length ? best(tlOwn) : best(evT.length ? evT : ev), rough = rcOwn.length ? best(rcOwn) : best(ev);
+      if (rcOwn.length && rough.club === tight.club && rough.swing === tight.swing) rough = tight;
+      var tShort = String(tlName).replace(' Wedge', ''), rShort = String(rcName).replace(' Wedge', '');
+      var tNote = (!tlName ? 'Closest club and swing' : tlOwn.length ? 'Your ' + tShort + ' from tight lies' + (gapOf(tight) ? ' (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : '') : tight.club === tlName ? 'Your ' + tShort + ', nearest swing (' + (D < tight.lo ? 'a bit softer' : 'a bit firmer') + ')' : 'No ' + tShort + ' swing fits: closest club') + why34(tight, tlOwn.length ? tlOwn : evT) + hz(tight);
+      var rNote = (rough === tight ? 'Same as tight lie' : rcOwn.length ? 'Your ' + rShort + ' from the rough' + (gapOf(rough) ? ' (' + (D < rough.lo ? 'a bit softer' : 'a bit firmer') + ')' : '') + why34(rough, rcOwn) : 'Closest club and swing' + why34(rough, ev)) + hz(rough);
       function sc(e, note) { return { club: e.club, swing: e.swing, swingText: e.swingText, range: e.range, lo: e.lo, hi: e.hi, remaining: e.remaining, remLo: e.remLo, remHi: e.remHi, overHi: e.overHi, shortLo: e.shortLo, past: e.past, warn: e.lr.length > 0, risks: e.risks.map(function (r) { return r.text; }), note: note }; }
       return Object.assign(base, { mode: 'short', tight: sc(tight, tNote), rough: sc(rough, rNote) });
     }

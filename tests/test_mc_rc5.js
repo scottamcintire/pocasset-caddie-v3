@@ -42,7 +42,7 @@ const shot=(pg,name)=>pg.screenshot({path:path.join(OUT,name+'.png')});
 {const c=await ctxFor([LONG]);const pg=await c.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
   for(const C of COURSES){await pg.goto(BASE+'#pick');await W(400);const card=pg.locator('[data-course="'+C.id+'"], a[href*="'+C.id+'/"]').first();
     if(await card.count())await card.click();else await pg.goto(BASE+C.id+'/');await pg.waitForFunction(()=>window.__play&&window.__play.HD,null,{timeout:15000});
-    const s=await pg.evaluate(()=>({id:(window.AIC_COURSE||{}).id,menu:(document.getElementById('holesBtn')||{}).textContent,score:!!document.getElementById('v6Score'),gps:!!document.getElementById('srcTag'),roundBtn:!!document.getElementById('roundBtn'),
+    const s=await pg.evaluate(()=>({id:(window.AIC_COURSE||{}).id,menu:(document.getElementById('holesBtn')||{}).textContent,score:!!document.getElementById('tScore')   /* rc.6: bottom SCORE tab */,gps:!!document.getElementById('srcTag'),roundBtn:!!document.getElementById('roundBtn'),
       scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean).map(s=>s.split('?')[0]),ver:document.documentElement.dataset.ver}));
     ok('1 '+C.id+': launches the unified course page (Menu, Score, GPS; no older Falmouth Start Round page), version '+s.ver,s.id===C.id&&s.menu==='Menu'&&s.score&&s.gps&&!s.roundBtn&&s.scripts.includes('v6ui.js')&&s.scripts.includes('advisor.js'),s)}
   ok('1 no page errors while launching courses',errs.length===0,errs);await c.close()}
@@ -54,7 +54,7 @@ for(const C of COURSES){const c=await ctxFor([LONG]);const pg=await open(c,C.id)
     if(!r.ok||r.hn!==String(h)||!/PAR [345]/.test(r.par)||!/^\d+$/.test(r.c))bad.push([h,r])}
   ok('2 '+C.id+': all '+C.holes+' holes load (flyover picture, hole number, par, simulated centre yardage)',bad.length===0,bad);
   nav[C.id]=await pg.evaluate(n=>{__play.goHole(1,true);const a=document.getElementById('prev').disabled;__play.goHole(n,true);const z=document.getElementById('next').disabled;
-    return {ids:['holesBtn','v6Score','srcTag','prev','nextView','next','cardBtn','advBar','simBtn'].filter(i=>document.getElementById(i)),firstPrev:a,lastNext:z,views:Object.keys(window.__play).includes('autoViewFor')}},C.holes);
+    return {ids:['holesBtn','tScore','srcTag','prev','nextView','next','cardBtn','advBar','simBtn'].filter(i=>document.getElementById(i)),firstPrev:a,lastNext:z,views:Object.keys(window.__play).includes('autoViewFor')}},C.holes);
   ok('2 '+C.id+': Prev disabled on Hole 1, Next disabled on Hole '+C.holes,nav[C.id].firstPrev&&nav[C.id].lastNext,nav[C.id]);
   ok('2 '+C.id+': no page errors on any hole',pg._errs.length===0,pg._errs);await c.close()}
 ok('2 navigation controls identical on all three courses',JSON.stringify(nav.osprey.ids)===JSON.stringify(nav.talon.ids)&&JSON.stringify(nav.talon.ids)===JSON.stringify(nav.pocasset.ids),nav);
@@ -158,7 +158,7 @@ for(const C of COURSES){const c=await ctxFor([SHORT,LONG],'g_long');const pg=awa
   await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('aic_golfers_v1'));s.active='g_short';localStorage.setItem('aic_golfers_v1',JSON.stringify(s))});await pg.reload();await pg.waitForFunction(()=>window.__play&&window.__play.HD);
   const c2=await pg.evaluate(()=>window.ADVISOR_CONFIG.clubs.length);ok('9 '+C.id+': switching golfer changes the clubs used (12 -> 7)',c1===12&&c2===7,[c1,c2]);
   const RX=/\b(beta|unverified|provisional|v\d+\.\d+|V2\.3\.1|V3\b|test site|Oct 21|experimental build|candidate|prototype|alpha|pilot)\b/i;
-  const words=await pg.evaluate(rx=>{const R=new RegExp(rx,'i'),out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(!e||!n.textContent.trim())continue;if(e.closest('details:not([open])')&&!e.closest('summary'))continue;if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')continue;if(R.test(n.textContent))out.push(n.textContent.trim().slice(0,80))}return out},RX.source);
+  const words=await pg.evaluate(rx=>{const R=new RegExp(rx,'i'),out=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(!e||!n.textContent.trim())continue;if(e.closest('details:not([open])')&&!e.closest('summary'))continue;if(e.closest('.brand small'))continue;   /* rc.6 (owner 22 Dec): a small version line under the title is requested */if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')continue;if(R.test(n.textContent))out.push(n.textContent.trim().slice(0,80))}return out},RX.source);
   ok('9 '+C.id+': no development wording on the playing screen (beta, unverified, provisional, versions, internal names)',words.length===0,words);
   await shot(pg,C.id+'_flyover');await c.close()}
 {const c=await ctxFor(null);const pg=await open(c,'talon');const g=await pg.evaluate(()=>({cfg:window.ADVISOR_CONFIG,prompt:!!document.getElementById('v6Setup')}));

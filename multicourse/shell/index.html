@@ -49,6 +49,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;font-var
 .ver{font-size:11px;color:var(--mut);text-align:center;margin-top:24px}
 .ccard{margin-top:10px}.ccard .btn{margin-top:0}.offrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px 2px;font-size:13.5px;color:#c9d6ea;flex-wrap:wrap}.offrow .ob{border:1px solid #2f7a52;background:#0f3a24;color:#cfeedd;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;min-height:44px}.offrow .ob.done{background:none;border-color:var(--line);color:var(--mut)}.offrow .ok{color:#7be08f;font-weight:800}.offrow .bad{color:#ffb1a6}.offrow .prog{flex-basis:100%;margin-top:4px}.offrow .prog[hidden]{display:none}
 [hidden]{display:none!important}
+details.have{display:block;padding:0}details.have>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;padding:15px 16px;min-height:56px;gap:10px}details.have>summary::-webkit-details-marker{display:none}details.have[open]>summary .chev{transform:rotate(90deg)}.haveIn{padding:0 10px 10px;text-align:left}
 </style>
 <script>window.AICADDIE_COURSE='home';
 window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'aic-home',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>
@@ -112,10 +113,13 @@ V.first=function(){
     '<div class="warnc" id="noStore" hidden><b>This browser can\'t save.</b> Storage is blocked (some Private Browsing or privacy settings). You can still explore; to keep a caddie profile, open this link in a normal browser window.</div>'+
     link('pri','welcome.html#setup','Set up My Caddie','2–3 minutes · saved on this phone')+
     btn('', 'id="guest"','Explore as a guest','Look around without a profile')+
+    /* rc.6 (owner 22 Dec 2026): one "Already have a caddie?" choice holds restore (caddie code, earlier caddie on this phone) and
+       transfer (open in the browser where it was set up, copy this app's link). */
+    '<details class="btn have" id="have"><summary><span>Already have a caddie?<small>Restore or transfer your existing profile</small></span><span class="chev">›</span></summary><div class="haveIn">'+
     (legacy()?btn('go','id="useOld"','Use my earlier caddie',legacy().clubs.length+' clubs, saved on this phone before'):'')+
-    link('ghost','welcome.html#import','I already have a caddie code')+
-    '<details class="card" style="font-size:14px"><summary><b>Set up your caddie before, in another app or browser?</b></summary> Each browser keeps its own copy. If this link opened inside another app (ChatGPT, Messages, Mail…), your caddie is in the browser where you set it up: open the link there (in the app\'s menu: <b>Open in Safari</b> or <b>Open in browser</b>), or bring it here with your caddie code.'+
-    '<button class="btn" id="copyLink" style="min-height:48px;font-size:15px"><span>Copy this app\'s link</span></button></details>'+
+    link('','welcome.html#import','Paste my caddie code','From My Caddie › Back up my caddie on your other phone or browser')+
+    '<p style="font-size:14px;margin:10px 2px"><b>Set up in another app or browser?</b> Each browser keeps its own copy. If this link opened inside another app (ChatGPT, Messages, Mail…), your caddie is in the browser where you set it up: open the link there (in the app\'s menu: <b>Open in Safari</b> or <b>Open in browser</b>), or bring it here with your caddie code.</p>'+
+    '<button class="btn" id="copyLink" style="min-height:48px;font-size:15px"><span>Copy this app\'s link</span></button></div></details>'+
     '<p class="mut" style="margin-top:14px">Private Browsing forgets everything when the tab closes. Adding AI Caddie to your Home Screen is optional.</p>'+
     '<p class="ver">AI Caddie · Beta · version '+esc(VER)+'</p>';
   document.getElementById('noStore').hidden=G.storageOK();

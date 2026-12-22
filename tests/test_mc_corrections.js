@@ -13,7 +13,7 @@ const LEG={schema:'ai-caddie-platform/golfer-profile@1',golfer:'me',distances_ar
   await p.goto(BASE);await p.evaluate(l=>localStorage.setItem('aic_profile_v1',JSON.stringify(l)),LEG);await p.reload();await W(400);
   const t=await p.textContent('#app');
   ok(dev+' 1 first screen offers "Use my earlier caddie" (11 clubs) and explains other apps/browsers',/Use my earlier caddie[\s\S]*11 clubs/.test(t)&&/Open in Safari/.test(t),t.slice(0,300));
-  await p.click('#useOld');await W(400);
+  await p.click('#have summary');await W(200);await p.click('#useOld');await W(400);   // rc.6: inside "Already have a caddie?" (owner 22 Dec)
   const wb=/Welcome back, Me!/.test(await p.textContent('#app'));await p.goto(BASE+'#offline');await W(500);   // 6.3.0-rc.4: downloads moved from home to Menu › Offline courses (owner 21 Dec)
   ok(dev+' 2 one tap: home says Welcome back, Me!; Offline courses lists downloads per course with size',wb&&(await p.locator('[data-off] [data-dl]').allInnerTexts()).filter(x=>/Download for offline play · \d+ MB/.test(x)).length===3);await p.goto(BASE);await W(400);
   ok(dev+' 3 legacy profile kept unchanged (never overwritten)',JSON.stringify(JSON.parse(await p.evaluate(()=>localStorage.getItem('aic_profile_v1'))))===JSON.stringify(LEG));
@@ -25,7 +25,7 @@ const LEG={schema:'ai-caddie-platform/golfer-profile@1',golfer:'me',distances_ar
   for(const f of ['osprey','talon','pocasset']){
     await p.goto(BASE+f+'/?explore=1');await W(1300);
     const s=await p.evaluate(()=>({mode:__play.S.mode,me:!!__play.S.me,chip:document.getElementById('aicSim').textContent,banner:document.getElementById('provBanner')?getComputedStyle(document.getElementById('provBanner')).display:'none',warn:(document.getElementById('aicWarn')||{textContent:'n/a'}).textContent}));
-    ok(dev+' 5 '+f+': explore opens in simulation with the ball on the tee, label "SIMULATED ball · tap map to move", Reset to tee',s.mode==='sim'&&s.me&&/SIMULATED ball/.test(s.chip)&&/Reset to tee/.test(s.chip),s);
+    ok(dev+' 5 '+f+': explore opens in simulation with the ball on the tee; no label or Reset to tee over the map (rc.6, owner 22 Dec: the header says SIMULATED, the tee button under the map resets)',s.mode==='sim'&&s.me&&!/Reset to tee/.test(s.chip),s);
     ok(dev+' 6 '+f+': no BETA banner and no Beta / Unverified chip on the playing screen (owner 22 Dec 2026 consumer cleanup; map notes are in Course information)',s.banner==='none'&&s.warn==='n/a',s);
     let shown=0,cover=[],one=[];
     for(const h of (f==='talon'?[1,3,5,9]:[1,4,9,16])){await p.evaluate(n=>__play.goHole(n,true),h);await W(900);
