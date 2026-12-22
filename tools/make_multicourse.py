@@ -83,7 +83,8 @@ def patch_pocasset(d, c, ver):
     t = resub1(t, r'<meta name="application-name" content="[^"]*">', '<meta name="application-name" content="AI Caddie">', 'app name')
     # first visits go to the AI Caddie home screen, not to a course page
     t = sub1(t, "location.replace('welcome.html')", "location.replace('../')", 'first-visit redirect')
-    t = resub1(t, r"<small>v[^<]*· beta</small>", '<small>%s · v%s · beta</small>' % (c['short'], ver), 'header label')
+    t = resub1(t, r"<small>v[^<]*· beta</small>", '<small>v%s</small>' % ver, 'header label')   # rc.6: small muted version under the title
+    t = sub1(t, '<b>Pocasset <i>AI</i> Caddie</b>', '<b>%s <i>AI</i> Caddie</b>' % c['short'], 'header title')
     t = sub1(t, '<a class="btn2 menuitem" href="../">All holes · hole list ›</a>', '<a class="btn2 menuitem" href="../">⌂ AI Caddie home ›</a>', 'home link')
     t = resub1(t, r"window\.AICADDIE_ANALYTICS=\{[^}]*\};",
                "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'%s',label:'%s',hosts:['scottamcintire.github.io']};"
@@ -100,7 +101,7 @@ def patch_pocasset(d, c, ver):
     t = sub1(t, "prof.href = 'welcome.html';", "prof.href = '../welcome.html';", 'v6ui setup link')
     t = sub1(t, "'welcome.html#feedback'", "'../welcome.html#feedback'", 'v6ui feedback link')
     t = sub1(t, "prompt.href = 'welcome.html';", "prompt.href = '../welcome.html';", 'v6ui prompt link')
-    t = sub1(t, "'Pocasset AI Caddie · Beta · version '", "'AI Caddie · Pocasset · Beta · version '", 'v6ui version line')
+    t = sub1(t, "'Pocasset AI Caddie · Beta · version '", "'AI Caddie · Pocasset · version '", 'v6ui version line')
     wr(p, t)
     for f in ('sw.js', 'manifest.webmanifest', 'welcome.html', 'v6profile.js', 'analytics.js'):
         if os.path.exists(os.path.join(d, f)):
@@ -161,7 +162,7 @@ def patch_v6_course(d, c, ver):
     p = os.path.join(d, 'advisor_config.js')
     wr(p, resub1(rd(p), r'holes: \[[0-9, ]+\],', 'holes: %s,' % json.dumps(sorted(holes)), 'advisor holes'))
     p = os.path.join(d, 'v6ui.js')
-    wr(p, sub1(rd(p), "'AI Caddie · Pocasset · Beta · version '", "'AI Caddie · %s · Beta · version '" % c['short'], 'v6ui version line'))
+    wr(p, sub1(rd(p), "'AI Caddie · Pocasset · version '", "'AI Caddie · %s · version '" % c['short'], 'v6ui version line'))
 
 
 def patch_falmouth(d, c, ver, data):

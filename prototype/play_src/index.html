@@ -407,8 +407,19 @@ function resolveView(n,r){
   var tf=S.viewManual?null:S.tf;if(tf&&tf.n===n){if(tf.me===undefined)tf.me=S.me&&S.me.join();if((S.me&&S.me.join())!==tf.me)S.tf=null}else S.tf=null;   // v5.10.0: a new hole opens in Tee View until the player moves
   if(S.tf||S.viewManual){S.autoView=null;if(S.tf){S.view='tee';S.mid=false}return}
   if(!(r&&r.onCourse))return;
-  var a=autoViewFor(n,r.center,S.mode==='live'?S.autoView:null);S.autoView=a;S.view=a==='approach'?'approach':'tee';S.mid=a==='mid';
+  var a=autoViewFor(n,r.center,S.mode==='live'?S.autoView:null);
+  if(a==='approach'&&!approachShowsMe(n,S.mode==='live'?S.autoView:null))a=PARS[n-1]===3?'tee':'mid';   // rc.6: golfer outside the Approach picture
+  S.autoView=a;S.view=a==='approach'?'approach':'tee';S.mid=a==='mid';
 }
+/* rc.6 framing (owner 22 Dec 2026: Hole 1 at 190 yd golfer off the right edge, Hole 4 at 183 yd golfer below the map). The
+   Approach picture is a fixed camera; at 170-200 yd on some holes the golfer is outside it (same picture and thresholds as
+   v5.16.0, where the bottom of the picture is also covered by the advice and tab bars). When the golfer would not be visible
+   on the Approach picture (inside the part not covered by the bars, with a margin), the automatic view stays on the Fairway
+   frame (par 4/5; the tee picture fitted to golfer, line, green and hazards) or the Tee View (par 3) until the golfer is. A
+   manual view choice is unchanged. Live GPS keeps a small hold so the view does not flip at the edge. */
+function approachShowsMe(n,cur){var hd=S.hd&&S.hd.n===n?S.hd.data:null,v=hd&&hd.views.approach;if(!v||!S.me)return true;
+  var p=v.V.project.apply(v.V,meUV(hd));if(!p)return false;var m=cur==='approach'?0.02:cur?0.09:0.05,hb=midHiddenFrac();
+  return p[0]>=m*v.width&&p[0]<=(1-m)*v.width&&p[1]>=m*v.height&&p[1]<=(1-hb-m)*v.height}
 /* v5.15.0 automatic view with Mid-Hole (owner, 10 Dec 2026): centre yardage (the header's, V2.3.1 engine) over 300 = Tee View,
    200 to 300 = Mid-Hole, under 200 = Approach. Par 3s stay in Tee View (unchanged rule). Same function for simulated and live
    positions. Live GPS only: once a view is showing, it is kept until the golfer is AUTO_HYST_YD past a boundary, so GPS jitter
@@ -525,7 +536,8 @@ function zoomTarget(n,hd,v,me,r){
   else{S.zoom.yd+=0.35*(ey-S.zoom.yd);var zt=PFly.zoomFor(S.zoom.yd);if(Math.abs(zt-S.zoom.z)>ZOOM_STEP||(zt===1&&S.zoom.z!==1))S.zoom.z=zt}
   var g=v.V.project(hd.hole.centerUV[0],hd.hole.centerUV[1]),m=v.V.project(me[0],me[1]);
   if(!g)return null;
-  return PFly.zoomBox(v.width,v.height,S.zoom.z,g,m);
+  // rc.6: the same zoom level, but the golfer and the green are fitted inside the part of the picture the advice and tab bars do not cover
+  return frameBox(v.width,v.height,S.zoom.z,[g,m],0.14,0.10,midHiddenFrac()+0.04)||PFly.zoomBox(v.width,v.height,S.zoom.z,g,m);
 }
 /* Mid-Hole view (v5.9.0; framing re-done in v5.11.0 by reusing the Falmouth Osprey mid-range framing, platform BL-057:
    engine/views/flyover.js frameBox + app_template midRelVert). Still the existing Tee picture (no new imagery, no new renderer).

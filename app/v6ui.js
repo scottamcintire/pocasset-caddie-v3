@@ -1,9 +1,9 @@
 /* AI Caddie v6 playing interface (pilot; first built as the alpha.2 prototype). A layout layer only: it moves and relabels existing
    controls; the engine, GPS, views, advisor, greens, scoring and storage code are unchanged. Remove the <script> tag to
    get the v5.16.0 layout back. Load at the end of <body>, after the page script.
-   - Bottom FLYOVER / GREEN / SCORE bar removed (+47 px of picture). Green: the view button (Tee -> Fairway -> Approach ->
-     Green -> Tee, Green never automatic). Score: one tap on the header "Score" button; the same button closes it.
-   - Title and version leave the header (version and Course information move into the Menu). Accuracy warnings and
+   - rc.6 (owner 22 Dec 2026): the v5.16.0 header ("Pocasset AI Caddie", blue "AI") and bottom FLYOVER / GREEN / SCORE bar are
+     back; the header Score button is gone; a small muted version line sits under the title (the build's own version).
+   - Course information (with the version again) moves into the Menu. Accuracy warnings and
      attribution are kept unchanged, only moved: hazard UNVERIFIED notice stays beside the hazard list; slope legend stays
      on the green; "Course information & data accuracy" (privacy, sources, attribution) opens from the Menu.
    - "Holes" is renamed "Menu"; it gains "My caddie profile" (onboarding / profile editing prototype). */
@@ -13,27 +13,17 @@
   if (!P || !$('holesBtn')) return;
   var css = document.createElement('style');
   css.textContent =
-    '.tabs{display:none!important}' +
-    '.brand{padding:6px 10px 4px}.brand>div:first-child{display:none}.brand>span{width:100%;justify-content:space-between}' +
+    '.brand{padding:6px 12px 4px}.brand small{text-transform:none;letter-spacing:.3px;font-size:10px;color:#7f93ad;font-weight:500}' +
     '.v6act{display:flex;gap:8px;align-items:center}' +
-    '#v6Score{font-size:12px;font-weight:800;border-radius:999px;padding:6px 14px;background:#1f6fe0;color:#fff;border:0}' +
-    '#v6Score.on{background:#fff;color:#0a1a30}' +
     '.nav{padding:5px 10px}.nav button{padding:7px 6px}' +
     '#adv{padding-bottom:env(safe-area-inset-bottom)}' +
     '.v6ver{font-size:11px;color:#9fb3cf;text-align:center;margin-top:12px}';
   document.head.appendChild(css);
-  // header action row: [Menu] [Score] ........ [GPS]
+  // header (v5.16.0 layout): title + version on the left, [Menu] [GPS] on the right
   var holes = $('holesBtn'), span = holes.parentNode, left = document.createElement('span');
   left.className = 'v6act'; span.insertBefore(left, holes); left.appendChild(holes);
   holes.textContent = 'Menu';
-  var sc = document.createElement('button'); sc.id = 'v6Score'; sc.className = 'pillbtn'; sc.type = 'button'; sc.textContent = 'Score';
-  sc.setAttribute('aria-label', 'Open the scorecard'); left.appendChild(sc);
-  sc.onclick = function () { P.setTab(P.S.tab === 'score' ? 'fly' : 'score'); };
-  function syncScore() {
-    var on = P.S.tab === 'score'; sc.classList.toggle('on', on);
-    sc.textContent = on ? 'Close score ✕' : 'Score'; sc.setAttribute('aria-label', on ? 'Close the scorecard' : 'Open the scorecard');
-  }
-  new MutationObserver(syncScore).observe($('pScore'), { attributes: true, attributeFilter: ['hidden'] }); syncScore();
+  var sm = document.querySelector('.brand small'); if (sm) sm.textContent = 'v' + (document.documentElement.dataset.ver || '');
   // Menu: profile link, Course information (moved, unchanged), version
   var sheet = $('holesMenu').querySelector('.sheet'), close = $('menuClose').parentNode;
   var prof = document.createElement('a'); prof.className = 'btn2 menuitem'; prof.href = 'welcome.html#profile'; prof.style.cssText = 'display:block;text-align:center;margin-top:10px';
@@ -67,7 +57,7 @@
   on('srcTag', function () { if (/GPS OFF/.test($('srcTag').textContent)) AN('gps-on'); });
   on('teeGo', function () { if (/Start/.test(($('teeTitle') || {}).textContent || '')) AN('round-start'); });
   on('finish', function () { AN('round-finish'); });
-  on('v6Score', function () { if (P.S.tab !== 'score') AN('score-open'); });
+  on('tScore', function () { if (P.S.tab !== 'score') AN('score-open'); });
   if (prompt) prompt.addEventListener('click', function () { AN('adv-setup'); });
   var psf = $('psFile'); if (psf) psf.addEventListener('change', function () { AN('pinsheet-upload'); });
   var inf = $('inFront'); if (inf) inf.addEventListener('change', function () { AN('pin-manual'); });

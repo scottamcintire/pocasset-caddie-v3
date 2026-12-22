@@ -56,8 +56,9 @@
     '#aicSim span{background:rgba(90,59,16,.92);color:#ffe3a8;border:1px solid #c08a2a;border-radius:999px;padding:7px 11px}' +
     '#aicSim button{pointer-events:auto;background:rgba(10,26,48,.9);color:#fff;border:1px solid #5a8ad0;border-radius:999px;padding:7px 11px;font:inherit;min-height:34px}' +
     '#advBar .advc.aicSel small{color:#fff}#advBar .advc.aicSel b{text-decoration:underline;text-decoration-color:#7be08f;text-decoration-thickness:3px;text-underline-offset:4px}' +
+    '.aicCourse{display:none}.aicCourse.x{display:inline}' +   // rc.6: the header title names the course; only "exploring" is shown
     '.aicCourse{font-size:11px;font-weight:800;letter-spacing:.6px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}' +
-    (EXPLORE ? '#roundBtn,#scoreBtn,#tScore,#v6Score,#finish,[data-m="start"],[data-m="end"],[data-m="gps"]{display:none!important}' : ''));
+    (EXPLORE ? '.tabs{grid-template-columns:repeat(2,1fr)!important}#roundBtn,#scoreBtn,#tScore,#v6Score,#finish,[data-m="start"],[data-m="end"],[data-m="gps"]{display:none!important}' : ''));
   function sheet(title, msg, links) {
     var d = document.createElement('div'); d.className = 'aicSheet';
     d.innerHTML = '<div><h2></h2><p style="margin:0;color:#c9d6ea"></p></div>';
@@ -82,7 +83,7 @@
     var P2 = window.__play || {};
     // the course is named on screen throughout play (the Pocasset layout hides the title row)
     var act = document.querySelector('.v6act');
-    if (act) { var c = document.createElement('span'); c.className = 'aicCourse'; c.textContent = (CFG.short || CFG.name || '') + (EXPLORE ? ' · exploring' : ''); act.appendChild(c); }
+    if (act) { var c = document.createElement('span'); c.className = 'aicCourse' + (EXPLORE ? ' x' : ''); c.textContent = (CFG.short || CFG.name || '') + (EXPLORE ? ' · exploring' : ''); act.appendChild(c); }
     var sub = $('brandSub'); if (sub && EXPLORE) sub.textContent = (CFG.short || '') + ' · exploring · no score kept';
     if (EXPLORE) {
       AN('explore-start');
@@ -149,7 +150,8 @@
     function upd() {
       var S = P2.S, sim = S.mode === 'sim' || S.simActive, h = '';
       if (sim && !S.me) h = '<span>☝ Tap the map to place your ball</span>';
-      else if (sim) h = '<span>SIMULATED ball · tap map to move</span><button type="button" data-a="tee">Reset to tee</button>';
+      // rc.6 (owner 22 Dec 2026): no label or Reset to tee button over the map once the ball is placed; the header says
+      // SIMULATED and Reset to tee is the tee button under the map (Simulate a position)
       else if (EXPLORE || !(P2.R && P2.R())) h = '<button type="button" data-a="sim">▶ Simulate a shot</button>';
       if (h !== last) { last = h; d.innerHTML = h; }
     }
