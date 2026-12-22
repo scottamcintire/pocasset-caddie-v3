@@ -346,8 +346,9 @@ def standardize(hole):
             'id': ids['ids'][ref]['id'], 'class': 'centerline' if layer == 'hole' else layer,
             'along_m': round(al, 1), 'position': side,
             'offset_m': round(perp, 1),
-            'geometry_status': 'verified' if f['properties'].get('verified') else 'unverified',
-            'assignment': ('derived (traced from lidar; see source.evidence)' if 'derived_source' in f['properties'] else 'source')
+            'geometry_status': f['properties'].get('geometry_status') or ('verified' if f['properties'].get('verified') else 'unverified'),   # 'surveyed': owner field survey
+            'assignment': (('surveyed on the course (see source.evidence)' if f['properties'].get('source') == 'survey' else 'derived (traced from lidar; see source.evidence)')
+                           if 'derived_source' in f['properties'] else 'source')
             if not f['properties'].get('assignment_correction') else 'corrected (source said hole %s; %s)' % (
                 ','.join(map(str, f['properties']['assignment_correction']['source_said'])), f['properties']['assignment_correction']['status']),
             'source': ({'file': src['file'], 'ref': ref, 'osm_version': f['properties'].get('osm_version'),

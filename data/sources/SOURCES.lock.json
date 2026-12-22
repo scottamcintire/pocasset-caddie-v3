@@ -279,6 +279,15 @@
    "licence": "Derived from USGS 3DEP (public domain); project data",
    "status": "APPROXIMATE, unverified (2021 lidar; the course was rebuilt in spring 2026)",
    "added": "2026-11-16"
+  },
+  {
+   "file": "derived/owner_survey_2026-12-22_rec-mxz5jte8-3x08vu.geojson",
+   "role": "derived_features",
+   "sha256": "f1d04f2d7851634281d85a890bbd9cb2e60e5d46a9e47076111abbc20b1202a6",
+   "origin": "OWNER FIELD SURVEY: hole 8 bunker, AI Caddie Survey record rec-mxz5jte8-3x08vu.",
+   "licence": "Project data (owner field survey)",
+   "status": "SURVEYED with a phone GPS (median accuracy 3.0 m); not a professional survey",
+   "added": "2026-12-22"
   }
  ]
 }

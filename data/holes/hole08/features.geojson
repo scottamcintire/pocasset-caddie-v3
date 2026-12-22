@@ -203,6 +203,124 @@
   {
    "type": "Feature",
    "properties": {
+    "id": "H08-BK-02",
+    "class": "bunker",
+    "along_m": 205.0,
+    "position": "L",
+    "offset_m": 9.1,
+    "geometry_status": "surveyed",
+    "assignment": "surveyed on the course (see source.evidence)",
+    "source": {
+     "file": "derived/owner_survey_2026-12-22_rec-mxz5jte8-3x08vu.geojson",
+     "ref": "survey:bunker-survey-rec-mxz5jte8-3x08vu",
+     "licence": "Project data (owner field survey)",
+     "derived_from": "AI Caddie Survey record rec-mxz5jte8-3x08vu",
+     "evidence": "Walked on the course by the owner with AI Caddie Survey 1.0.0, 2026-12-22: GPS trace of the bunker edge, 69 readings, phone-reported accuracy median 3.0 m (2.5-4.0 m). Outline as captured, not reshaped."
+    }
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -70.6103529,
+       41.6859432
+      ],
+      [
+       -70.6103877,
+       41.6859414
+      ],
+      [
+       -70.6104138,
+       41.68594
+      ],
+      [
+       -70.6104396,
+       41.6859411
+      ],
+      [
+       -70.6104667,
+       41.6859383
+      ],
+      [
+       -70.6104947,
+       41.6859432
+      ],
+      [
+       -70.6105206,
+       41.6859481
+      ],
+      [
+       -70.6105567,
+       41.6859518
+      ],
+      [
+       -70.6105851,
+       41.685942
+      ],
+      [
+       -70.6105898,
+       41.685919
+      ],
+      [
+       -70.6105932,
+       41.6858986
+      ],
+      [
+       -70.6105831,
+       41.6858749
+      ],
+      [
+       -70.6105625,
+       41.685862
+      ],
+      [
+       -70.6105361,
+       41.6858653
+      ],
+      [
+       -70.6105128,
+       41.6858721
+      ],
+      [
+       -70.6104855,
+       41.685879
+      ],
+      [
+       -70.6104599,
+       41.6858723
+      ],
+      [
+       -70.6104276,
+       41.6858819
+      ],
+      [
+       -70.6103968,
+       41.6858893
+      ],
+      [
+       -70.6103697,
+       41.6858913
+      ],
+      [
+       -70.6103482,
+       41.6859009
+      ],
+      [
+       -70.6103389,
+       41.6859216
+      ],
+      [
+       -70.6103529,
+       41.6859432
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
     "id": "H08-FW-01",
     "class": "fairway",
     "along_m": 14.4,
