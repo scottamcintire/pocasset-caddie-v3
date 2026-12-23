@@ -4,8 +4,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0a1a30",
- "theme_color": "#0a1a30",
+ "background_color": "#06140d",
+ "theme_color": "#06140d",
  "icons": [
   {
    "src": "icons/aic-icon-192.png",

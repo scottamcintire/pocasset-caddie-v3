@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-ver="6.3.0-pilot.1">
+<html lang="en" data-ver="6.3.0-pilot.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1a30">
+<meta name="theme-color" content="#06140d">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/aic-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/aic-icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -62,11 +62,12 @@ input[type=number]{width:90px;font-size:17px;padding:10px;border-radius:12px;bor
 </style>
 <script>window.AIC_COURSE_INFO={id:'ai-caddie',name:'',play:'index.html',guest:'Explore as a guest',back:'AI Caddie home'};window.AICADDIE_COURSE='home';
 window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pilot-home',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>
-<script src="analytics.js?v=6.3.0-pilot.1"></script>
-<script src="courses.js?v=6.3.0-pilot.1"></script>
-<script src="v6profile.js?v=6.3.0-pilot.1"></script>
+<script src="analytics.js?v=6.3.0-pilot.2"></script>
+<script src="courses.js?v=6.3.0-pilot.2"></script>
+<script src="v6profile.js?v=6.3.0-pilot.2"></script>
+<link rel="stylesheet" href="brand/brand.css?v=6.3.0-pilot.2">
 </head>
-<body>
+<body class="onb">
 <div class="wrap">
   <div class="bar"><button id="back" aria-label="Back">‹ Back</button><div class="dots" id="dots"></div><button id="skip">Skip</button></div>
 
@@ -175,7 +176,7 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pilot-home',label:'AI Cad
 
   <section id="s-copy" hidden>
     <h2>Use your caddie elsewhere</h2>
-    <p class="mut">Safari and an iPhone Home Screen app keep separate storage, and a new phone starts empty. Copy your profile code, then open the app there and choose <b>I set up on another phone or app</b> and paste it.</p>
+    <p class="mut">Safari and an iPhone Home Screen app keep separate storage, and a new phone starts empty. Copy your profile code, then open the app there and choose <b>Restore an existing profile</b> and paste it.</p>
     <button class="btn" id="copyCode">Copy my profile code</button>
     <button class="btn sec" id="shareCode">Send it to myself…</button>
     <p class="mut ok" id="copyMsg"></p>
