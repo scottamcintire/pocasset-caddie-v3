@@ -4,7 +4,7 @@
 // unlinked (pre-pilot) rounds, offline after preparation, cache isolation, every hole loads, screen sizes, analytics names.
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const CP=process.env.CACHE_PREFIX||'aic-mc-',DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8899,BASE='http://localhost:'+PORT+'/pocasset-caddie-v3/ai-caddie/';
-const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
+const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(!p.startsWith('/pocasset-caddie-v3/ai-caddie/')){r.writeHead(404);return r.end()}
   p=p.slice('/pocasset-caddie-v3/ai-caddie'.length);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
   if(!f.startsWith(DIR)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
@@ -35,7 +35,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 1. first visit
   const [c1,p]=await mk();await p.goto(BASE);await W(400);
   const first=await p.textContent('#app');
-  ok('1 first visit: "Set up My Caddie" and "Explore as a guest", no Play/My Golf yet',/Set up My Caddie/.test(first)&&/Explore as a guest/.test(first)&&!/Round History/.test(first),first.slice(0,300));
+  ok('1 first visit: "Set Up My Caddie" and "Explore a Course", no Play/My Golf yet',/Set Up My Caddie/.test(first)&&/Explore a Course/.test(first)&&!/Round History/.test(first),first.slice(0,300));
   await onboard(p,ALEX);
   ok('2 onboarding done screen returns to the AI Caddie home',/AI Caddie home/.test(await p.locator('#s-done a.btn[href="index.html"]').innerText()));
   await p.click('#s-done a.btn[href="index.html"]');await W(400);
@@ -154,7 +154,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   const used=[...src.matchAll(/AN\('([a-z0-9-]+)'/g)].map(m=>m[1]);
   ok('40 every analytics name used by home/course integration is in the fixed catalogue; pick-<course> only for registry ids',used.every(u=>cat.includes(u)||/^(onboard-skip-|view-|adv-o|error-|pick-|explore-hole-)/.test(u))&&await p.evaluate(()=>{AICaddieAnalytics.state='on';window.goatcounter={count:()=>{}};return AICaddieAnalytics.event('pick-start-osprey')&&!AICaddieAnalytics.event('pick-start-evil')&&!AICaddieAnalytics.event('name-alex')}),used.filter(u=>!cat.includes(u)));
   // ---------- 12. screen sizes
-  for(const dev of ['iPhone SE','iPhone 13','Pixel 7','iPad Mini','Desktop Chrome']){const [cx,px]=await mk(dev);await px.goto(BASE);await W(300);await px.click('#guest');await W(300);
+  for(const dev of ['iPhone SE','iPhone 13','Pixel 7','iPad Mini','Desktop Chrome']){const [cx,px]=await mk(dev);await px.goto(BASE);await W(300);await px.click('#guest');await W(300);await px.evaluate(()=>{location.hash='home'});await W(300);
     const m=await px.evaluate(()=>({over:document.documentElement.scrollWidth>innerWidth+1,small:[...document.querySelectorAll('.btn,.menu')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<44).length,txt:document.getElementById('app').textContent}));
     ok('41 '+dev+': guest home fits (no sideways scroll), touch targets ≥44 px',!m.over&&!m.small&&/Welcome!/.test(m.txt),m);
     await px.goto(BASE+'osprey/?explore=1');await W(800);const ov=await px.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);ok('41b '+dev+': Osprey page fits',!ov);await cx.close()}

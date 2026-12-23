@@ -3,7 +3,7 @@
 // Recommendations are not touched by Phase B; the platform release gate proves that separately.
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const DIR=path.resolve(process.env.MC_DIR||'/tmp/pb/ai-caddie'),PORT=8897,BASE='http://localhost:'+PORT+'/pocasset-caddie-v3/ai-caddie/';
-const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
+const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]).slice('/pocasset-caddie-v3/ai-caddie'.length);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
   if(!f.startsWith(DIR)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(PORT);
 let fails=0,n=0;const ok=(name,pass,d)=>{n++;if(!pass)fails++;console.log((pass?'PASS ':'FAIL ')+name+(pass?'':' '+JSON.stringify(d).slice(0,600)))};const W=ms=>new Promise(r=>setTimeout(r,ms));

@@ -11,7 +11,7 @@ const AP=process.env.ANALYTICS_PREFIX||'aic-',IND=process.env.EXPECT_INDEP!=='0'
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8895,ROOTP='/pocasset-caddie-v3/ai-caddie/',BASE='http://localhost:'+PORT+ROOTP;
 const OUT=process.env.OUT_DIR||'/tmp/mc_rc5_out';fs.mkdirSync(OUT,{recursive:true});
-const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
+const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(!p.startsWith(ROOTP.slice(0,-1))){r.writeHead(404);return r.end()}
   p=p.slice(ROOTP.length-1);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
   if(!f.startsWith(DIR)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
@@ -54,9 +54,9 @@ for(const C of COURSES){const c=await ctxFor([LONG]);const pg=await open(c,C.id)
     if(!r.ok){await W(800);r.ok=await pg.evaluate(()=>{const i=document.getElementById('img');return i.complete&&i.naturalWidth>0})}
     if(!r.ok||r.hn!==String(h)||!/PAR [345]/.test(r.par)||!/^\d+$/.test(r.c))bad.push([h,r])}
   ok('2 '+C.id+': all '+C.holes+' holes load (flyover picture, hole number, par, simulated centre yardage)',bad.length===0,bad);
-  nav[C.id]=await pg.evaluate(n=>{__play.goHole(1,true);const a=document.getElementById('prev').disabled;__play.goHole(n,true);const z=document.getElementById('next').disabled;
+  nav[C.id]=await pg.evaluate(n=>{__play.goHole(1,true);const H=()=>+document.getElementById('hn').textContent;document.getElementById('prev').click();const a=H()===n;__play.goHole(n,true);document.getElementById('next').click();const z=H()===1;
     return {ids:['holesBtn','tScore','srcTag','prev','nextView','next','cardBtn','advBar','simBtn'].filter(i=>document.getElementById(i)),firstPrev:a,lastNext:z,views:Object.keys(window.__play).includes('autoViewFor')}},C.holes);
-  ok('2 '+C.id+': Prev disabled on Hole 1, Next disabled on Hole '+C.holes,nav[C.id].firstPrev&&nav[C.id].lastNext,nav[C.id]);
+  ok('2 '+C.id+': Prev on Hole 1 opens Hole '+C.holes+', Next on Hole '+C.holes+' opens Hole 1 (PILOT-006)',nav[C.id].firstPrev&&nav[C.id].lastNext,nav[C.id]);
   ok('2 '+C.id+': no page errors on any hole',pg._errs.length===0,pg._errs);await c.close()}
 ok('2 navigation controls identical on all three courses',JSON.stringify(nav.osprey.ids)===JSON.stringify(nav.talon.ids)&&JSON.stringify(nav.talon.ids)===JSON.stringify(nav.pocasset.ids),nav);
 // ---- 3. tee choice positions the simulated golfer; Talon Hole 8 provisional tees

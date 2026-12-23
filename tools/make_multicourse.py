@@ -15,6 +15,7 @@ import argparse, hashlib, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHELL = os.path.join(ROOT, 'multicourse', 'shell')
+BRAND = os.path.join(ROOT, 'multicourse', 'brand')
 
 
 def rd(p):
@@ -72,6 +73,17 @@ def overlay_pocasset_source(d):
         shutil.copy2(os.path.join(ROOT, 'app', f), os.path.join(d, f))
 
 
+def brand(t, up, cls, ver):
+    """PILOT-001 (owner 23 Dec 2026): the brand layer (multicourse/brand/brand.css) after the page's own styles, a body class and
+    the ground colour. Colours, type and logo only; without it a page is exactly the earlier design."""
+    t = sub1(t, '</head>', '<link rel="stylesheet" href="%sbrand/brand.css?v=%s">\n</head>' % (up, ver), 'brand css')
+    t = sub1(t, '\n<body>', '\n<body%s>' % (' class="%s"' % cls if cls else ''), 'brand body class')
+    return sub1(t, '<meta name="theme-color" content="#0a1a30">', '<meta name="theme-color" content="%s">' % GROUND, 'theme colour')
+
+
+GROUND = '#06140d'
+
+
 def patch_pocasset(d, c, ver):
     overlay_pocasset_source(d)
     p = os.path.join(d, 'index.html'); t = rd(p)
@@ -83,7 +95,8 @@ def patch_pocasset(d, c, ver):
     t = resub1(t, r'<meta name="application-name" content="[^"]*">', '<meta name="application-name" content="AI Caddie">', 'app name')
     # first visits go to the AI Caddie home screen, not to a course page
     t = sub1(t, "location.replace('welcome.html')", "location.replace('../')", 'first-visit redirect')
-    t = resub1(t, r"<small>v[^<]*· beta</small>", '<small>v%s</small>' % ver, 'header label')   # rc.6: small muted version under the title
+    t = resub1(t, r"<small>v[^<]*· beta</small>", '', 'header label')   # pilot.2 (PILOT-001): the version is in Menu › Course information only
+    t = brand(t, '../', 'play', ver)
     t = sub1(t, '<b>Pocasset <i>AI</i> Caddie</b>', '<b>%s <i>AI</i> Caddie</b>' % c['short'], 'header title')
     t = sub1(t, '<a class="btn2 menuitem" href="../">All holes · hole list ›</a>', '<a class="btn2 menuitem" href="../">⌂ AI Caddie home ›</a>', 'home link')
     t = resub1(t, r"window\.AICADDIE_ANALYTICS=\{[^}]*\};",
@@ -294,7 +307,7 @@ def main():
         sc = data['scorecard']; par = sc['par']
         courses.append({'id': c['id'], 'name': c['name'], 'short': c['short'], 'club': c['club'], 'folder': c['folder'], 'prefix': c['prefix'],
                         'holes': len(par), 'par': par, 'par_total': sum(par), 'tees': list(sc['original']['tees'].keys()),
-                        'beta': True, 'notes': notes_for(c, data, page0), 'data_version': c['data_version'], **({'featured': True} if c.get('featured') else {})})
+                        'beta': True, 'notes': notes_for(c, data, page0), 'data_version': c['data_version'], **({'featured': True} if c.get('featured') else {}), **({'pins': True} if data.get('greens') else {})})
         # the copied build must use the storage prefix the registry says (rounds already on the phone stay visible)
         if ("'%s'" % c['prefix']) not in rd(os.path.join(d, 'caddie.js')):
             sys.exit('storage prefix mismatch for ' + c['id'])
@@ -304,11 +317,12 @@ def main():
     for f in ('v6profile.js', 'analytics.js'):
         shutil.copy2(os.path.join(ROOT, 'app', f), os.path.join(out, f))
     home = rd(os.path.join(SHELL, 'index.html')).replace('__VER__', ver).replace("'aic-mc-'", "'%s'" % CP)
+    home = brand(home, '', '', ver)
     home = sub1(home, "course:'aic-home'", "course:'%shome'" % a.analytics_prefix, 'home analytics')
     if a.site_url:
         u = a.site_url.rstrip('/') + '/'
         shutil.copy2(os.path.join(SHELL, 'share.jpg'), os.path.join(out, 'share.jpg'))
-        desc = 'Your personal caddie on the course. Explore every hole from home: yardages, green maps and club advice from your own distances.'
+        desc = 'Know the course. Plan your shot. Play smarter. Personalized club recommendations and course strategy built around your game.'
         home = sub1(home, '<title>AI Caddie</title>', '<title>AI Caddie</title>\n<meta name="description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:title" content="AI Caddie">\n'
                     '<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n<meta property="og:image" content="%sshare.jpg">\n<meta property="og:image:width" content="1200">\n'
                     '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">' % (desc, desc, u, u), 'link preview')
@@ -324,15 +338,18 @@ def main():
                "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'%shome',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>" % a.analytics_prefix, 'welcome config')
     w = sub1(w, '<script src="analytics.js"></script>', '<script src="analytics.js?v=%s"></script>' % ver, 'welcome analytics')
     w = resub1(w, r'<script src="v6profile\.js\?v=[^"]*"></script>', '<script src="courses.js?v=%s"></script>\n<script src="v6profile.js?v=%s"></script>' % (ver, ver), 'welcome profile')
+    w = brand(w, '', 'onb', ver)
     wr(os.path.join(out, 'welcome.html'), w)
     os.makedirs(os.path.join(out, 'icons'))
-    ic = os.path.join(src['pocasset'], 'icons')
+    # pilot.2: AI Caddie's own icon (multicourse/brand/icons, made by tools/make_brand_assets.js), no longer the Pocasset club buoy
     for s in ('180', '192', '512'):
-        f = os.path.join(ic, 'pocasset-icon-%s.png' % s)
-        if os.path.exists(f):
-            shutil.copy2(f, os.path.join(out, 'icons', 'aic-icon-%s.png' % s))
+        shutil.copy2(os.path.join(BRAND, 'icons', 'aic-icon-%s.png' % s), os.path.join(out, 'icons', 'aic-icon-%s.png' % s))
+    os.makedirs(os.path.join(out, 'brand'))
+    for f in sorted(os.listdir(BRAND)):
+        if os.path.isfile(os.path.join(BRAND, f)):
+            shutil.copy2(os.path.join(BRAND, f), os.path.join(out, 'brand', f))
     man = {'name': 'AI Caddie', 'short_name': 'AI Caddie', 'start_url': './', 'scope': './', 'display': 'standalone',
-           'background_color': '#0a1a30', 'theme_color': '#0a1a30',
+           'background_color': GROUND, 'theme_color': GROUND,
            'icons': [{'src': 'icons/aic-icon-%s.png' % s, 'sizes': '%sx%s' % (s, s), 'type': 'image/png'} for s in ('192', '512') if os.path.exists(os.path.join(out, 'icons', 'aic-icon-%s.png' % s))]}
     wr(os.path.join(out, 'manifest.webmanifest'), json.dumps(man, indent=1))
     wr(os.path.join(out, 'courses.js'), '/* AI Caddie multi-course pilot: course registry (generated by tools/make_multicourse.py from multicourse/courses.json and each course.js) */\n'
@@ -344,7 +361,7 @@ def main():
         files = [c['folder'] + '/'] + files
         off['courses'][c['id']] = {'cache': '%s%s-%s' % (CP, c['id'], digest(out, files[1:])), 'files': files, 'bytes': size}
     shell = ['./', 'index.html', 'welcome.html', 'v6profile.js', 'analytics.js', 'aic-course.js', 'courses.js', 'manifest.webmanifest'] + \
-            ['icons/' + f for f in sorted(os.listdir(os.path.join(out, 'icons')))]
+            ['icons/' + f for f in sorted(os.listdir(os.path.join(out, 'icons')))] + ['brand/' + f for f in sorted(os.listdir(os.path.join(out, 'brand')))]
     wr(os.path.join(out, 'offline.js'), '/* generated */\nself.AIC_OFFLINE=' + json.dumps(off) + ';\n')
     shell.append('offline.js')
     off_shell = {'cache': CP + 'shell-' + digest(out, shell[1:]), 'files': shell}

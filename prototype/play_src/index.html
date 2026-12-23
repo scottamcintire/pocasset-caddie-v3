@@ -199,6 +199,7 @@ main{min-height:calc(100svh - 260px)}
         <label>Green depth (yd)<input id="inDepth" type="number" inputmode="decimal" min="1" step="0.5"></label>
       </div>
       <div class="row" style="justify-content:space-between"><span style="font-size:13px;color:#9fb3cf">From center depth: <b id="offset">—</b> yd</span><button class="btn2" id="clearPin">Clear this pin</button></div>
+      <div class="row"><button class="btn2" id="psOpen" style="flex:1">Upload pin sheet (PDF)</button></div>
       <div class="row"><button class="btn2" id="openSheet" style="flex:1">Enter all 18 pins</button><button class="btn2" id="copyPins" style="flex:1" hidden>Copy today's pins from V2.3.1</button></div>
       <p class="fine">Type the numbers from today's pin sheet. Saved on this phone for today only.</p>
     </div>
@@ -255,7 +256,7 @@ main{min-height:calc(100svh - 260px)}
   <label class="big menuitem" style="text-align:center" for="psFile" id="psUpload">Upload Pins PDF</label>
   <input type="file" id="psFile" class="vh" accept="application/pdf,.pdf">
   <button class="btn2 menuitem" style="text-align:center" id="psClear">Clear saved pins</button>
-  <p class="fine">Upload the EZLocator pin sheet once; the orange flags move on all 18 greens. Saved on this phone only. A sheet is never deleted when it gets old — it is marked EXPIRED until you upload a newer one or clear it.</p></div>
+  <p class="fine">Save the daily pin sheet PDF to your phone, then upload it here: at home the day before, or at the course. You check all 18 holes before anything changes. The pins stay on this phone and work offline. An old sheet is marked EXPIRED until you upload a newer one or clear it.</p></div>
   <div class="row"><button class="btn2" id="menuClose" style="width:100%">Close</button></div>
 </div></div>
 <div class="modal" id="psReview" role="dialog" aria-label="Review pin sheet"><div class="sheet">
@@ -372,7 +373,7 @@ function renderHeader(){
   $('cardInfo').innerHTML='<b>Scorecard yardage, '+tee+' tee.</b> '+(src==='provisional'?'Uses the newer '+tee+' yardages you supplied (16 Nov 2026). No club-issued card confirms them, so they remain <b>provisional</b>. '+
     (dif.length?'They differ from the published card on '+dif.join(', ')+'. ':'')+'The published card (GolfPass scorecard page, checked 9 Dec 2026) matches the app’s original card on every Green and Blue hole. ':'From the published scorecard. ')+
     'Scorecard yardage is fixed for the tee and never replaces GPS distances. Mapped tee positions are unverified until surveyed.';
-  $('prev').disabled=n===1;$('next').disabled=n===NH;
+  $('prev').disabled=$('next').disabled=!R;   // PILOT-006: Prev and Next go round the course, so neither ends at Hole 1 or the last hole
   var tag=$('srcTag');
   if(S.mode==='live'&&gps.wanted()){tag.className='src live';tag.textContent='GPS ON'+(S.acc!=null?' ±'+K.yd(S.acc)+' yd':'');tag.setAttribute('aria-label','GPS on. Tap to stop live GPS')}
   else if(gps.wanted()){tag.className='src acq';tag.textContent='GPS ACQUIRING';tag.setAttribute('aria-label','Acquiring GPS. Tap to cancel')}
@@ -391,7 +392,7 @@ function renderReadout(){
   if(!r.onCourse){ids.forEach(function(i){$(i).textContent='—'});$('flagTxt').textContent='';return r}
   $('yF').textContent=r.front;$('yC').textContent=r.center;$('yB').textContent=r.back;
   var fsrc=r.flag!=null?pins.placed(n).src:null,fst=fsrc==='sheet'?sheetStatus():null;
-  $('flagTxt').textContent=r.flag!=null?'FLAG '+r.flag+' yd'+(fst==='expired'?' · EXPIRED':fst==='future'?' · FUTURE DATE':''):(HASPINS?'flag: no pin today':'');
+  $('flagTxt').textContent=r.flag!=null?'FLAG '+r.flag+' yd'+(fst==='expired'?' · EXPIRED':fst==='future'?' · UPCOMING':''):(HASPINS?'flag: no pin today':'');
   $('flagTxt').className='flag'+(fst&&fst!=='current'?' '+fst:'');
   return r;
 }
@@ -747,8 +748,8 @@ function renderGreen(){
   $('gLegend').innerHTML=ind?indLegend(I):greenLegend(n);$('gLegend').dataset.view=ind?'independent-'+IVIEW:GVIEW;if(ind)$('gConf').innerHTML=indInfo(I);
   var msg=$('pinMsg'),ps=$('psLine'),st=pl.src==='sheet'?sheetStatus():null;
   ps.hidden=!st;
-  if(st)ps.innerHTML='<span class="psb '+st+'">'+{current:'CURRENT',expired:'EXPIRED',future:'FUTURE DATE'}[st]+'</span> Pin sheet '+esc(SHEET.dateText)+
-    (st==='expired'?'<small>Pin positions may have changed.</small>':st==='future'?'<small>This sheet is dated after today — not today’s pins.</small>':'');
+  if(st)ps.innerHTML='<span class="psb '+st+'">'+ST_TXT[st]+'</span> Pin sheet '+esc(SHEET.dateText)+
+    (st==='expired'?'<small>Pin positions may have changed.</small>':st==='future'?'<small>Not today’s pins. They become current on that day.</small>':'');
   if(pl.src==='sheet'){msg.className='pinmsg';msg.textContent=pl.res.err?pl.res.err:'Orange flag = uploaded pin sheet: '+fmtPin(pl.p)+' (green depth '+pl.p.depth+' yd). Estimated position ('+(M.model==='course map'?'course-map':M.model==='independent'?'independent-map outline':'ezLocator-outline')+' pin model), not surveyed.'}
   else if(today){msg.className='pinmsg';msg.textContent=pl.res.err?pl.res.err:'Orange flag = today’s pin: '+fmtPin(pl.p)+(String(pl.p.entered||'').indexOf('copied from V2.3.1')===0?' (copied from V2.3.1)':'')+'. Estimated position ('+(M.model==='course map'?'course-map':M.model==='independent'?'independent-map outline':'ezLocator-outline')+' pin model), not surveyed.'}
   else{msg.className='pinmsg warn';msg.textContent='No pin entered for today on this hole. The dashed flag is a sample position ('+fmtPin(pl.p)+'), not today’s pin. Enter today’s pin below.'}
@@ -783,12 +784,13 @@ gc.addEventListener('touchend',function(e){if(swX===null)return;var dx=e.changed
 
 // ---------- PIN SHEET: Holes menu → Upload Pins PDF → review → apply (v5.4.0)
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var ST_TXT={current:'CURRENT',expired:'EXPIRED',future:'FUTURE DATE'};
+var ST_TXT={current:'CURRENT',expired:'EXPIRED',future:'UPCOMING'};   // PILOT-004: a sheet loaded the day before is normal, so UPCOMING, not FUTURE DATE
 function fmtDay(d){var p=d.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}
 function renderMenu(){var st=sheetStatus();
-  $('psState').innerHTML=SHEET?'<span class="psb '+st+'">'+ST_TXT[st]+'</span> Loaded: <b>'+esc(SHEET.dateText)+'</b>'+(st==='expired'?' — pin positions may have changed.':st==='future'?' — dated after today.':'')+'<br>From '+esc(SHEET.file||'PDF')+', applied '+esc(new Date(SHEET.loaded).toLocaleString())+'.':'No pin sheet loaded.';
+  $('psState').innerHTML=SHEET?'<span class="psb '+st+'">'+ST_TXT[st]+'</span> Loaded: <b>'+esc(SHEET.dateText)+'</b>'+(st==='expired'?' — pin positions may have changed.':st==='future'?' — ready; becomes current on that day.':'')+'<br>From '+esc(SHEET.file||'PDF')+', applied '+esc(new Date(SHEET.loaded).toLocaleString())+'.':'No pin sheet loaded.';
   $('psUpload').textContent=SHEET?'Upload newer Pins PDF':'Upload Pins PDF';$('psClear').hidden=!SHEET}
 $('holesBtn').onclick=function(){renderMenu();$('advOnOff').textContent='AI Caddie Shot Advisor · '+(ADV.on?'ON':'OFF');$('holesMenu').classList.add('open')};
+$('psOpen').onclick=function(){$('holesBtn').click();$('psSec').scrollIntoView({block:'start'})};
 $('menuClose').onclick=function(){$('holesMenu').classList.remove('open')};
 var psClearArmed=0;$('psClear').onclick=function(){var now=Date.now(),b=$('psClear');
   if(now-psClearArmed<3000){psClearArmed=0;store.remove('pinsheet');SHEET=null;b.textContent='Clear saved pins';renderMenu();render();toast('Saved pin sheet cleared.');return}
@@ -814,7 +816,7 @@ function showReview(file,sheet,v,fail){
   if(PENDING){
     if(v.warnings.length)notes.push('* '+v.warnings.join(' '));
     if(st==='expired')notes.push('This sheet is dated before today: it will show as EXPIRED.');
-    if(st==='future')notes.push('This sheet is dated after today: it will show as FUTURE DATE, not CURRENT.');
+    if(st==='future')notes.push('These pins are for '+esc(sheet.dateText)+'. They show as UPCOMING until that day, then as CURRENT.');
     if(SHEET)notes.push('Replaces the saved sheet dated '+esc(SHEET.dateText)+(sheet.date<SHEET.date?' (which is newer than this one).':'.'));
     var typed=Object.keys(pins.P.pins);if(typed.length)notes.push('Pins you typed today stay in use on hole'+(typed.length>1?'s ':' ')+typed.join(', ')+' (clear them on the GREEN tab to use the sheet there).');
     notes.push('Front and side are yards from the front and from the left/right edge, placed on the approved greens with the V2.3.1 pin rules.');
@@ -832,7 +834,7 @@ $('psrCancel').onclick=function(){PENDING=null;$('psReview').classList.remove('o
 $('psrApply').onclick=function(){if(!PENDING)return;var s=PENDING.sheet,prev=SHEET;
   var rec={date:s.date,dateText:s.dateText,pins:s.pins,copies:s.copies,file:PENDING.file.name,loaded:new Date().toISOString()};
   if(!store.set('pinsheet',rec)){SHEET=prev;toast('Could not save on this phone — previous pins kept.');return}
-  SHEET=rec;PENDING=null;$('psReview').classList.remove('open');render();toast('Pin sheet '+fmtDay(s.date)+' applied to 18 greens.')};
+  SHEET=rec;PENDING=null;$('psReview').classList.remove('open');render();if(window.AIC_PINS_SAVED)window.AIC_PINS_SAVED(fmtDay(s.date),PPinSheet.status(s.date));else toast('Pin sheet '+fmtDay(s.date)+' applied to 18 greens.')};
 // CURRENT / EXPIRED / FUTURE follow the phone's calendar date: re-check on open, resume and at midnight (display only)
 var psDay=PPinSheet.localDate();
 function psDayCheck(){var t=PPinSheet.localDate();if(t!==psDay){psDay=t;render();if($('holesMenu').classList.contains('open'))renderMenu()}}
@@ -899,7 +901,10 @@ function goHole(n,manual){if(!R||n<1||n>NH)return;if(manual&&n!==R.hole)gcHole(n
   if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n;setTap('me');if(S.hd&&S.hd.n===n&&S.hd.data){S.simTee=null;simToTee(n,S.hd.data)}}   // v5.10.0: Simulation stays on; player moves to the new tee box once the hole loads; GPS stays OFF
   setTab('fly')}
 function gcHole(n){try{if(window.AICaddieAnalytics)AICaddieAnalytics.hole(n)}catch(e){}}   // v5.12.1: one analytics event per manual hole change (hole number only)
-$('prev').onclick=function(){goHole(hole()-1,true)};$('next').onclick=function(){goHole(hole()+1,true)};
+/* PILOT-006 (owner 23 Dec 2026): circular: Next on the last hole opens Hole 1, Prev on Hole 1 opens the last hole (18 or 9). Only the
+   hole shown changes, exactly like any other Prev/Next: the round is never finished, reset or started by it. */
+function stepHole(d){if(!R)return;var a=hole(),n=(a-1+d+NH)%NH+1;goHole(n,true);if(NH>1&&n!==a+d&&!R.explore)toast('Hole '+n+'. Your round stays open until you tap Finish round.')}
+$('prev').onclick=function(){stepHole(-1)};$('next').onclick=function(){stepHole(1)};
 function setTab(t){S.tab=t;['fly','green','score'].forEach(function(k){$({fly:'pFly',green:'pGreen',score:'pScore'}[k]).hidden=k!==t;$({fly:'tFly',green:'tGreen',score:'tScore'}[k]).classList.toggle('on',k===t)});render();window.scrollTo(0,0)}
 $('tFly').onclick=function(){setTab('fly')};$('tGreen').onclick=function(){setTab('green')};$('tScore').onclick=function(){setTab('score')};
 

@@ -120,7 +120,7 @@
       $('flyWrap').appendChild(a);
     }
     if (CFG.analytics) falmouthAnalytics(P2);
-    warnChip(); oneClub(P2); simUI(P2);
+    warnChip(); oneClub(P2); simUI(P2); pinsEntry(P2); tour(P2);
   }
   /* Course-data warning: the fixed BETA banner (it could cover the Shot Advisor) becomes a compact chip in the scorecard
      row. It turns amber-red with ⚠ on a hole that has unverified geometry; tapping it shows the full, unchanged text. */
@@ -153,29 +153,98 @@
     }, true);
     new MutationObserver(apply).observe(body, { childList: true, attributes: true, attributeFilter: ['hidden'] }); apply();
   }
-  /* Simulation: a short label on the map says what to do ("Tap the map to place your ball"), marks the simulated ball
+  /* Simulation: a short label on the map says what to do ("Tap the fairway to place your ball"), marks the simulated ball
      as SIMULATED (never live GPS) and offers Reset to tee. Explore opens in simulation. Nothing here saves a score. */
   function simUI(P2) {
     var st = $('stage'); if (!st || !P2.S) return;
     var d = document.createElement('div'); d.id = 'aicSim'; st.appendChild(d); var last = '';
-    // pilot: exploring starts in simulation, so say how to use it (once per visit) instead of offering "Simulate a shot" again
-    var SK = 'aic_sim_hint_v1', step = 0; try { step = +sessionStorage.getItem(SK) || 0; } catch (e) {}
-    function setStep(n) { step = n; try { sessionStorage.setItem(SK, String(n)); } catch (e) {} }
-    st.addEventListener('click', function (e) { if (step || !EXPLORE || P2.S.mode !== 'sim' || P2.S.tapMode !== 'me' || (e.target.closest && e.target.closest('#aicSim'))) return; setStep(1); setTimeout(function () { setStep(2); }, 6000); }, true);
     function tee() { var b = [].slice.call(document.querySelectorAll('#presets button')).filter(function (x) { return /tee/i.test(x.textContent); })[0]; if (b) b.click(); }
     function start() { if (P2.enterSim && !P2.S.simActive) P2.enterSim(); else { var sb = $('simBtn'); if (sb && !P2.S.simOpen) sb.click(); } setTimeout(tee, 250); AN('sim-on'); }
     function upd() {
       var S = P2.S, sim = S.mode === 'sim' || S.simActive, h = '';
-      if (sim && !S.me) h = '<span>☝ Tap the map to place your ball</span>';
+      if (sim && !S.me) h = '<span>☝ Tap the fairway to place your ball</span>';
       // rc.6 (owner 22 Dec 2026): no label or Reset to tee button over the map once the ball is placed; the header says
       // SIMULATED and Reset to tee is the tee button under the map (Simulate a position)
-      else if (sim && EXPLORE) h = step === 0 ? '<span>☝ Tap the hole to move your ball</span>' : step === 1 ? '<span>Back to the tee: buttons below the map ↓</span>' : '';
+      else if (sim && EXPLORE) h = '';   // pilot.2: how to move the ball is the first step of the guided tour (above the map)
       else if (EXPLORE || !(P2.R && P2.R())) h = '<button type="button" data-a="sim">▶ Simulate a shot</button>';
       if (h !== last) { last = h; d.innerHTML = h; }
     }
     d.addEventListener('click', function (e) { var b = e.target.closest('button[data-a]'); if (!b) return; e.stopPropagation(); if (b.dataset.a === 'tee') tee(); else start(); });
     setInterval(upd, 400); upd();
     if (EXPLORE) start();
+  }
+  /* PILOT-004 (owner 23 Dec 2026): ?pins=1 (home screen › course card) opens the existing pin-sheet upload in the Menu. No GPS and no
+     position is needed: the file is read on the phone and saved with the course. After a confirmed import, say when it applies
+     and offer the offline download, so the flags are there without a signal. */
+  function pinsEntry() {
+    window.AIC_PINS_SAVED = function (day, st) {
+      sheet(st === 'current' ? 'Today\u2019s pins are loaded' : st === 'future' ? 'Pins ready for ' + day : 'Saved, but this sheet has expired',
+        (st === 'current' ? 'All 18 flags are placed.' : st === 'future' ? 'They become current on that day.' : 'It is dated ' + day + ' and stays marked EXPIRED. Upload a newer sheet when you have one.') +
+        ' Saved on this phone, also after you close AI Caddie. Weak signal at the course? Download it for offline play before you go.',
+        [{ text: 'Done', pri: true }, { href: '../#offline', text: 'Download for offline play' }]);
+    };
+    if (!/[?&]pins=1/.test(q) || !$('psOpen') || $('psSec').hidden) return;
+    $('psOpen').click();
+    try { history.replaceState(null, '', location.pathname + (EXPLORE ? '?explore=1' : '') + location.hash); } catch (e) {}   // a reload does not open it again
+  }
+  /* PILOT-002/003 (owner 23 Dec 2026): guided tour. The pilot.1 hint ("Tap the hole to move your ball"), extended to the owner's eight
+     hints, one at a time in a strip ABOVE the map, so no course information is covered; the control it speaks of gets a ring.
+     A hint moves on when the golfer does it, or with Next; Skip ends the tour. Shown by itself only to a golfer (or guest) who
+     has not had it and has no finished round on this phone; unfinished tours continue at the same hint, at most 3 times.
+     Menu › Guided tour starts it again. Kept in localStorage aic_tour_v1 {golfer id or 'guest': {done}|{step,shown}}. */
+  function tour(P2) {
+    var S = P2.S, nav = document.querySelector('.nav'), TK = 'aic_tour_v1', G = window.AIC_GOLFERS; if (!S || !nav) return;
+    var vis = function (e) { return !!e && !e.hidden && e.getClientRects().length > 0; };
+    var STEPS = [
+      { t: 'Tap the fairway to move your ball.', on: ['stage'], fly: 1, skip: function () { return S.mode === 'live'; } },
+      { t: 'See your distances update as you move.', on: ['yard'], act: ['stage'], fly: 1 },
+      { t: 'Explore the green and its slopes.', on: ['tGreen'] },
+      { t: 'Keep score and track your round.', on: ['tScore'] },
+      { t: 'See which club your caddie recommends.', guest: 'Set up your caddie to see which club it recommends.', on: ['advBar', 'v6Setup'], fly: 1 },
+      { t: 'Choose the tees you play from.', on: ['cardBtn'] },
+      { t: 'Explore different views of the hole.', on: ['nextView'] },
+      { t: 'Explore the rest of the course.', on: ['next', 'prev'] }];
+    var id = function () { try { return (G && G.activeId && G.activeId()) || 'guest'; } catch (e) { return 'guest'; } };
+    function all() { try { return JSON.parse(localStorage.getItem(TK) || '{}') || {}; } catch (e) { return {}; } }
+    function rec() { var A = all(), r = A[id()]; if (!r && id() !== 'guest' && A.guest) { try { if (G.list().length === 1) r = A.guest; } catch (e) {} } return r || null; }   // a guest who then sets up is the same person
+    function put(r) { try { var A = all(); A[id()] = r; localStorage.setItem(TK, JSON.stringify(A)); } catch (e) {} }
+    function played() {   // a returning golfer: has a finished round on this phone, on any course (their own, or an older unlinked one)
+      try { return Object.keys(localStorage).some(function (k) { if (!/:history$/.test(k)) return false; var H = JSON.parse(localStorage.getItem(k) || '[]'), me = id(); return Array.isArray(H) && H.some(function (r) { return r && (!r.golfer || r.golfer === me); }); }); } catch (e) { return false; } }
+    var bar = null, i = 0, ring = null, busy = 0;
+    function setRing(e) { if (e === ring) return; if (ring) ring.classList.remove('aicRing'); ring = e || null; if (ring) ring.classList.add('aicRing'); }
+    function target() { var s = STEPS[i], e = s.on.map($).filter(vis)[0]; return e || (s.fly ? $('tFly') : null); }
+    function close() { setRing(null); if (bar) { bar.remove(); bar = null; P2.render(); } }
+    function draw() {
+      var s = STEPS[i]; while (s && s.skip && s.skip()) s = STEPS[++i]; if (!s) return end();
+      put({ step: i, shown: (rec() || {}).shown || 1 });
+      var fresh = !bar; if (fresh) { bar = document.createElement('div'); bar.id = 'aicTour'; bar.setAttribute('role', 'status'); nav.insertAdjacentElement('afterend', bar); }
+      bar.innerHTML = '<small></small><span></span><button type="button" class="s">Skip</button><button type="button" class="n"></button>';
+      bar.children[0].textContent = (i + 1) + '/' + STEPS.length; bar.children[1].textContent = s.guest && !window.ADVISOR_CONFIG ? s.guest : s.t;
+      bar.children[2].hidden = i === STEPS.length - 1; bar.children[2].setAttribute('aria-label', 'Skip the guided tour'); bar.children[3].textContent = i === STEPS.length - 1 ? 'Done' : 'Next';
+      bar.children[2].onclick = end; bar.children[3].onclick = function () { go(true); };
+      setRing(target()); if (fresh) P2.render();
+    }
+    function go(tapped) { clearTimeout(busy); busy = 0; if (++i >= STEPS.length) return end(); if (tapped && STEPS[i].fly && S.tab !== 'fly') P2.setTab('fly'); draw(); }
+    function end() {
+      clearTimeout(busy); busy = 0; put({ done: 1 }); setRing(null); if (!bar) return;
+      bar.innerHTML = '<small>✓</small><span>See this again any time: Menu › Guided tour.</span><button type="button" class="n">OK</button>'; bar.lastChild.onclick = close;
+      var b = bar; setTimeout(function () { if (bar === b && b.children.length === 3) close(); }, 6000);
+    }
+    function start(at) { i = at || 0; if (bar) { bar.remove(); bar = null; } window.scrollTo(0, 0); if (STEPS[i].fly && S.tab !== 'fly') P2.setTab('fly'); draw(); }
+    // doing what the hint says moves the tour on, after a moment to see the result
+    document.addEventListener('click', function (e) {
+      if (!bar || busy || !STEPS[i] || bar.contains(e.target) || !e.target.closest) return; var s = STEPS[i], hit = (s.act || s.on).some(function (k) { return e.target.closest('#' + k); });
+      if (hit && !(i === 0 && e.target.closest('#aicSim'))) { var at = i; busy = setTimeout(function () { busy = 0; if (bar && i === at) go(false); }, 900); }
+    }, true);
+    var free = function () { return !document.querySelector('.modal.open,.aicSheet') && S.hd && S.hd.data; };
+    setInterval(function () { if (bar && ring && STEPS[i] && bar.children.length === 4) setRing(target()); }, 500);
+    // Menu entry
+    var mc = $('menuClose'), b = document.createElement('button'); b.type = 'button'; b.className = 'btn2 menuitem'; b.id = 'tourBtn'; b.style.cssText = 'text-align:center;margin-top:10px'; b.textContent = 'Guided tour';
+    var ad = $('advOnOff'); if (mc && ad) { ad.parentNode.insertBefore(b, ad); b.onclick = function () { mc.click(); start(0); }; }
+    var asked = /[?&]tour=1/.test(q), r = rec();
+    if (asked) { try { history.replaceState(null, '', location.pathname + (EXPLORE ? '?explore=1' : '') + location.hash); } catch (e) {} }
+    else if (navigator.webdriver || (r && (r.done || r.shown >= 3)) || (!r && played())) return;   // automated course suites run without it (same rule as the first-visit redirect)
+    var at = asked ? 0 : (r && r.step) || 0, w = setInterval(function () { if (!free()) return; clearInterval(w); if (!asked) put({ step: at, shown: ((r && r.shown) || 0) + 1 }); else put({ step: 0, shown: 1 }); start(at); }, 400);
   }
   function falmouthAnalytics(P2) {
     function on(id, fn) { var el = $(id); if (el) el.addEventListener('click', fn, true); }

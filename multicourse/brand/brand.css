@@ -1,0 +1,96 @@
+/* AI Caddie brand layer (PILOT-001, 23 Dec 2026). Loaded last on every page by tools/make_multicourse.py; colours, type and logo
+   only. Removing this link restores the earlier look: no layout, map, green-map, hazard or advice colour is defined here.
+   Midnight green ground, charcoal-green surfaces, one lime accent (always with dark text on it). Kept as they were because they carry
+   meaning: FRONT red / BACK blue, amber cautions, GPS states, tee colours, the green advice bar. Font: Barlow Condensed (OFL.txt). */
+@font-face{font-family:"AIC Display";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"AIC Display";font-weight:800;font-display:swap;src:url(barlow-condensed-latin-800-normal.woff2) format("woff2")}
+:root{--navy:#06140d;--navy2:#0c2016;--card:#12291d;--line:#2a4737;--blue:#c8f135;--txt:#f4f8ee;--mut:#a9bbae;--lime:#c8f135;--onlime:#0b1a0e;--forest:#1d6239;--disp:"AIC Display","Arial Narrow",-apple-system,sans-serif}
+.aicWord{display:inline-flex;align-items:center;gap:8px;font:800 25px/1 var(--disp);letter-spacing:.5px;text-transform:uppercase;color:#fff;white-space:nowrap}
+.aicWord::before{content:"";width:34px;height:34px;background:url(mark.svg) center/contain no-repeat}
+.aicWord i{font-style:normal;color:var(--lime)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+
+/* ---- home screen and onboarding */
+.wrap h1,.wrap h2,.sheet h2,.aicSheet h2{font-family:var(--disp);font-weight:800;letter-spacing:.2px;line-height:1.05}
+.wrap h1{font-size:36px}.wrap h2{font-size:30px}.wrap .sheet h2,.sheet h2,.aicSheet h2{font-size:26px}
+.wrap .btn.pri,.wrap a.btn.pri{background:var(--lime);border-color:var(--lime);color:var(--onlime)}
+.wrap .btn.pri small,.wrap .btn.pri .chev{color:#33451a}
+.sheet .btn.pri{background:var(--lime);border-color:var(--lime);color:var(--onlime)}
+.btn.go{background:var(--forest);border-color:#2f8a53}
+.fchips button.on{color:var(--onlime)}
+.b-live{background:#23513a;color:#d9f7e4}tr.sum td{background:#0f2519}.prog{background:#1c3527}
+.offrow{color:#d3e0d6}
+/* onboarding (welcome.html): .btn is the main action there */
+.onb .btn{background:var(--lime);color:var(--onlime)}.onb .btn.sec{background:var(--card);color:#fff}.onb .btn.ghost{background:none;color:#d3e0d6}
+.onb .warn .btn{color:var(--onlime)}
+.onb .chip.on,.onb .seg button.on{color:var(--onlime)}.onb .chip.bad.on{color:#fff}
+.onb .opt.on{background:#1b3a27}.onb .note{background:#142b1f}.onb .dots i{background:#2a4737}.onb .dots i.on{background:var(--lime)}
+.onb .step button{background:#1f4531}.onb .row,.onb .baglist span{border-color:#20392b}
+.onb .card a,.onb .link,.onb .nm .ed{color:#c3e37a}
+.onb .hub button.fine{background:#173d28}
+
+/* ---- welcome (first visit) */
+.wel{margin:calc(-10px - env(safe-area-inset-top)) -16px calc(-20px - env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.wel .hero{position:absolute;left:0;right:0;top:0;height:max(62svh,360px);overflow:hidden}
+.wel .hero svg{width:100%;height:100%;display:block}
+.wel .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,13,.78) 0,rgba(6,20,13,.12) 17%,rgba(6,20,13,0) 42%,rgba(6,20,13,.82) 72%,#06140d 94%)}
+.wel .bar{position:relative;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.wel .menu{background:rgba(6,20,13,.72);border-color:rgba(255,255,255,.28)}
+.wel .say{position:relative;margin-top:auto;padding:max(24svh,96px) 20px calc(14px + env(safe-area-inset-bottom))}
+.wel h1{font-size:clamp(36px,12.2vw,58px);line-height:.95;letter-spacing:-.2px;margin:0 0 10px;text-transform:uppercase;text-shadow:0 2px 18px rgba(6,20,13,.75)}
+.wel h1 span{display:block}
+.wel p.sup{font-size:16.5px;line-height:1.4;color:#dbe7dd;margin:0 0 14px;max-width:32em}
+.wel .btn{justify-content:center;text-align:center;font-size:18px;min-height:56px;padding:13px 16px}
+.wel .btn.sec{background:rgba(18,41,29,.85);border-color:#4a6b57}
+.wel .ready{text-align:center;color:var(--mut);font-size:13.5px;margin:7px 0 2px}
+.wel details{margin-top:4px}.wel details>summary{list-style:none;cursor:pointer;text-align:center;min-height:44px;line-height:44px;font-weight:700;color:#d3e0d6;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#5e7d6a}
+.wel details>summary::-webkit-details-marker{display:none}
+.wel .haveIn .btn{justify-content:space-between;text-align:left;font-size:16px}
+.wel .priv{text-align:center;font-size:12.5px;color:var(--mut);margin:2px 0 0}
+@media(max-height:620px){.wel .say{padding-top:92px}.wel h1{font-size:40px;margin-bottom:6px}.wel p.sup{font-size:15px;margin-bottom:10px}.wel .btn{min-height:50px;padding:10px 14px;margin-top:8px}}
+@media(min-width:600px){.wel{border-inline:1px solid #14291d}}
+/* home: picture band and course pictures */
+.band{position:relative;margin:calc(-10px - env(safe-area-inset-top)) -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 14px;background:linear-gradient(180deg,rgba(6,20,13,.72),rgba(6,20,13,.1) 45%,#06140d),url(hero.jpg) 50% 12%/cover no-repeat}
+.band .hello{margin-top:64px;font:800 32px/1.05 var(--disp);text-shadow:0 2px 14px rgba(6,20,13,.8)}.band .mut{color:#dbe7dd;font-size:14px}
+.band .menu{background:rgba(6,20,13,.72);border-color:rgba(255,255,255,.28)}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ccard .btn{border:0;border-radius:0;background:none;padding:0 16px 0 0;gap:14px;justify-content:flex-start}.ccard .btn>span:nth-of-type(1){flex:1;font-size:18px}
+.ccard .btn img{width:104px;height:92px;object-fit:cover;display:block;flex:none}
+.pinrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 14px;font-size:13.5px;color:#d3e0d6}
+.pinrow a{flex:none;display:flex;align-items:center;min-height:44px;color:var(--lime);font-weight:800;text-decoration:none}
+.pinrow.expired{color:#ffd38a}.pinrow.current b,.pinrow.future b{color:#a9f0c0}
+
+/* ---- course page: same layout, brand colours only (class set by the build) */
+.play .brand>div{padding-left:36px;background:url(mark.svg) 0 50%/28px 28px no-repeat}
+.play .brand b{font:800 21px/1.25 var(--disp);letter-spacing:.3px}.play .brand b i{color:var(--lime)}
+.play{--navy2:#0c2016;--line:rgba(255,255,255,.14)}
+.play .pillbtn{border-color:#4a6b57;color:#e6f2e6}.play .src{background:#25382d;color:#dbe7dd}
+.play .src.live{background:#0f7a3c;color:#fff}.play .src.sim{background:#5a3b10;color:var(--amber)}.play button.src.acq{background:#8a5a00;color:#fff}.play button.src.err{background:#a3261c;color:#fff}
+.play .hole{background:var(--forest)}.play .hole>span,.play .yc strong{font-family:var(--disp)}.play .hole{font-size:46px}.play .yc strong{font-size:37px;line-height:.92;letter-spacing:.3px}
+.play .nav button,.play .btn2,.play .chips button,.play .seg button,.play .cnt button{background:#173325;border-color:#3a5d49}
+.play .seg{border-color:#3a5d49}.play .seg button.on,.play .chips button.on{background:var(--lime);border-color:var(--lime);color:var(--onlime)}.play .gsrc .seg button.on.ind{background:#b8432f;color:#fff}
+.play .big{background:var(--lime);color:var(--onlime)}.play .big.stop{background:#7a2a20;color:#fff}
+.play .panel,.play .sheet,.play .psbar{background:#0a1d13}.play .status,.play .cnt,.play .tot div,.play .teebtn,.play .toast{background:#12291d}
+.play .status.error{background:#4a1a14}
+.play .teebtn,.play .toast{border-color:#3a5d49}.play .teebtn.on{background:#1b3a27;border-color:var(--lime)}
+.play .pinin input,.play .fld input,.play .fld select,.play .fld textarea,.play #sheetBody input,.play #sheetBody select{background:#06140d;border-color:#3a5d49}
+.play .sc tr.cur td{background:#1d4530}.play .sc tr.sum td{background:#0f2519}
+.play .psb.future{background:#2b5f94}
+.play .nofly{border-color:#4a6b57;color:#dbe7dd}
+.play .tabs button{font:800 18px/1.1 var(--disp);letter-spacing:.8px;color:#a9bbae}.play .tabs button.on{color:#fff}
+.play .meta .kind,.play .brand small,.play .fine,.play .panel h3,.play .fld,.play .pinin label,.play .cnt span,.play .tot span,.play .sc th{color:#a9bbae}
+.play .meta .card b{color:#fff}
+.play .hzbox summary,.play .info summary,.play .list,.play .status{color:#dbe7dd}
+.aicSheet>div{background:#0a1d13!important}.aicSheet p{color:#d3e0d6!important}.aicSheet a,.aicSheet button{background:#173325!important;border-color:#3a5d49!important}.aicSheet .pri{background:var(--lime)!important;border-color:var(--lime)!important;color:var(--onlime)!important}
+#aicPractice{background:#142b1f!important;color:#dbe7dd!important}
+#aicSim span{background:rgba(6,20,13,.88)!important;color:#fff!important;border-color:var(--lime)!important}#aicSim button{background:rgba(6,20,13,.88)!important;border-color:#7d9b88!important}
+@media(max-width:350px){.play .brand>div{padding-left:0;background:none}.play .brand b{font-size:19px}}
+
+/* ---- guided tour: a strip above the map, never over it */
+#aicTour{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px 10px;background:var(--lime);color:var(--onlime);padding:7px 6px 7px 12px;font:700 15px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#aicTour small{font:800 15px/1 var(--disp);opacity:.75;white-space:nowrap}
+#aicTour button{border:0;border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;font:inherit;font-weight:800;background:none;color:var(--onlime)}#aicTour button.n{background:var(--onlime);color:#fff}
+.aicRing{outline:3px solid var(--lime)!important;outline-offset:-3px;animation:aicRing 1.2s ease-in-out 4}
+@keyframes aicRing{50%{outline-color:#fff}}
+@media(max-width:350px){#aicTour{font-size:14px;gap:4px 6px;padding-left:8px}#aicTour button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){.aicRing{animation:none}}

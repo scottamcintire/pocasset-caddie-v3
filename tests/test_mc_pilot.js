@@ -8,7 +8,7 @@
 // existing-data preservation (every pre-existing key byte-identical after visiting every screen without saving).
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8897,ROOTP='/pocasset-caddie-v3/ai-caddie/',BASE='http://localhost:'+PORT+ROOTP;
-const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
+const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
 const reqs=[];
 const srv=http.createServer((q,r)=>{reqs.push(q.url);let p=decodeURIComponent(q.url.split('?')[0]);if(!p.startsWith(ROOTP.slice(0,-1))){r.writeHead(404);return r.end()}
   p=p.slice(ROOTP.length-1);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
@@ -47,8 +47,8 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   let [c1,p]=await mk();
   await p.goto(BASE+'?fbclid=IwAR0abc&utm_source=messages');await W(500);
   const first=await p.textContent('#app');
-  ok('1 shared link with tracking parameters (Messages/Facebook/email) opens the first-visit screen',/Set up My Caddie/.test(first)&&/Explore as a guest/.test(first),first.slice(0,200));
-  ok('2 first screen explains the purpose (GPS yardages, green maps, a caddie that knows your clubs, the three courses) and setup time',/personal caddie/.test(first)&&/your own distances/.test(first)&&/course management/.test(first)&&/never played/.test(first)&&/Osprey/.test(first)&&/Talon/.test(first)&&/Pocasset/.test(first)&&/2–3 minutes/.test(first));
+  ok('1 shared link with tracking parameters (Messages/Facebook/email) opens the first-visit screen',/Set Up My Caddie/.test(first)&&/Explore a Course/.test(first),first.slice(0,200));
+  ok('2 first screen: the approved tagline, supporting copy and setup time (PILOT-001)',/Know the course\. Plan your shot\. Play smarter\./.test(first)&&/Personalized club recommendations and course strategy built around your game\./.test(first)&&/Ready in 2–3 minutes\. No account required\./.test(first));
   const t0=Date.now();taps=0;await tap(p,'text=Set up My Caddie');await W(400);
   await onboard(p,JO);
   await tap(p,'#s-done a.btn[href="index.html"]');await W(400);
@@ -134,7 +134,7 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   await c3.close();
   [c3,r]=await mk({init:()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})}});
   await r.goto(BASE);await W(400);h=await r.textContent('#app');
-  ok('17 Home Screen app (own storage, first open): first-visit screen with caddie code option',/Set up My Caddie/.test(h)&&/caddie code/.test(h));
+  ok('17 Home Screen app (own storage, first open): first-visit screen with caddie code option',/Set Up My Caddie/.test(h)&&/caddie code/.test(h));
   await r.goto(BASE+'welcome.html#import');await W(300);await r.fill('#code',code);await r.click('#doImport');await W(900);
   await r.goto(BASE);await W(300);ok('18 Home Screen app: pasting the caddie code restores the golfer',/Welcome back, Jo!/.test(await r.textContent('#app')));
   await c3.close();

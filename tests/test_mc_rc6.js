@@ -10,7 +10,7 @@
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8894,ROOTP='/pocasset-caddie-v3/ai-caddie/',BASE='http://localhost:'+PORT+ROOTP;
 const OUT=process.env.OUT_DIR||'/tmp/mc_rc6_out';fs.mkdirSync(OUT,{recursive:true});
-const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
+const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(!p.startsWith(ROOTP.slice(0,-1))){r.writeHead(404);return r.end()}
   p=p.slice(ROOTP.length-1);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
   if(!f.startsWith(DIR)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
@@ -47,7 +47,7 @@ for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ct
     const tabs=[...document.querySelectorAll('.tabs button')].filter(x=>x.offsetParent).map(x=>x.textContent);
     return {title:br&&br.textContent,ai:i&&getComputedStyle(i).color,ver:sm&&sm.textContent,dver:document.documentElement.dataset.ver,verSize:sm&&parseFloat(getComputedStyle(sm).fontSize),tabs,score:!!document.getElementById('v6Score'),
       menu:R(document.getElementById('holesBtn')).height,gps:R(document.getElementById('srcTag')).height,menuTxt:document.getElementById('holesBtn').textContent,over:document.documentElement.scrollWidth>innerWidth+1}});
-  ok('1 '+dev+': header "Pocasset AI Caddie" with blue AI, small version line = this build ('+s.ver+'), Menu and GPS',s.title==='Pocasset AI Caddie'&&s.ai==='rgb(90, 162, 255)'&&s.ver==='v'+s.dver&&s.verSize<=11&&s.menuTxt==='Menu'&&s.menu>=24&&s.gps>=24&&!s.over,s);
+  ok('1 '+dev+': header "Pocasset AI Caddie" with the brand AI colour; version not in the header (PILOT-001: Menu › Course information), Menu and GPS',s.title==='Pocasset AI Caddie'&&s.ai==='rgb(200, 241, 53)'&&!s.ver&&s.menuTxt==='Menu'&&s.menu>=24&&s.gps>=24&&!s.over,s);
   ok('1 '+dev+': bottom FLYOVER | GREEN | SCORE bar; no Score button in the header',JSON.stringify(s.tabs)==='["FLYOVER","GREEN","SCORE"]'&&!s.score,s);
   await shot(pg,'rc6_header_'+dev.replace(/ /g,'_'));ok('1 '+dev+': no page errors',pg._errs.length===0,pg._errs);await c.close()}
 // ---- 2. tabs work; green map versions; score; Reset to tee
@@ -88,9 +88,9 @@ for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ct
 // ---- 4. welcome screen: three choices; restore/transfer behind one
 {const c=await b.newContext(devices['iPhone 13']);const pg=await c.newPage();await pg.goto(BASE);await W(500);
   const w=await pg.evaluate(()=>{const vis=[...document.querySelectorAll('#app .btn')].filter(e=>e.offsetParent&&!e.closest('.haveIn')).map(e=>e.textContent.replace(/›/g,'').trim());return {vis,txt:document.getElementById('app').textContent}});
-  ok('4 welcome: three choices (Set up My Caddie, Explore as a guest, Already have a caddie?)',w.vis.length===3&&/^Set up My Caddie/.test(w.vis[0])&&/^Explore as a guest/.test(w.vis[1])&&/^Already have a caddie\?Restore or transfer your existing profile/.test(w.vis[2]),w.vis);
+  ok('4 welcome: three choices (Set Up My Caddie, Explore a Course, Restore an existing profile)',w.vis.length===2&&w.vis[0]==='Set Up My Caddie'&&w.vis[1]==='Explore a Course'&&await pg.textContent('#have summary')==='Restore an existing profile',w.vis);
   await pg.click('#have summary');await W(200);const h=await pg.evaluate(()=>[...document.querySelectorAll('.haveIn .btn')].filter(e=>e.offsetParent).map(e=>e.textContent));
-  ok('4 "Already have a caddie?" opens: paste caddie code, copy this app\'s link, Open in Safari help',h.some(x=>/Paste my caddie code/.test(x))&&h.some(x=>/Copy this app/.test(x))&&/Open in Safari/.test(await pg.textContent('.haveIn')),h);
+  ok('4 "Restore an existing profile" opens: paste caddie code, copy this app\'s link, Open in Safari help',h.some(x=>/Paste my caddie code/.test(x))&&h.some(x=>/Copy this app/.test(x))&&/Open in Safari/.test(await pg.textContent('.haveIn')),h);
   await shot(pg,'rc6_welcome_have');await pg.click('.haveIn a[href="welcome.html#import"]');await W(500);ok('4 paste code opens the restore screen',await pg.isVisible('#code'));await c.close()}
 // ---- 5. My Caddie: Fine-tune first; shortcut after onboarding; advanced workflow saved and used
 {const c=await ctxFor('iPhone 13',[WEDGE]);const pg=await c.newPage();pg.on('dialog',d=>d.dismiss());await pg.goto(BASE+'welcome.html#profile');await W(500);

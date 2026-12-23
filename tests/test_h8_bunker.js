@@ -7,7 +7,7 @@
 'use strict';
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const DIRS={app:path.resolve(process.env.MC_DIR),ref:path.resolve(process.env.REF_DIR)},PORT=8896,OUT=process.env.OUT_DIR||'/tmp/h8_out',ID='H08-BK-02';fs.mkdirSync(OUT,{recursive:true});
-const MIME={'.html':'text/html','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json'};
+const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);const m=/^\/(app|ref)(\/.*)$/.exec(p);if(!m){r.writeHead(404);return r.end()}
   let f=path.join(DIRS[m[1]],m[2]);if(f.endsWith('/'))f+='index.html';if(!f.startsWith(DIRS[m[1]])||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
   r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(PORT);

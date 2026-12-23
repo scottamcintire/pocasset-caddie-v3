@@ -102,47 +102,58 @@ window.addEventListener('hashchange',route);
 window.addEventListener('pageshow',function(e){if(e.persisted)route()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!document.querySelector('.sheet'))route()});
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
-function top(back){return '<div class="bar">'+(back?'<button class="back" data-back>‹ Back</button>':'<span class="proto">Beta</span>')+'<button class="menu" data-menu aria-label="Menu">⋯</button></div>'}
+function top(back){return '<div class="bar">'+(back?'<button class="back" data-back>‹ Back</button>':'<span class="aicWord"><span><i>AI</i> Caddie</span></span>')+'<button class="menu" data-menu aria-label="Menu">⋯</button></div>'}
 function bind(){app.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){if(history.length>1)history.back();else go('home')}});
   app.querySelectorAll('[data-menu]').forEach(function(b){b.onclick=openMenu});
   app.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}})}
 function btn(cls,attr,title,sub){return '<button class="btn '+cls+'" '+attr+'><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chev">›</span></button>'}
 function link(cls,href,title,sub){return '<a class="btn '+cls+'" href="'+href+'"><span>'+title+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chev">›</span></a>'}
+/* PILOT-001 (owner 23 Dec 2026): the approved welcome: tagline, one line of support, one main action. Version, course list and
+   Home Screen help live in the Menu. The picture is our own render (Osprey Hole 6, white tee 151 yd) with a drawn shot line. */
 V.first=function(){
-  app.innerHTML=top(false)+'<h1>AI Caddie</h1>'+inAppNote()+'<p style="font-size:18px">Your personal caddie on the course.</p><ul style="margin:0 0 12px;padding-left:20px;line-height:1.5"><li>Club advice from your own distances and the way you play</li><li>Smarter course management: when to go for it and when to play safe</li><li>Know every hole, even on a course you have never played: explore from home, place your ball and see the yardages, the trouble and the club to hit</li></ul><p class="mut" style="font-size:14px">GPS yardages and green maps for Falmouth Osprey, Falmouth Talon and Pocasset Golf Club.</p>'+
+  app.innerHTML='<div class="wel"><div class="hero" aria-hidden="true"><svg viewBox="0 0 900 1108" preserveAspectRatio="xMidYMin slice"><defs><linearGradient id="wf" x2="0" y2="1"><stop stop-color="#06140d"/><stop offset="1" stop-color="#06140d" stop-opacity="0"/></linearGradient></defs><g transform="translate(0 105)"><image href="brand/hero.jpg" width="900" height="1108"/>'+
+    '<path d="M282 772C250 420 330 170 452 96" fill="none" stroke="#06140d" stroke-opacity=".35" stroke-width="16" stroke-linecap="round"/><path d="M282 772C250 420 330 170 452 96" fill="none" stroke="#c8f135" stroke-width="8" stroke-linecap="round" stroke-dasharray="26 20"/>'+
+    '<circle cx="452" cy="96" r="13" fill="#fff"/><circle cx="452" cy="96" r="25" fill="none" stroke="#fff" stroke-width="5"/>'+
+    '<g transform="translate(560 236)"><rect width="176" height="74" rx="37" fill="#06140d" fill-opacity=".86" stroke="#c8f135" stroke-width="4"/><text x="88" y="54" text-anchor="middle" font-family="AIC Display,Arial Narrow,sans-serif" font-weight="800" font-size="50" fill="#fff">151 <tspan font-size="32" fill="#c8f135">YD</tspan></text></g></g><rect width="900" height="106" fill="#06140d"/><rect y="105" width="900" height="130" fill="url(#wf)"/></svg></div>'+
+    '<div class="bar"><span class="aicWord"><span><i>AI</i> Caddie</span></span><button class="menu" data-menu aria-label="Menu">⋯</button></div><div class="say">'+
+    '<h1><span>Know the course.</span> <span>Plan your shot.</span> <span>Play smarter.</span></h1><p class="sup">Personalized club recommendations and course strategy built around your game.</p>'+inAppNote()+
     '<div class="warnc" id="noStore" hidden><b>This browser can\'t save.</b> Storage is blocked (some Private Browsing or privacy settings). You can still explore; to keep a caddie profile, open this link in a normal browser window.</div>'+
-    link('pri','welcome.html#setup','Set up My Caddie','2–3 minutes · no sign-up · saved on this device')+
-    btn('', 'id="guest"','Explore as a guest','Look around without a profile')+
-    /* rc.6 (owner 22 Dec 2026): one "Already have a caddie?" choice holds restore (caddie code, earlier caddie on this phone) and
-       transfer (open in the browser where it was set up, copy this app's link). */
-    '<details class="btn have" id="have"><summary><span>Already have a caddie?<small>Restore or transfer your existing profile</small></span><span class="chev">›</span></summary><div class="haveIn">'+
+    '<a class="btn pri" href="welcome.html#setup">Set Up My Caddie</a><p class="ready">Ready in 2–3 minutes. No account required.</p>'+
+    '<button class="btn sec" id="guest">Explore a Course</button>'+
+    /* rc.6 (owner 22 Dec 2026): one choice holds restore (caddie code, earlier caddie on this phone) and transfer (open in the
+       browser where it was set up, copy this app's link). */
+    '<details id="have"><summary>Restore an existing profile</summary><div class="haveIn">'+
     (legacy()?btn('go','id="useOld"','Use my earlier caddie',legacy().clubs.length+' clubs, saved on this phone before'):'')+
-    link('','welcome.html#import','Paste my caddie code','From My Caddie › Back up my caddie on your other phone or browser')+
+    link('sec','welcome.html#import','Paste my caddie code','From My Caddie › Back up my caddie on your other phone or browser')+
     '<p style="font-size:14px;margin:10px 2px"><b>Set up in another app or browser?</b> Each browser keeps its own copy. If this link opened inside another app (ChatGPT, Messages, Mail…), your caddie is in the browser where you set it up: open the link there (in the app\'s menu: <b>Open in Safari</b> or <b>Open in browser</b>), or bring it here with your caddie code.</p>'+
-    '<button class="btn" id="copyLink" style="min-height:48px;font-size:15px"><span>Copy this app\'s link</span></button></div></details>'+
-    '<p class="mut" style="margin-top:14px">Private Browsing forgets everything when the tab closes. Adding AI Caddie to your Home Screen is optional.</p>'+
-    '<p class="ver">AI Caddie · Beta · version '+esc(VER)+'</p>';
+    '<button class="btn sec" id="copyLink"><span>Copy this app\'s link</span></button></div></details>'+
+    '<p class="priv">Private Browsing forgets your caddie when the tab closes.</p></div></div>';
   document.getElementById('noStore').hidden=G.storageOK();
   var uo=document.getElementById('useOld');if(uo)uo.onclick=function(){var p=JSON.parse(JSON.stringify(legacy()));delete p.id;if(!p.golfer||/^(me|owner)$/i.test(p.golfer))p.golfer='Me';p.updated=new Date().toISOString();
     var res=G.upsert(p);if(res.status==='added'||res.status==='updated'){AN('profile-import');go('home');route()}else alert('Could not save on this device (storage blocked or Private Browsing).')};
   document.getElementById('copyLink').onclick=function(){var u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){document.getElementById('copyLink').firstChild.textContent='Link copied: paste it into Safari'},function(){prompt('Copy this link:',u)})};
-  document.getElementById('guest').onclick=function(){try{localStorage.setItem('aic_welcomed_v1','1')}catch(e){}AN('onboard-guest');go('home');route()};bind()};
+  document.getElementById('guest').onclick=function(){try{localStorage.setItem('aic_welcomed_v1','1')}catch(e){}AN('onboard-guest');go('pick/explore')};bind()};
 V.home=function(){var p=me(),gs=G.list(),L=allRounds(),live=L.filter(function(x){return x.live&&(mineFilter(x)||!x.r.golfer)});
-  var h=top(false)+'<h1>AI Caddie</h1>'+(p?'<p class="hello">Welcome back, '+esc(p.golfer||'Golfer')+'!</p>':'<p class="hello">Welcome!</p><p class="mut">'+(gs.length?'No golfer chosen on this phone.':'Exploring as a guest. Club advice needs a caddie profile.')+'</p>');
+  var h='<div class="band">'+top(false)+(p?'<p class="hello">Welcome back, '+esc(p.golfer||'Golfer')+'!</p>':'<p class="hello">Welcome!</p><p class="mut">'+(gs.length?'No golfer chosen on this phone.':'Exploring as a guest. Club advice needs a caddie profile.')+'</p>')+'</div>';
   h+='<h3>Play Golf</h3>'+btn('pri','data-go="pick/start"','Start a Round','Choose a course and tee');
   live.forEach(function(x){h+=btn('go','data-resume="'+x.c.id+'"','Resume Round · '+esc(x.c.name),'Hole '+(x.r.hole||1)+' · '+esc(x.r.tee||'')+' tee · '+x.sm.scored+' of '+x.c.holes+' holes scored'+(x.r.golfer?'':' · not linked to a golfer'))});
   h+='<h3>Explore</h3>'+btn('','data-go="pick/explore"','Explore a Course','From home or anywhere: move your ball, get yardages and club advice');
   h+='<h3>My Golf</h3>'+btn('','data-go="history"','Round History')+btn('','data-go="stats"','My Statistics')+
-    (p?link('','welcome.html#profile','My Caddie',esc(p.golfer||'')+' · '+p.clubs.length+' clubs'):gs.length?link('','welcome.html','Choose my caddie profile',gs.length+' on this phone'):link('','welcome.html#setup','Set up My Caddie','2–3 minutes'));
+    (p?link('','welcome.html#profile','My Caddie',esc(p.golfer||'')+' · '+p.clubs.length+' clubs'):gs.length?link('','welcome.html','Choose my caddie profile',gs.length+' on this phone'):link('','welcome.html#setup','Set Up My Caddie','2–3 minutes · no account'));
   if(!seenNote()){h+='<p class="mut" id="mapsNote" style="font-size:14px;margin-top:16px">'+MAPS_NOTE+'</p>';markNote()}   // shown once (owner 21 Dec)
   app.innerHTML=h;bind();
   app.querySelectorAll('[data-resume]').forEach(function(b){b.onclick=function(){AN('round-resume');location.href=byId(b.dataset.resume).folder+'/?resume=1'}})};
 V.pick=function(mode){var st=mode!=='explore';
-  var h=top(true)+'<h2>'+(st?'Start a round':'Explore a course')+'</h2><p class="mut">'+(st?'Choose your course.':'No need to be there. Tap the hole to move your ball. Nothing is saved to your rounds.')+'</p>';
-  COURSES.slice().sort(function(a,b){return (b.featured?1:0)-(a.featured?1:0)}).forEach(function(c){h+='<div class="ccard"><button class="btn" data-c="'+c.id+'"><span>'+esc(c.name)+'<small>'+c.holes+' holes · par '+c.par_total+'</small></span><span class="chev">›</span></button></div>'});
+  var h=top(true)+'<h2>'+(st?'Start a round':'Explore a course')+'</h2><p class="mut">'+(st?'Choose your course.':'No need to be there. Tap the fairway to move your ball. Nothing is saved to your rounds.')+'</p>';
+  COURSES.slice().sort(function(a,b){return (b.featured?1:0)-(a.featured?1:0)}).forEach(function(c){h+='<div class="ccard"><button class="btn" data-c="'+c.id+'"><img src="brand/'+c.id+'.jpg" alt=""><span>'+esc(c.name)+'<small>'+c.holes+' holes · par '+c.par_total+'</small></span><span class="chev">›</span></button>'+pinRow(c)+'</div>'});
   app.innerHTML=h;bind();
   app.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){var c=byId(b.dataset.c);AN('pick-'+(st?'start':'explore')+'-'+c.id);
     if(!st){location.href=c.folder+'/?explore=1';return}startAt(c)}})};
+/* PILOT-004 (owner 23 Dec 2026): prepare pins at home. The course page keeps the import, the check of all 18 holes and the storage
+   (prefix+'pinsheet', unchanged); this row only shows what is saved, by the phone's date, and opens that upload. */
+function pinRow(c){if(!c.pins)return '';var s=rd(c.prefix+'pinsheet'),ok=s&&s.pins&&/^\d{4}-\d{2}-\d{2}$/.test(s.date||''),d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
+    st=!ok?'none':s.date===t?'current':s.date<t?'expired':'future',day=ok?esc(dstr(s.date)):'';
+  return '<div class="pinrow '+st+'"><span>'+{none:'Playing soon? Add the daily pin sheet before you go.',current:'<b>✓ Today\'s pins are loaded</b>',future:'<b>✓ Pins ready for '+day+'</b>',expired:'Pin sheet expired ('+day+')'}[st]+'</span><a href="'+c.folder+'/?explore=1&pins=1">'+(ok?'Update':'Add pins')+' ›</a></div>'}
 /* never overwrite an unfinished round: resume it, keep it, or end it (kept in its course's history as a partial round) */
 function endRound(c,note){var r=rd(c.prefix+'round');if(!r)return true;var H=rd(c.prefix+'history');if(!Array.isArray(H))H=[];
   r.finished=new Date().toISOString();r.note=note;H.push(r);if(!wr(c.prefix+'history',H))return false;try{localStorage.removeItem(c.prefix+'round')}catch(e){return false}return true}
@@ -281,7 +292,7 @@ V.info=function(){var h=top(true)+'<h2>Course information</h2><p>'+MAPS_NOTE+'</
     (c.notes.length?'<ul class="mut" style="font-size:14px;margin:6px 0 0;padding-left:18px">'+c.notes.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ul>':'')+'</div>'});
   h+='<p class="mut" style="font-size:13px">Map data © OpenStreetMap contributors (ODbL).</p>';app.innerHTML=h;bind()};
 V.install=function(){app.innerHTML=top(true)+'<h2>Add to Home Screen (optional)</h2><p>You can use AI Caddie in Safari or Chrome without installing.</p>'+
-  '<div class="card"><b>iPhone (Safari)</b><p>Tap Share (□↑), then <b>Add to Home Screen</b>. The Home Screen app keeps its own storage: open it, choose <b>I set up on another phone or app</b> and paste your caddie code (Menu › Backup my caddie, in Safari), then Prepare for offline inside it.</p></div>'+
+  '<div class="card"><b>iPhone (Safari)</b><p>Tap Share (□↑), then <b>Add to Home Screen</b>. The Home Screen app keeps its own storage: open it, choose <b>Restore an existing profile</b> and paste your caddie code (Menu › Backup my caddie, in Safari), then Prepare for offline inside it.</p></div>'+
   '<div class="card"><b>Android (Chrome)</b><p>Menu (⋮) › <b>Add to Home screen</b> or <b>Install app</b>.</p></div>'+
   '<div class="card"><b>Private Browsing</b><p>Private tabs forget your caddie and rounds when closed. Use a normal tab or the Home Screen app.</p></div>';bind()};
 function openMenu(){var p=me(),A=window.AICaddieAnalytics,ex=A&&A.excluded&&A.excluded();
@@ -289,10 +300,11 @@ function openMenu(){var p=me(),A=window.AICaddieAnalytics,ex=A&&A.excluded&&A.ex
   b.insertAdjacentHTML('beforeend',link('','welcome.html#feedback','Send feedback')+(p?link('','welcome.html#profile','My Caddie · '+esc(p.golfer||'')):'')+
     link('','welcome.html','Switch golfer',G.list().length+' profile'+(G.list().length===1?'':'s')+' on this phone')+
     (p?link('','welcome.html#copy','Backup my caddie','Copy your caddie code to keep or move it'):'')+link('','welcome.html#import','Restore a caddie from a code')+
-    btn('','data-m="offline"','Offline courses','Download courses for offline play')+btn('','data-m="info"','Course information')+btn('','data-m="install"','Add to Home Screen (optional)')+
+    btn('','data-m="offline"','Offline courses','Download courses for offline play')+btn('','data-m="info"','Course information')+btn('','data-tour','Guided tour','See how AI Caddie works on a hole')+btn('','data-m="install"','Add to Home Screen (optional)')+
     '<label class="card sw"><span>Don\'t count visits from this device<br><span class="mut">Anonymous visit counts only; no names, scores or GPS.</span></span><input type="checkbox" id="gcx"'+(ex?' checked':'')+'></label>'+
     '<button class="btn ghost" data-m="close"><span>Close</span></button><p class="ver">AI Caddie · Beta · version '+esc(VER)+'<br>Courses: '+COURSES.map(function(c){return esc(c.short||c.name)+' '+esc(c.data_version)}).join(' · ')+'</p>');
   b.querySelectorAll('[data-m]').forEach(function(x){x.onclick=function(){d.remove();if(x.dataset.m!=='close')go(x.dataset.m)}});
+  b.querySelector('[data-tour]').onclick=function(){location.href=(COURSES.filter(function(c){return c.featured})[0]||COURSES[0]).folder+'/?explore=1&tour=1'};
   var g=b.querySelector('#gcx');g.onchange=function(){try{A.setExcluded(g.checked)}catch(e){}}}
 route();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}catch(e){}
