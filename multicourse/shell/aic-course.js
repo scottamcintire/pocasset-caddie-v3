@@ -222,7 +222,8 @@
       bar.children[0].textContent = (i + 1) + '/' + STEPS.length; bar.children[1].textContent = s.guest && !window.ADVISOR_CONFIG ? s.guest : s.t;
       bar.children[2].hidden = i === STEPS.length - 1; bar.children[2].setAttribute('aria-label', 'Skip the guided tour'); bar.children[3].textContent = i === STEPS.length - 1 ? 'Done' : 'Next';
       bar.children[2].onclick = end; bar.children[3].onclick = function () { go(true); };
-      setRing(target()); if (fresh) P2.render();
+      setRing(target()); setTimeout(function () { if (bar && ring) setRing(target()); }, 0);   // the setup bar shows itself again just after a change to the Flyover
+      if (fresh) P2.render();
     }
     function go(tapped) { clearTimeout(busy); busy = 0; if (++i >= STEPS.length) return end(); if (tapped && STEPS[i].fly && S.tab !== 'fly') P2.setTab('fly'); draw(); }
     function end() {
