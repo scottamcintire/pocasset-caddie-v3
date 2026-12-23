@@ -23,6 +23,7 @@
   var holes = $('holesBtn'), span = holes.parentNode, left = document.createElement('span');
   left.className = 'v6act'; span.insertBefore(left, holes); left.appendChild(holes);
   holes.textContent = 'Menu';
+  var mh = document.querySelector('#holesMenu h2'); if (mh) mh.textContent = 'Menu'; $('holesMenu').setAttribute('aria-label', 'Menu');
   var sm = document.querySelector('.brand small'); if (sm) sm.textContent = 'v' + (document.documentElement.dataset.ver || '');
   // Menu: profile link, Course information (moved, unchanged), version
   var sheet = $('holesMenu').querySelector('.sheet'), close = $('menuClose').parentNode;
@@ -41,7 +42,8 @@
   var prompt = null;
   if (!window.ADVISOR_CONFIG) {
     prompt = document.createElement('a'); prompt.id = 'v6Setup'; prompt.href = 'welcome.html';
-    prompt.style.cssText = 'position:sticky;bottom:0;z-index:4;display:block;background:#123a26;border-top:1px solid #2f7a52;color:#cfeedd;font-weight:800;font-size:14px;padding:14px 12px calc(14px + env(safe-area-inset-bottom));text-decoration:none;text-align:center';
+    if (!others) prompt.href += '#setup';   // pilot: straight to setup
+    prompt.style.cssText = 'position:sticky;bottom:' + (document.querySelector('.tabs') ? document.querySelector('.tabs').offsetHeight : 0) + 'px;z-index:4;display:block;background:#123a26;border-top:1px solid #2f7a52;color:#cfeedd;font-weight:800;font-size:14px;padding:14px 12px calc(14px + env(safe-area-inset-bottom));text-decoration:none;text-align:center';
     prompt.textContent = others ? 'Club advice: choose my caddie profile ›' : 'Club advice: set up my caddie · 2–3 min ›';
     $('flyWrap').appendChild(prompt);
     new MutationObserver(function () { prompt.hidden = P.S.tab !== 'fly'; }).observe($('pFly'), { attributes: true, attributeFilter: ['hidden'] });
@@ -57,6 +59,7 @@
   on('srcTag', function () { if (/GPS OFF/.test($('srcTag').textContent)) AN('gps-on'); });
   on('teeGo', function () { if (/Start/.test(($('teeTitle') || {}).textContent || '')) AN('round-start'); });
   on('finish', function () { AN('round-finish'); });
+  on('tGreen', function () { if (P.S.tab !== 'green') AN('view-green'); });   // pilot: the tab was not counted, only the view button
   on('tScore', function () { if (P.S.tab !== 'score') AN('score-open'); });
   if (prompt) prompt.addEventListener('click', function () { AN('adv-setup'); });
   var psf = $('psFile'); if (psf) psf.addEventListener('change', function () { AN('pinsheet-upload'); });

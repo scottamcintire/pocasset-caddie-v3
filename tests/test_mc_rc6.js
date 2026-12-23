@@ -53,9 +53,11 @@ for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ct
 // ---- 2. tabs work; green map versions; score; Reset to tee
 {const c=await ctxFor('iPhone 13',[WEDGE]);const pg=await open(c);await hole(pg,1);
   await pg.click('#tGreen');await W(500);const gv=await pg.evaluate(()=>({green:!document.getElementById('pGreen').hidden,fly:!document.getElementById('pFly').hidden,src:[...document.querySelectorAll('#gSrc button')].filter(x=>x.offsetParent).map(x=>x.textContent)}));
-  ok('2 GREEN tab opens the green; CURRENT and INDEPENDENT both offered',gv.green&&!gv.fly&&gv.src.join('|')==='CURRENT GREEN|INDEPENDENT GREEN',gv);
-  await pg.click('#gsInd');await W(500);const ind=await pg.evaluate(()=>document.getElementById('gsInd').getAttribute('aria-pressed')==='true'&&!document.getElementById('xBanner').hidden);
-  ok('2 INDEPENDENT map shows on the GREEN tab',ind);await shot(pg,'rc6_green_independent');await pg.click('#gsCur');
+  const IND=process.env.EXPECT_INDEP!=='0';   // pilot build (owner 23 Dec 2026): no INDEPENDENT maps
+  if(!IND)ok('2 GREEN tab opens the green; no map-source selector (pilot build)',gv.green&&!gv.fly&&gv.src.length===0,gv);
+  else ok('2 GREEN tab opens the green; CURRENT and INDEPENDENT both offered',gv.green&&!gv.fly&&gv.src.join('|')==='CURRENT GREEN|INDEPENDENT GREEN',gv);
+  if(IND){await pg.click('#gsInd');await W(500);const ind=await pg.evaluate(()=>document.getElementById('gsInd').getAttribute('aria-pressed')==='true'&&!document.getElementById('xBanner').hidden);
+  ok('2 INDEPENDENT map shows on the GREEN tab',ind);await shot(pg,'rc6_green_independent');await pg.click('#gsCur')}
   await pg.click('#tScore');await W(300);await pg.click('#sPlus');await pg.click('#sPlus');const sc=await pg.evaluate(()=>({score:!document.getElementById('pScore').hidden,st:__play.R().holes[0].strokes,par:__play.card.par[0]}));
   ok('2 SCORE tab: score entry works (first tap = par, then +1)',sc.score&&sc.st===sc.par+1,sc);await shot(pg,'rc6_score');
   await pg.click('#tFly');await W(300);const r=await place(pg,1,250);

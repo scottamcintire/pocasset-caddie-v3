@@ -87,6 +87,7 @@ main{min-height:calc(100svh - 260px)}
 .cnt div{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .cnt button{width:52px;height:52px;border-radius:12px;border:0;background:#18345d;font-size:28px;font-weight:800}
 .cnt strong{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.cnt{padding:10px 6px}.cnt button{width:42px;height:46px}.cnt strong{font-size:32px}}
 .tot{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .tot div{background:#132a4a;border-radius:12px;padding:8px 4px;text-align:center}
 .tot strong{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.tot span{font-size:10px;font-weight:800;letter-spacing:1px;color:#9fb3cf}
@@ -625,10 +626,10 @@ function renderPresets(hd){
   var n=hole(),tee=R?R.tee:prefs.tee,list=[],note='';
   if(hd){
     var mt=mappedTee(hd,tee,n);
-    if(mt)list.push({label:tee+' tee'+(mt.candidate?' · candidate':mt.prov?'':mt.owner?' · owner-reported':''),ll:mt.ll,src:mt.prov?tee+' tee (approximate position, not surveyed)':mt.owner?tee+' tee position reported by the owner (front of the shared tee box)':tee+' tee box (mapped'+(mt.sets.length>1?', shared with '+mt.sets.filter(function(s){return s!==tee}).join('/'):'')+')'});
+    if(mt)list.push({label:tee+' tee'+(mt.candidate?' · approx.':mt.prov?'':mt.owner?' · owner-reported':''),ll:mt.ll,src:mt.prov?tee+' tee (approximate position, not surveyed)':mt.owner?tee+' tee position reported by the owner (front of the shared tee box)':tee+' tee box (mapped'+(mt.sets.length>1?', shared with '+mt.sets.filter(function(s){return s!==tee}).join('/'):'')+')'});
     else note='<b>'+tee+' tee position isn’t mapped on this hole</b>, so the '+tee+' scorecard yardage ('+yardsCard(n)+' yd) is shown and there’s no simulated '+tee+' tee start. ';
     TEE_ORDER.forEach(function(t){if(t===tee)return;var m=mappedTee(hd,t,n);if(m&&!list.some(function(x){return x.ll===m.ll}))list.push({label:t+' tee (sim)',ll:m.ll,src:'SIMULATED from the '+t+' tee — not your tee'})});
-    if(mt&&mt.candidate)note+='The '+tee+' tee box here is a <b>candidate</b> (the map filed it under another hole); confirm on the course. ';
+    if(mt&&mt.candidate)note+='The '+tee+' tee box position here is approximate; confirm on the course. ';
   } else {
     var p0=C.hole_paths[n][0];list.push({label:'Line start (not a tee)',ll:p0,src:'SIMULATED at the start of the mapped playing line — not a specific tee'});
     note='Tee boxes for Hole '+n+' are not mapped yet; the '+tee+' scorecard yardage is shown. ';

@@ -17,7 +17,7 @@
   var C = window.AICADDIE_ANALYTICS || {}, KEY = 'skipgc';
   var SRC = 'https://gc.zgo.at/count.v5.js',
       SRI = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
-  var A = { state: 'idle', reason: '', notice: '' }, loaded = false;
+  var A = { state: 'idle', reason: '', notice: '' }, loaded = false, queue = [];   // queue: events from before GoatCounter's script has loaded (setup started, exploring started); sent once it is on, dropped if it is off
   function ls() { try { return window.localStorage } catch (e) { return null } }
   function excluded() { try { var s = ls(); return !!s && s.getItem(KEY) === 't' } catch (e) { return false } }
   function setExcluded(on) {
@@ -60,6 +60,7 @@
         A.state = 'on'; loaded = true;
         if (!excluded()) window.goatcounter.count({ title: (C.label || C.course || '') + ' AI Caddie' });
         visits();
+        queue.splice(0).forEach(function (n) { A.event(n) });
       } catch (e) { A.state = 'off'; A.reason = 'script error' }
     };
     s.onerror = function () { A.state = 'off'; A.reason = 'blocked or offline' };
@@ -109,6 +110,7 @@
       var m = /^explore-hole-(\d\d)$/.exec(name), e = /^error-([a-z-]+)$/.exec(name), pk = /^pick-(start|explore)-([a-z0-9-]+)$/.exec(name);
       var ids = (window.AIC_COURSES || []).map(function (c) { return c.id; });
       if (!(EVENTS.indexOf(name) >= 0 || (m && +m[1] >= 1 && +m[1] <= 18) || (e && ERRORS.indexOf(e[1]) >= 0) || (pk && ids.indexOf(pk[2]) >= 0))) return false;
+      if ((A.state === 'idle' || A.state === 'loading') && queue.length < 20) { queue.push(name); return false; }
       if (A.state !== 'on' || excluded() || !window.goatcounter) return false;
       window.goatcounter.count({ path: (C.course || 'course') + '-' + name, title: (C.label || C.course || '') + ' ' + name, event: true });
       A.sent.push(name); return true;

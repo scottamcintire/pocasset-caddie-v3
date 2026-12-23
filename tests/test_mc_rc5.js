@@ -7,6 +7,7 @@
 // clubs, tight lie vs rough, tight-lie club, avoided clubs); automatic views; CURRENT / INDEPENDENT greens (inventory of 45 greens);
 // live GPS and simulation; scoring and history on 9 and 18 holes; rounds saved by the older Falmouth page still open; offline file
 // lists; switching golfers and guest; analytics and feedback links; no development wording on playing screens; screenshots.
+const AP=process.env.ANALYTICS_PREFIX||'aic-',IND=process.env.EXPECT_INDEP!=='0';   // pilot build (owner 23 Dec 2026): no INDEPENDENT maps
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const DIR=path.resolve(process.env.MC_DIR||'/tmp/mc/ai-caddie'),PORT=8895,ROOTP='/pocasset-caddie-v3/ai-caddie/',BASE='http://localhost:'+PORT+ROOTP;
 const OUT=process.env.OUT_DIR||'/tmp/mc_rc5_out';fs.mkdirSync(OUT,{recursive:true});
@@ -126,7 +127,8 @@ for(const C of COURSES){const c=await ctxFor([LONG]);const pg=await open(c,C.id)
     inv.push(row)}
   fs.writeFileSync(path.join(OUT,'greens_'+C.id+'.json'),JSON.stringify(inv));
   ok('6 '+C.id+': CURRENT green map loads on all '+C.holes+' holes',inv.every(x=>x.current.length>=1),inv.filter(x=>!x.current.length));
-  if(C.id==='pocasset')ok('6 pocasset: CURRENT (slope + elevation) and INDEPENDENT (map + confidence) on all 18 greens',inv.every(x=>x.current.length===2&&x.independent.length===2),inv.filter(x=>x.current.length<2||x.independent.length<2));
+  if(C.id==='pocasset'&&!IND)ok('6 pocasset: pilot build without the INDEPENDENT maps: CURRENT slope + elevation on all 18 greens, no selector',inv.every(x=>x.current.length===2&&x.independent.length===0),inv);
+  else if(C.id==='pocasset')ok('6 pocasset: CURRENT (slope + elevation) and INDEPENDENT (map + confidence) on all 18 greens',inv.every(x=>x.current.length===2&&x.independent.length===2),inv.filter(x=>x.current.length<2||x.independent.length<2));
   else ok('6 '+C.id+': no INDEPENDENT selector (no approved independent pictures for this course); slope switch only where a slope map exists',inv.every(x=>x.independent.length===0),inv);
   await pg.evaluate(()=>__play.setTab('fly'));ok('6 '+C.id+': no page errors (views, greens)',pg._errs.length===0,pg._errs);await c.close()}
 // ---- 7. live GPS and simulation; away from the course
@@ -149,11 +151,12 @@ for(const C of COURSES){const H=k=>Array.from({length:k},(_,i)=>({strokes:4,putt
   await pg.evaluate(()=>__play.setTab('fly'));ok('8 '+C.id+': no page errors',pg._errs.length===0,pg._errs);await c.close()}
 // ---- 9. offline lists, analytics, feedback, golfers, wording, screenshots
 {const off=fs.readFileSync(path.join(DIR,'offline.js'),'utf8'),O=JSON.parse(off.slice(off.indexOf('{'),off.lastIndexOf('}')+1));
-  ok('9 offline: Pocasset download includes the independent maps (indep.js + 36 pictures)',O.courses.pocasset.files.includes('pocasset/indep.js')&&O.courses.pocasset.files.filter(f=>/_Indep/.test(f)).length===36);
+  if(!IND)ok('9 pilot build ships no independent map data or pictures',!O.courses.pocasset.files.some(f=>/indep/i.test(f)));
+  else ok('9 offline: Pocasset download includes the independent maps (indep.js + 36 pictures)',O.courses.pocasset.files.includes('pocasset/indep.js')&&O.courses.pocasset.files.filter(f=>/_Indep/.test(f)).length===36);
   ok('9 offline: Osprey and Talon downloads include the course page scripts and every hole file',['osprey','talon'].every(id=>['v6ui.js','advisor_config.js','green.js','holes/hole01.js'].every(f=>O.courses[id].files.includes(id+'/'+f))));}
 for(const C of COURSES){const c=await ctxFor([SHORT,LONG],'g_long');const pg=await open(c,C.id);
   const a=await pg.evaluate(()=>({an:(window.AICADDIE_ANALYTICS||{}).course,cc:window.AICADDIE_COURSE,fb:[...document.querySelectorAll('#holesMenu a')].map(x=>x.getAttribute('href'))}));
-  ok('9 '+C.id+': analytics course aic-'+C.id+', golfer-profile course key set, Menu has feedback and profile links to the shared screens',a.an==='aic-'+C.id&&!!a.cc&&a.fb.includes('../welcome.html#feedback')&&a.fb.includes('../welcome.html#profile'),a);
+  ok('9 '+C.id+': analytics course '+AP+C.id+', golfer-profile course key set, Menu has feedback and profile links to the shared screens',a.an===AP+C.id&&!!a.cc&&a.fb.includes('../welcome.html#feedback')&&a.fb.includes('../welcome.html#profile'),a);
   const c1=await pg.evaluate(()=>window.ADVISOR_CONFIG.clubs.length);
   await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('aic_golfers_v1'));s.active='g_short';localStorage.setItem('aic_golfers_v1',JSON.stringify(s))});await pg.reload();await pg.waitForFunction(()=>window.__play&&window.__play.HD);
   const c2=await pg.evaluate(()=>window.ADVISOR_CONFIG.clubs.length);ok('9 '+C.id+': switching golfer changes the clubs used (12 -> 7)',c1===12&&c2===7,[c1,c2]);
@@ -165,5 +168,5 @@ for(const C of COURSES){const c=await ctxFor([SHORT,LONG],'g_long');const pg=awa
   ok('9 guest (no golfer profile): Talon page works, no club advice, set-up prompt shown',g.cfg===null&&g.prompt,g);ok('9 guest: no page errors',pg._errs.length===0,pg._errs);await c.close()}
 // representative screenshots: each course flyover with advice open, green, Talon Hole 8
 for(const C of COURSES){const c=await ctxFor([LONG]);const pg=await open(c,C.id);await hole(pg,C.id==='talon'?8:3);await pg.click('#advBar');await W(300);await shot(pg,C.id+'_advice');await pg.click('#advBar');
-  await pg.evaluate(()=>__play.setTab('green'));await W(500);await shot(pg,C.id+'_green');if(C.id==='pocasset'){await pg.click('#gsInd');await W(500);await shot(pg,'pocasset_green_independent');await pg.click('#gsCur')}await c.close()}
+  await pg.evaluate(()=>__play.setTab('green'));await W(500);await shot(pg,C.id+'_green');if(C.id==='pocasset'&&IND){await pg.click('#gsInd');await W(500);await shot(pg,'pocasset_green_independent');await pg.click('#gsCur')}await c.close()}
 await b.close();srv.close();console.log('\n'+(n-fails)+'/'+n+' passed');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

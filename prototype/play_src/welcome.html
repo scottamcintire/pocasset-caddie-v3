@@ -82,7 +82,7 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
   <section id="s-me" data-step="1" hidden>
     <h2>About you</h2>
     <input type="text" id="name" placeholder="First name" autocomplete="given-name" maxlength="24">
-    <p class="mut">Shown only on this phone, so people sharing a phone can tell profiles apart.</p>
+    <p class="mut">Shown only on this device, so people sharing it can tell profiles apart.</p>
     <div class="grp"><b>Playing ability (optional)</b><div class="chips" id="abil"></div></div>
     <div class="grp"><b>Handicap (optional)</b><div><input type="number" id="hcp" inputmode="decimal" min="-5" max="54" step="0.1" placeholder="e.g. 18"></div></div>
     <div class="grow"></div>
@@ -141,8 +141,9 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
     <div class="card mut" id="doneSaved">✓ Saved on this device. You won't need to set up again here. Change it any time: Menu › My caddie.</div>
     <div class="warn" id="doneFail" hidden><b>Couldn't save on this device</b> (storage blocked or Private Browsing). Your answers are kept on this screen: copy your code now and paste it later in a normal browser window or the Home Screen app.<button class="btn" id="failCopy">Copy my caddie code</button></div>
     <div class="grow"></div>
-    <a class="btn sec" href="#copy" id="doneBackup">Back up my caddie (recommended)<br><span class="mut" style="font-weight:400">a code to restore it in another browser or app</span></a>
+    <a class="btn" href="index.html#pick/explore" id="doneExplore" hidden>Explore a course from home</a>
     <a class="btn" href="index.html">Start playing</a>
+    <a class="btn sec" href="#copy" id="doneBackup">Back up my caddie (recommended)<br><span class="mut" style="font-weight:400">a code to restore it in another browser or app</span></a>
     <button class="btn ghost" id="doneFine">Optional: fine-tune your AI Caddie ›<br><span class="mut" style="font-weight:400">partial wedge distances, short-game preferences, layup strategy</span></button>
   </section>
 
@@ -309,7 +310,8 @@ function drawPref(){clubChips('fav','fav','avoid');clubChips('avoid','avoid','fa
   $('band').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){st.band=b.dataset.v||null;drawPref();saveDraft()}});
   $('prefNext').textContent=edit?'Save playing style':'Save my caddie'}
 $('prefNext').onclick=function(){AN(edit?'profile-edit':'onboard-style');if(edit)save(true);else finish()};
-function finish(){try{localStorage.setItem('aic_maps_note_v1','1')}catch(e){}var r=save(false);if(r!=='ok'){AN('onboard-save-fail');$('doneSaved').hidden=true;$('doneFail').hidden=false}else{AN('onboard-done');$('doneSaved').hidden=false;$('doneFail').hidden=true;try{sessionStorage.removeItem(DRAFT)}catch(e){}}
+function finish(){try{localStorage.setItem('aic_maps_note_v1','1')}catch(e){}var r=save(false);if(r!=='ok'){AN('onboard-save-fail');$('doneSaved').hidden=true;$('doneFail').hidden=false}else{AN('onboard-done');$('doneSaved').hidden=false;$('doneFail').hidden=true;try{sessionStorage.removeItem(DRAFT)}catch(e){}
+    try{history.replaceState(null,'',location.pathname+location.search+'#profile-saved')}catch(e){}}   // pilot (23 Dec 2026): browser Back after setup opens My caddie, never a blank new setup
   var n=st.bag.filter(function(c){return !st.conf[c]}).length;$('doneTxt').textContent=(st.name?st.name+', ':'')+st.bag.length+' clubs, driver '+val('Driver')+' yd'+(n?' ('+n+' estimated: confirm or adjust them any time)':'')+'. The caddie now suggests clubs from your own numbers.';show('s-done')}
 function fmtW(v){return v==null?'':Array.isArray(v)?v[0]+'–'+v[1]:v}
 function drawAdv(){$('ct').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st.ct);b.onclick=function(){st.ct=b.dataset.v;drawAdv()}});$('layOver').value=st.layOver;
@@ -368,7 +370,7 @@ function fbWhere(){try{var w=JSON.parse(sessionStorage.getItem('aic_where_v1')||
 function fbDevice(){var u=navigator.userAgent||'';return (/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'Android':'computer')+(standalone()?' · Home Screen app':' · browser')}
 $('fbSend').onclick=function(){var t=$('fb').value.trim();if(!t){$('fb').focus();return}var kind=($('fbKind').querySelector('.on')||{}).dataset,wh=fbWhere();
   var ctx='\n\n— '+(kind&&kind.v?kind.v+' · ':'')+'AI Caddie '+(document.documentElement.dataset.ver||'')+(CI.name?' · '+CI.name:'')+(wh?'\nWhere: '+wh:'')+'\nDevice: '+fbDevice();
-  AN('feedback-sent');if(navigator.share)navigator.share({title:'AI Caddie feedback',text:t+ctx}).then(function(){$('fbMsg').textContent='Thanks!'},function(){});else copy(t+ctx,'Copied: paste it into a message to the person who invited you.','fbMsg')};
+  if(navigator.share)navigator.share({title:'AI Caddie feedback',text:t+ctx}).then(function(){AN('feedback-sent');$('fbMsg').textContent='Thanks!'},function(){});else{AN('feedback-sent');copy(t+ctx,'Copied: paste it into a message to the person who invited you.','fbMsg')}};
 $('fbKind').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){var on=b.classList.contains('on');$('fbKind').querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});if(!on)b.classList.add('on')}});
 (function(){var w=fbWhere();$('fbWhere').textContent=w?'Sent with: '+w+' · '+fbDevice()+' · version '+(document.documentElement.dataset.ver||''):'Sent with: '+fbDevice()+' · version '+(document.documentElement.dataset.ver||'')})();
 window.__welcome={st:function(){return st},build:build,save:save,show:show};
@@ -380,6 +382,7 @@ function route(){var h=location.hash;canSave=G.storageOK();reload();edit=/^#(pro
   show(h==='#feedback'?'s-feedback':h==='#import'?'s-import':h==='#copy'&&prof?'s-copy':h==='#advanced'&&edit?'s-adv':edit?'s-profile':'s-welcome',true)}
 /* multi-course app: the home screen sets AIC_COURSE_INFO.guest / .back labels (single-course pages keep the defaults) */
 if(CI.guest)$('guest').textContent=CI.guest;if(CI.back)document.querySelectorAll('#s-profile a.btn[href="index.html"],#s-done a.btn[href="index.html"]').forEach(function(a){a.textContent=CI.back});
+if(CI.back){$('doneExplore').hidden=false;$('doneExplore').nextElementSibling.classList.add('sec')}   // pilot: most invited golfers are at home, so exploring comes first
 try{localStorage.setItem('aic_welcomed_v1','1')}catch(e){}
 route();window.addEventListener('hashchange',route);window.addEventListener('pageshow',function(e){if(e.persisted&&!(!edit&&+($(cur).dataset.step||0)))route()});   // restored mid-onboarding: keep the screen and answers
 })();

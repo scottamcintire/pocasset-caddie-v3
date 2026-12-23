@@ -45,7 +45,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 2. start a round at Osprey
   await p.click('text=Start a Round');await W(300);
   const pick=await p.locator('[data-c]').allInnerTexts();
-  ok('4 course choice lists Falmouth Osprey, Falmouth Talon, Pocasset with holes and par',pick.length===3&&/Falmouth Osprey[\s\S]*18 holes · par 72/.test(pick[0])&&/Talon[\s\S]*9 holes · par 37/.test(pick[1])&&/Pocasset/.test(pick[2]),pick);
+  ok('4 course choice lists Pocasset (featured first, pilot 23 Dec 2026), Falmouth Osprey, Falmouth Talon with holes and par',pick.length===3&&/Pocasset[\s\S]*18 holes · par 72/.test(pick[0])&&/Falmouth Osprey[\s\S]*18 holes · par 72/.test(pick[1])&&/Talon[\s\S]*9 holes · par 37/.test(pick[2]),pick);
   await p.click('[data-c="osprey"]');await p.waitForURL(/osprey\/\?start=1/);await W(900);
   ok('5 Osprey opens its own tee choice (Start a round)',await p.evaluate(()=>document.getElementById('teeModal').classList.contains('open')&&/Start a round/.test(document.getElementById('teeTitle').textContent)));
   await p.click('#teeGo');await W(500);
@@ -86,11 +86,12 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   const before={o:await LS(p,'falmouth_beta_v1:round'),oh:await LS(p,'falmouth_beta_v1:history'),p:await LS(p,'pocasset_v6a:round'),ph:await LS(p,'pocasset_v6a:history')};
   await p.goto(BASE+'osprey/?explore=1');await W(800);
   const ex=await p.evaluate(()=>({R:__play.R(),tee:document.getElementById('teeModal').classList.contains('open'),rb:getComputedStyle(document.getElementById('tScore')).display   /* rc.6: SCORE is the bottom tab again */,sub:document.querySelector('.aicCourse').textContent}));
-  ok('18 explore Osprey: no round shown (the active round is not touched), no Start Round, "exploring" label',(ex.R===null||ex.R.explore===true)&&!ex.tee&&ex.rb==='none'&&/exploring/.test(ex.sub),ex);   // rc.5: same in-memory explore round as Pocasset (never saved: check 21)
+  ok('18 explore Osprey: no round shown (the active round is not touched), no Start Round, "exploring" label, Score tab = practice card (pilot, owner 23 Dec 2026: Flyover, Green and Score from home; was hidden)',(ex.R===null||ex.R.explore===true)&&!ex.tee&&ex.rb!=='none'&&/exploring/.test(ex.sub),ex);   // rc.5: same in-memory explore round as Pocasset (never saved: check 21)
   const advE=await simAdvice(p,[3,7,12]);
   ok('19 explore: simulated positions and personalised advice work',advE.filter(Boolean).length>=2,advE);
   await p.goto(BASE+'pocasset/?explore=1');await W(1200);
-  ok('20 explore Pocasset: tee choice closed, only an in-memory explore round (never saved), Score hidden',await p.evaluate(()=>!document.getElementById('teeModal').classList.contains('open')&&__play.R()&&__play.R().explore===true&&getComputedStyle(document.getElementById('tScore')).display==='none'));
+  ok('20 explore Pocasset: tee choice closed, only an in-memory explore round (never saved), practice Score tab shown, Finish hidden (owner 23 Dec 2026)',await p.evaluate(()=>!document.getElementById('teeModal').classList.contains('open')&&__play.R()&&__play.R().explore===true&&getComputedStyle(document.getElementById('tScore')).display!=='none'&&getComputedStyle(document.getElementById('finish')).display==='none'&&!!document.getElementById('aicPractice')));
+  await p.evaluate(()=>{__play.setTab('score');document.getElementById('sPlus').click();document.getElementById('pPlus').click()});await W(200);   // practice scores: check 21 proves nothing is saved
   await p.evaluate(()=>{__play.goHole(5,true)});await W(300);
   const after={o:await LS(p,'falmouth_beta_v1:round'),oh:await LS(p,'falmouth_beta_v1:history'),p:await LS(p,'pocasset_v6a:round'),ph:await LS(p,'pocasset_v6a:history')};
   ok('21 exploring changed no round or history on any course (byte-identical)',JSON.stringify(before)===JSON.stringify(after));

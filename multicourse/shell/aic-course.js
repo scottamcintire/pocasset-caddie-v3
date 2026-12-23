@@ -56,9 +56,10 @@
     '#aicSim span{background:rgba(90,59,16,.92);color:#ffe3a8;border:1px solid #c08a2a;border-radius:999px;padding:7px 11px}' +
     '#aicSim button{pointer-events:auto;background:rgba(10,26,48,.9);color:#fff;border:1px solid #5a8ad0;border-radius:999px;padding:7px 11px;font:inherit;min-height:34px}' +
     '#advBar .advc.aicSel small{color:#fff}#advBar .advc.aicSel b{text-decoration:underline;text-decoration-color:#7be08f;text-decoration-thickness:3px;text-underline-offset:4px}' +
-    '.aicCourse{display:none}.aicCourse.x{display:inline}' +   // rc.6: the header title names the course; only "exploring" is shown
+    '.aicCourse{display:none}.aicCourse.x{display:inline;text-transform:capitalize}@media(max-width:430px){.aicCourse.x{display:none}}' +   // phones: the title needs the room; the row below says SIMULATED
+      // rc.6: the header title names the course; only "exploring" is shown
     '.aicCourse{font-size:11px;font-weight:800;letter-spacing:.6px;color:#cfe0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}' +
-    (EXPLORE ? '.tabs{grid-template-columns:repeat(2,1fr)!important}#roundBtn,#scoreBtn,#tScore,#v6Score,#finish,[data-m="start"],[data-m="end"],[data-m="gps"]{display:none!important}' : ''));
+    (EXPLORE ? '#roundBtn,#scoreBtn,#finish,#export,.aicNoX,[data-m="start"],[data-m="end"],[data-m="gps"]{display:none!important}' : ''));
   function sheet(title, msg, links) {
     var d = document.createElement('div'); d.className = 'aicSheet';
     d.innerHTML = '<div><h2></h2><p style="margin:0;color:#c9d6ea"></p></div>';
@@ -78,12 +79,23 @@
       { href: '../', text: 'AI Caddie home' },
       { text: 'Stay on this course', fn: function () { finishedSheet = false; if (was && tm) tm.classList.add('open'); } }]);
   }
+  /* Pilot (owner 23 Dec 2026: Flyover, Green and Score from home): exploring has a practice scorecard. It lives in the
+     in-memory explore round only (Store.set refuses round/history here), so nothing reaches Round History or statistics. */
+  function practiceCard() {
+    var ps = $('pScore'), h = $('history'), rd = $('roundDate'); if (!ps) return;
+    if (h && h.previousElementSibling) h.previousElementSibling.classList.add('aicNoX');
+    if (h) { h.classList.add('aicNoX'); if (h.nextElementSibling) h.nextElementSibling.classList.add('aicNoX'); }
+    if (rd && rd.parentNode) rd.parentNode.classList.add('aicNoX');
+    var n = document.createElement('p'); n.id = 'aicPractice'; n.style.cssText = 'margin:0;padding:10px 14px;background:#1a2f4f;color:#cfe0ff;font-size:13.5px';
+    n.textContent = 'Practice scorecard: not saved. To keep a score, choose Start a Round on the home screen.';
+    ps.insertBefore(n, ps.firstChild);
+  }
   function stripQuery() { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   function onReady() {
     var P2 = window.__play || {};
     // the course is named on screen throughout play (the Pocasset layout hides the title row)
     var act = document.querySelector('.v6act');
-    if (act) { var c = document.createElement('span'); c.className = 'aicCourse' + (EXPLORE ? ' x' : ''); c.textContent = (CFG.short || CFG.name || '') + (EXPLORE ? ' · exploring' : ''); act.appendChild(c); }
+    if (act) { var c = document.createElement('span'); c.className = 'aicCourse' + (EXPLORE ? ' x' : ''); c.textContent = EXPLORE ? 'exploring' : (CFG.short || CFG.name || ''); /* pilot: the title already names the course */ act.appendChild(c); }
     var sub = $('brandSub'); if (sub && EXPLORE) sub.textContent = (CFG.short || '') + ' · exploring · no score kept';
     if (EXPLORE) {
       AN('explore-start');
@@ -91,6 +103,7 @@
       var tm = $('teeModal'), tt = $('teeTitle');
       var closeStart = function () { if (tm && tm.classList.contains('open') && tt && /start/i.test(tt.textContent)) tm.classList.remove('open'); };
       if (tm) new MutationObserver(closeStart).observe(tm, { attributes: true, attributeFilter: ['class'] });
+      practiceCard();
       closeStart();   // ?explore=1 stays in the address, so a reload stays in explore mode
     } else {
       var R = P2.R ? P2.R() : null;
@@ -145,6 +158,10 @@
   function simUI(P2) {
     var st = $('stage'); if (!st || !P2.S) return;
     var d = document.createElement('div'); d.id = 'aicSim'; st.appendChild(d); var last = '';
+    // pilot: exploring starts in simulation, so say how to use it (once per visit) instead of offering "Simulate a shot" again
+    var SK = 'aic_sim_hint_v1', step = 0; try { step = +sessionStorage.getItem(SK) || 0; } catch (e) {}
+    function setStep(n) { step = n; try { sessionStorage.setItem(SK, String(n)); } catch (e) {} }
+    st.addEventListener('click', function (e) { if (step || !EXPLORE || P2.S.mode !== 'sim' || P2.S.tapMode !== 'me' || (e.target.closest && e.target.closest('#aicSim'))) return; setStep(1); setTimeout(function () { setStep(2); }, 6000); }, true);
     function tee() { var b = [].slice.call(document.querySelectorAll('#presets button')).filter(function (x) { return /tee/i.test(x.textContent); })[0]; if (b) b.click(); }
     function start() { if (P2.enterSim && !P2.S.simActive) P2.enterSim(); else { var sb = $('simBtn'); if (sb && !P2.S.simOpen) sb.click(); } setTimeout(tee, 250); AN('sim-on'); }
     function upd() {
@@ -152,6 +169,7 @@
       if (sim && !S.me) h = '<span>☝ Tap the map to place your ball</span>';
       // rc.6 (owner 22 Dec 2026): no label or Reset to tee button over the map once the ball is placed; the header says
       // SIMULATED and Reset to tee is the tee button under the map (Simulate a position)
+      else if (sim && EXPLORE) h = step === 0 ? '<span>☝ Tap the hole to move your ball</span>' : step === 1 ? '<span>Back to the tee: buttons below the map ↓</span>' : '';
       else if (EXPLORE || !(P2.R && P2.R())) h = '<button type="button" data-a="sim">▶ Simulate a shot</button>';
       if (h !== last) { last = h; d.innerHTML = h; }
     }

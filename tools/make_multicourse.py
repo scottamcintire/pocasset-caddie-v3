@@ -254,7 +254,11 @@ def main():
     ap.add_argument('--indep', action='append', default=[], help='id=published independent-green test build (e.g. gh-pages play-advisor-test-v5.18)')
     ap.add_argument('--cache-prefix', default='aic-mc-', help="cache-name prefix; a TEST folder on the same origin must use its own "
                     "(e.g. aic-mct-) so its service worker never removes the pilot's caches (same-origin caches are shared)")
+    ap.add_argument('--analytics-prefix', default='aic-', help="GoatCounter name prefix (pilot link: 'pilot-', so its visits are counted apart from test builds)")
+    ap.add_argument('--site-url', default='', help='public address of this folder; adds the link preview (title, text, picture) shown by Messages, Mail and WhatsApp')
     a = ap.parse_args()
+    if not re.fullmatch(r'[a-z0-9-]+-', a.analytics_prefix):
+        sys.exit('bad --analytics-prefix')
     CP = a.cache_prefix
     if not re.fullmatch(r'[a-z0-9-]+-', CP):
         sys.exit('bad --cache-prefix')
@@ -273,6 +277,7 @@ def main():
         shutil.copytree(src[c['id']], d)
         for rp in c.get('tee_positions', []):
             apply_tee_positions(d, rp)
+        c['analytics'] = a.analytics_prefix + c['analytics'][len('aic-'):]
         data = course_data(d)
         page0 = rd(os.path.join(d, 'index.html'))
         c['page_cfg'] = {'id': c['id'], 'name': c['name'], 'short': c['short'], 'start': c['start'], 'prompt': c['family'] == 'v3-falmouth', 'analytics': c['family'] == 'v3-falmouth', 'exploreRound': c['family'] in ('v3-pocasset-v6', 'v6-course')}
@@ -289,7 +294,7 @@ def main():
         sc = data['scorecard']; par = sc['par']
         courses.append({'id': c['id'], 'name': c['name'], 'short': c['short'], 'club': c['club'], 'folder': c['folder'], 'prefix': c['prefix'],
                         'holes': len(par), 'par': par, 'par_total': sum(par), 'tees': list(sc['original']['tees'].keys()),
-                        'beta': True, 'notes': notes_for(c, data, page0), 'data_version': c['data_version']})
+                        'beta': True, 'notes': notes_for(c, data, page0), 'data_version': c['data_version'], **({'featured': True} if c.get('featured') else {})})
         # the copied build must use the storage prefix the registry says (rounds already on the phone stay visible)
         if ("'%s'" % c['prefix']) not in rd(os.path.join(d, 'caddie.js')):
             sys.exit('storage prefix mismatch for ' + c['id'])
@@ -298,7 +303,16 @@ def main():
         shutil.copy2(os.path.join(SHELL, f), os.path.join(out, f))
     for f in ('v6profile.js', 'analytics.js'):
         shutil.copy2(os.path.join(ROOT, 'app', f), os.path.join(out, f))
-    wr(os.path.join(out, 'index.html'), rd(os.path.join(SHELL, 'index.html')).replace('__VER__', ver).replace("'aic-mc-'", "'%s'" % CP))
+    home = rd(os.path.join(SHELL, 'index.html')).replace('__VER__', ver).replace("'aic-mc-'", "'%s'" % CP)
+    home = sub1(home, "course:'aic-home'", "course:'%shome'" % a.analytics_prefix, 'home analytics')
+    if a.site_url:
+        u = a.site_url.rstrip('/') + '/'
+        shutil.copy2(os.path.join(SHELL, 'share.jpg'), os.path.join(out, 'share.jpg'))
+        desc = 'Your personal caddie on the course. Explore every hole from home: yardages, green maps and club advice from your own distances.'
+        home = sub1(home, '<title>AI Caddie</title>', '<title>AI Caddie</title>\n<meta name="description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:title" content="AI Caddie">\n'
+                    '<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n<meta property="og:image" content="%sshare.jpg">\n<meta property="og:image:width" content="1200">\n'
+                    '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">' % (desc, desc, u, u), 'link preview')
+    wr(os.path.join(out, 'index.html'), home)
     w = rd(os.path.join(ROOT, 'prototype', 'play_src', 'welcome.html'))
     w = resub1(w, r'data-ver="[^"]*"', 'data-ver="%s"' % ver, 'welcome ver')
     w = sub1(w, '<meta name="theme-color" content="#0a1a30">',
@@ -307,7 +321,7 @@ def main():
              '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="AI Caddie">\n<meta name="application-name" content="AI Caddie">', 'welcome head')
     w = resub1(w, r"<script>window\.AIC_COURSE_INFO=\{[^}]*\};window\.AICADDIE_COURSE='[^']*';\nwindow\.AICADDIE_ANALYTICS=\{[^}]*\};</script>",
                "<script>window.AIC_COURSE_INFO={id:'ai-caddie',name:'',play:'index.html',guest:'Explore as a guest',back:'AI Caddie home'};window.AICADDIE_COURSE='home';\n"
-               "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'aic-home',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>", 'welcome config')
+               "window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'%shome',label:'AI Caddie',hosts:['scottamcintire.github.io']};</script>" % a.analytics_prefix, 'welcome config')
     w = sub1(w, '<script src="analytics.js"></script>', '<script src="analytics.js?v=%s"></script>' % ver, 'welcome analytics')
     w = resub1(w, r'<script src="v6profile\.js\?v=[^"]*"></script>', '<script src="courses.js?v=%s"></script>\n<script src="v6profile.js?v=%s"></script>' % (ver, ver), 'welcome profile')
     wr(os.path.join(out, 'welcome.html'), w)
