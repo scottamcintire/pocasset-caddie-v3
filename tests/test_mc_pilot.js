@@ -47,9 +47,9 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   let [c1,p]=await mk();
   await p.goto(BASE+'?fbclid=IwAR0abc&utm_source=messages');await W(500);
   const first=await p.textContent('#app');
-  ok('1 shared link with tracking parameters (Messages/Facebook/email) opens the first-visit screen',/Set Up My Caddie/.test(first)&&/Explore a Course/.test(first),first.slice(0,200));
-  ok('2 first screen: the approved tagline, supporting copy and setup time (PILOT-001)',/Know the course\. Plan your shot\. Play smarter\./.test(first)&&/Personalized club recommendations and course strategy built around your game\./.test(first)&&/Ready in 2–3 minutes\. No account required\./.test(first));
-  const t0=Date.now();taps=0;await tap(p,'text=Set up My Caddie');await W(400);
+  ok('1 shared link with tracking parameters (Messages/Facebook/email) opens the first-visit screen',/Personalize My Caddie/.test(first)&&/Explore a Course/.test(first),first.slice(0,200));
+  ok('2 first screen: the approved headline, supporting copy and setup time (owner 24 Dec)',/Your game\. Your clubs\. Your caddie\./.test(first)&&/Personalized club recommendations and smarter course strategy, wherever you play\./.test(first)&&/2–3 minutes\. No account required\./.test(first));
+  const t0=Date.now();taps=0;await tap(p,'text=Personalize My Caddie');await W(400);
   await onboard(p,JO);
   await tap(p,'#s-done a.btn[href="index.html"]');await W(400);
   await tap(p,'text=Start a Round');await W(200);await tap(p,'[data-c="pocasset"]');await p.waitForURL(/pocasset\/\?start=1/);await W(1200);await tap(p,'#teeGo');await W(500);
@@ -134,7 +134,7 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
   await c3.close();
   [c3,r]=await mk({init:()=>{Object.defineProperty(navigator,'standalone',{get:()=>true})}});
   await r.goto(BASE);await W(400);h=await r.textContent('#app');
-  ok('17 Home Screen app (own storage, first open): first-visit screen with caddie code option',/Set Up My Caddie/.test(h)&&/caddie code/.test(h));
+  ok('17 Home Screen app (own storage, first open): first-visit screen with caddie code option',/Personalize My Caddie/.test(h)&&/caddie code/.test(h));
   await r.goto(BASE+'welcome.html#import');await W(300);await r.fill('#code',code);await r.click('#doImport');await W(900);
   await r.goto(BASE);await W(300);ok('18 Home Screen app: pasting the caddie code restores the golfer',/Welcome back, Jo!/.test(await r.textContent('#app')));
   await c3.close();
@@ -205,7 +205,7 @@ function seed(){const H=n=>Array.from({length:n},(_,i)=>({strokes:4+(i%3),putts:
     ok('31 #36 onboarding completes after the interruptions: Lee saved with Chipper; Kim\'s profile and every round byte-identical',
       !!lee&&lee.clubs.some(c=>c.name==='Chipper')&&JSON.stringify(gs.g_kim)===JSON.stringify(JSON.parse(S2.aic_golfers_v1).golfers.g_kim)&&Object.keys(S2).filter(k=>k!=='aic_golfers_v1'&&A2[k]!==S2[k]).length===0,lee&&lee.clubs.map(c=>c.name));
     await o.goto(BASE);await W(300);await o.goto(BASE+'welcome.html#setup');await W(400);
-    {const v32=[await vis(),await o.evaluate(()=>__welcome.st().bag.length)];ok('32 #36 "Set up My Caddie" after finishing starts a new, empty setup (no stale draft)',v32[0]==='s-me'&&v32[1]===0,v32)}
+    {const v32=[await vis(),await o.evaluate(()=>__welcome.st().bag.length)];ok('32 #36 "Personalize My Caddie" after finishing starts a new, empty setup (no stale draft)',v32[0]==='s-me'&&v32[1]===0,v32)}
     await co.close()}
   // 6.3.0-rc.4 (owner 21 Dec): consumer course choice, offline in the menu, one-time accuracy sentence, course information
   { const S3=seed();const [cr,r4]=await mk();await r4.addInitScript(`(${(s=>{if(!localStorage.getItem('aic_golfers_v1'))for(const k in s)localStorage.setItem(k,s[k])}).toString()})(${JSON.stringify(S3)})`);

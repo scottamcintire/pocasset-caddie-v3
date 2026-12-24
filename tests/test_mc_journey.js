@@ -19,9 +19,9 @@ const G=[ // device, golfer, ability, bag, driver change (5-yd taps), style, cou
  async function run(g){const c=await b.newContext({...devices[g.dev],...(g.dev==='Desktop Chrome'?{viewport:{width:1280,height:800}}:{}),serviceWorkers:'block'}),p=await c.newPage(),errs=[],W=t=>p.waitForTimeout(t),T=g.dev+' ';p.on('pageerror',e=>errs.push(e.message));await net(c);
   const shot=async s=>{if(OUT)await p.screenshot({path:path.join(OUT,g.dev.replace(/ /g,'_')+'_'+s+'.png')})},wide=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
   await p.goto(BASE);await W(300);const w=await p.textContent('#app');await shot('1_welcome');
-  ok(T+'1 fresh link: tagline, no account, choices',/Plan your shot/.test(w)&&/No account required/.test(w)&&await p.isVisible('text=Set up My Caddie')&&await p.isVisible('#guest'),w.slice(0,300));
-  ok(T+'1b Set up is on the first screen without scrolling',await p.evaluate(()=>[...document.querySelectorAll('a')].find(a=>/Set Up My/i.test(a.textContent)).getBoundingClientRect().bottom<=innerHeight)&&!await wide());
-  await p.click('text=Set up My Caddie');await W(300);await p.fill('#name',g.name);await p.click(`#abil .chip:text-is("${g.abil}")`);await p.click('#meNext');
+  ok(T+'1 fresh link: headline, no account, choices',/Your game\. Your clubs\. Your caddie\./.test(w)&&/No account required/.test(w)&&await p.isVisible('text=Personalize My Caddie')&&await p.isVisible('#guest'),w.slice(0,300));
+  ok(T+'1b Set up is on the first screen without scrolling',await p.evaluate(()=>[...document.querySelectorAll('a')].find(a=>/Personalize My/i.test(a.textContent)).getBoundingClientRect().bottom<=innerHeight)&&!await wide());
+  await p.click('text=Personalize My Caddie');await W(300);await p.fill('#name',g.name);await p.click(`#abil .chip:text-is("${g.abil}")`);await p.click('#meNext');
   for(const x of g.bag)await p.click(`#bag .chip:text-is("${x}")`);await p.click('#bagNext');
   const d0=+await p.locator('#dist output').first().innerText();ok(T+'2 estimates are marked and can be confirmed',(await p.locator('#dist .est').count())===g.bag.length&&await p.isVisible('#confAll'));
   for(let i=0;i<Math.abs(g.taps);i++)await p.click(`[data-c="Driver"][data-d="${g.taps<0?-5:5}"]`);const d1=+await p.locator('#dist output').first().innerText();

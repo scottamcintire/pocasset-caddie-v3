@@ -35,7 +35,7 @@ const SAM={name:'Sam',abil:'low',bag:['Driver','3-Wood','4-Iron','5-Iron','6-Iro
   // ---------- 1. first visit
   const [c1,p]=await mk();await p.goto(BASE);await W(400);
   const first=await p.textContent('#app');
-  ok('1 first visit: "Set Up My Caddie" and "Explore a Course", no Play/My Golf yet',/Set Up My Caddie/.test(first)&&/Explore a Course/.test(first)&&!/Round History/.test(first),first.slice(0,300));
+  ok('1 first visit: "Personalize My Caddie" and "Explore a Course", no Play/My Golf yet',/Personalize My Caddie/.test(first)&&/Explore a Course/.test(first)&&!/Round History/.test(first),first.slice(0,300));
   await onboard(p,ALEX);
   ok('2 onboarding done screen returns to the AI Caddie home',/AI Caddie home/.test(await p.locator('#s-done a.btn[href="index.html"]').innerText()));
   await p.click('#s-done a.btn[href="index.html"]');await W(400);

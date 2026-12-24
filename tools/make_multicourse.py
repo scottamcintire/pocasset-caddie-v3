@@ -81,7 +81,7 @@ def brand(t, up, cls, ver):
     return sub1(t, '<meta name="theme-color" content="#0a1a30">', '<meta name="theme-color" content="%s">' % GROUND, 'theme colour')
 
 
-GROUND = '#06140d'
+GROUND = '#0a1a30'
 
 
 def patch_pocasset(d, c, ver):
@@ -322,7 +322,7 @@ def main():
     if a.site_url:
         u = a.site_url.rstrip('/') + '/'
         shutil.copy2(os.path.join(SHELL, 'share.jpg'), os.path.join(out, 'share.jpg'))
-        desc = 'Know the course. Plan your shot. Play smarter. Personalized club recommendations and course strategy built around your game.'
+        desc = 'Your game. Your clubs. Your caddie. Personalized club recommendations and smarter course strategy, wherever you play.'
         home = sub1(home, '<title>AI Caddie</title>', '<title>AI Caddie</title>\n<meta name="description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:title" content="AI Caddie">\n'
                     '<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n<meta property="og:image" content="%sshare.jpg">\n<meta property="og:image:width" content="1200">\n'
                     '<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">' % (desc, desc, u, u), 'link preview')
