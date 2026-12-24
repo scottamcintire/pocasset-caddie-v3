@@ -1,4 +1,4 @@
-/* AI Caddie multi-course pilot service worker (6.3.0-pilot.2). Scope: this folder only (the AI Caddie app); it cannot see
+/* AI Caddie multi-course pilot service worker (6.3.0-pilot.3). Scope: this folder only (the AI Caddie app); it cannot see
    Pocasset production or any other folder. Caches it owns all start with 'aic-mc-'; it never opens, changes or deletes
    any other cache (Pocasset production uses pcv3-*, the Pocasset pilot pcv6-*).
    - Shell (home, onboarding, shared scripts) is cached at install.
@@ -7,8 +7,8 @@
    - Pages and scripts: network first (3 s), then the cached copy. Pictures and versioned files: cached copy first.
    Files are matched without their ?v= query. Out-of-date shell caches are removed; a course's older offline copy is kept
    (still usable offline) until the golfer downloads the update, then the home screen removes it. */
-importScripts('offline.js?v=6.3.0-pilot.2');
-var OFF = self.AIC_OFFLINE, SHELL = 'aic-mcpilot-shell-11df0498efe7';
+importScripts('offline.js?v=6.3.0-pilot.3');
+var OFF = self.AIC_OFFLINE, SHELL = 'aic-mcpilot-shell-c67e7bdd2960';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(OFF.shell.files.map(function (f) { return new Request(f, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
