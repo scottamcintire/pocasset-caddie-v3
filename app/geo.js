@@ -103,7 +103,7 @@
   /* Build a hole model from the standardized features (lon/lat) and the hole frame. */
   function Hole(holeJson, featureCollection) {
     var F = new Frame(holeJson.frame.origin_lonlat, holeJson.frame.playing_bearing_deg), self = this;
-    this.frame = F; this.feats = [];
+    this.frame = F; this.feats = []; this.n = holeJson.hole;   // hole number (STRAT-01: the engine's per-hole test switch)
     featureCollection.features.forEach(function (f) {
       var g = f.geometry, pts = g.type === 'Polygon' ? g.coordinates[0] : g.type === 'LineString' ? g.coordinates : null;
       if (!pts) return;

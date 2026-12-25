@@ -15,11 +15,15 @@ const ST=JSON.parse(fs.readFileSync(path.join(__dirname,'..','multicourse','gree
  // 1. files: only the 18 slope pictures, the page and version-dependent files differ from rc.9
  const rel=d=>new Map(walk(d).map(f=>[path.relative(d,f),f])),A=rel(REF),B=rel(DIR),diff=[...new Set([...A.keys(),...B.keys()])].filter(k=>!A.has(k)||!B.has(k)||sha(A.get(k))!==sha(B.get(k))).sort();
  const pics=diff.filter(f=>/^pocasset\/img\/Pocasset_Hole\d\d_Indep_\d+x\d+\.png$/.test(f)),gen=new Set(['GATE.json','index.html','welcome.html','courses.js','offline.js','sw.js','osprey/index.html','talon/index.html','pocasset/index.html','pocasset/green_style.js']);
- ok('1 exactly the 18 Pocasset INDEPENDENT slope pictures changed',pics.length===18&&pics.every(f=>B.has(f)&&A.has(f)),pics);
- const other=diff.filter(f=>!pics.includes(f)&&!gen.has(f));ok('1 every other course file (CURRENT maps, confidence maps, outlines, holes, engine, all of Falmouth) is byte-identical to rc.9',!other.length,other);
- ok('1 each picture is the checked four-color picture and replaces the published Refined C picture',ST.greens.every(g=>{const f=pics.find(p=>p.includes('Hole'+String(g.hole).padStart(2,'0')));return f&&sha(B.get(f))===g.sha256&&sha(A.get(f))===g.replaces_sha256&&Object.values(g.checks).every(x=>x)}));
+ // STRAT-01 (owner 25 Dec 2026): rc.10 is now the approved baseline (REF_DIR, target.json). Against it no picture may change, and of the
+ // app files only the shared engine, its settings, the hole number in geo.js and the profile reader may.
+ const onRc10=ST.greens.every(g=>{const f=[...A.keys()].find(p=>/^pocasset\/img\/.*_Indep_\d/.test(p)&&p.includes('Hole'+String(g.hole).padStart(2,'0')));return f&&sha(A.get(f))===g.sha256}),pic=h=>[...B.keys()].find(p=>/^pocasset\/img\/.*_Indep_\d+x\d+\.png$/.test(p)&&p.includes('Hole'+String(h).padStart(2,'0')));
+ if(onRc10)for(const f of ['v6profile.js',...['pocasset','osprey','talon'].flatMap(c=>['advisor.js','advisor_config.js','geo.js'].map(x=>c+'/'+x))])gen.add(f);
+ ok(onRc10?'1 no INDEPENDENT slope picture changed against rc.10':'1 exactly the 18 Pocasset INDEPENDENT slope pictures changed',onRc10?pics.length===0:pics.length===18&&pics.every(f=>B.has(f)&&A.has(f)),pics);
+ const other=diff.filter(f=>!pics.includes(f)&&!gen.has(f));ok('1 every other course file (CURRENT maps, confidence maps, outlines, holes, '+(onRc10?'':'engine, ')+'all of Falmouth) is byte-identical to the baseline',!other.length,other);
+ ok('1 each picture is the checked four-color picture and replaces the published Refined C picture',ST.greens.every(g=>{const f=pic(g.hole);return f&&sha(B.get(f))===g.sha256&&sha(A.get(f))===(onRc10?g.sha256:g.replaces_sha256)&&Object.values(g.checks).every(x=>x)}));
  ok('1 style: approved limits 2, 4, 6 and colors',JSON.stringify(ST.style.breaks_pct)==='[2,4,6]'&&JSON.stringify(ST.style.classes.map(c=>c.color))===JSON.stringify(COL),ST.style);
- const vers=t=>t.replace(/6\.3\.0-rc\.\d+/g,'V').replace(/ai-caddie-v6\.3-rc\d+/g,'U').replace(/aic-mcr\d+-/g,'P');
+ const vers=t=>t.replace(/6\.3\.0-(rc|strat01)\.\d+/g,'V').replace(/ai-caddie-v6\.3-(rc\d+|strat01)/g,'U').replace(/aic-mc(r\d+|s\d+)-/g,'P');
  for(const f of ['index.html','welcome.html','osprey/index.html','talon/index.html','courses.js']){if(/course/.test(f)||f==='index.html'||f==='welcome.html')ok('1 '+f+': only the version text differs from rc.9',vers(fs.readFileSync(A.get(f),'utf8'))===vers(fs.readFileSync(B.get(f),'utf8')))}
  ok('1 offline download includes the new style file and all 36 INDEPENDENT pictures',(()=>{const O=JSON.parse(fs.readFileSync(path.join(DIR,'offline.js'),'utf8').replace(/^[\s\S]*?AIC_OFFLINE=/,'').replace(/;\s*$/,'')).courses.pocasset.files;return O.includes('pocasset/green_style.js')&&O.filter(f=>/_Indep/.test(f)).length===36})());
  // 2. on the phone sizes: all 18 holes, both map versions, against rc.9 side by side

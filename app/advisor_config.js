@@ -31,5 +31,17 @@ window.ADVISOR_CONFIG = {
     // v5.8.0 straight-line model (platform v0.6–0.9, same values as Falmouth Osprey)
     layup_max_leave_yd: 60, corridor_half_yd: 15, rough_allowance_yd: 10, dogleg_cut_yd: 10, meaningful_gap_yd: 10,
     side_tolerance_pct: 7, side_tolerance_min_yd: 8
+  },
+
+  /* Landing area and risk limits (STRAT-01, owner 25 Dec 2026). The same for every course, hole, golfer and club.
+     STARTING ASSUMPTIONS, not validated on the course and not golfer data. Spreads are one standard deviation as a share of the
+     distance; limits are the most shots out of 100 that may finish in mapped water / sand. */
+  landing: {
+    distance_spread: 0.06, side_spread: 0.055, widen_if_inconsistent: 1.25,
+    roll: { Driver: 0.08, Wood: 0.06, Hybrid: 0.05, Iron: 0.03, other: 0.01 },      // share of the typical distance that is roll
+    limits: { safe: { water: 2, sand: 10 }, balanced: { water: 5, sand: 15 }, aggressive: { water: 10, sand: 25 } },
+    aim_max_deg: 12, aim_min_yd: 5, aim_max_extra_miss: 10, aim_max_share_left: 0.5,   // another aim: 5 yd or more to the side, at most this many extra fairway/green misses out of 100, and at least half of the trouble gone
+    preferred_leave_max_cost_yd: 35,              // give up at most this much length to leave the golfer's preferred distance
+    test_holes: { pocasset: [2] }                 // where the step is switched on (owner: one example first); not a strategy
   }
 };

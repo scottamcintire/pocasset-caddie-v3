@@ -194,6 +194,13 @@
   /* The onboarding answers apply to every profile saved by this app's own screens. Those saved from 20 to 25 Dec 2026 lack the
      'answers: 2' mark (BL-305), but carry all three answer lists, which no other profile does. */
   function answered(p) { return p.answers === 2 || (p.answers == null && Array.isArray(p.trusted_clubs) && Array.isArray(p.struggle_clubs) && Array.isArray((p.tendencies || {}).miss)); }
+  /* STRAT-01 (owner 25 Dec 2026): the course's landing-area settings with this golfer's own answers: playing style, an
+     inconsistent miss (wider spread) and the favourite approach distance. Nothing is invented for a golfer who did not answer. */
+  function landingFor(p) {
+    var L = base && base.landing, b = p.approach_band; if (!L) return null;
+    return { distance_spread: L.distance_spread, side_spread: L.side_spread, widen: misses(p).indexOf('inconsistent') >= 0 ? L.widen_if_inconsistent : 1, roll: L.roll, limits: L.limits, aim_max_deg: L.aim_max_deg, aim_min_yd: L.aim_min_yd,
+      aim_max_extra_miss: L.aim_max_extra_miss, aim_max_share_left: L.aim_max_share_left, preferred_leave_max_cost_yd: L.preferred_leave_max_cost_yd, level: L.limits[p.strategy] ? p.strategy : 'balanced', band: b && b.lo != null ? { lo: b.lo, hi: b.hi } : null, on: (L.test_holes || {})[COURSE] || [] };
+  }
   function toConfig(p) {
     var pr = p.preferences || {}, sg = pr.short_game || null, al = pr.approach_layup, cs = ((p.course_strategy || {})[COURSE]) || {}, ex = strList(cs.exclude_clubs);
     var clubs = p.clubs.filter(function (c) { return ex.indexOf(cn(c.name)) < 0; }).map(function (c) { return { name: cn(c.name), quarter: swing(c.quarter), half: swing(c.half), three_quarter: swing(c.three_quarter), controlled: swing(c.controlled), full: swing(c.full), tee_only: !!c.tee_only }; });
@@ -215,7 +222,7 @@
         approach_layup: al && al.enabled !== false && typeof al.min_distance_yd === 'number' && al.min_distance_yd > 0 ?
           { enabled: true, min_distance_yd: al.min_distance_yd, highly_preferred: strList(al.highly_preferred), preferred: strList(al.preferred), avoid_unless_necessary: strList(al.avoid_unless_necessary) } : { enabled: false }
       },
-      hole_strategy: (cs.holes && typeof cs.holes === 'object') ? cs.holes : {}, rules: rulesFor(p)
+      hole_strategy: (cs.holes && typeof cs.holes === 'object') ? cs.holes : {}, rules: rulesFor(p), landing: landingFor(p)
     };
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }   // ask the browser to keep this data
