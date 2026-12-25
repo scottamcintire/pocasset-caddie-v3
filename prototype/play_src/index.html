@@ -45,8 +45,9 @@ button.src.err{background:#a3261c;color:#fff}
 .nav .nextv{font-size:13px;padding:9px 12px;min-width:118px;white-space:nowrap}   /* v5.9.0 next-view button (replaces Auto hole) */
 main{min-height:calc(100svh - 260px)}
 .stage{position:relative;overflow:hidden;margin:0 auto;line-height:0;user-select:none;-webkit-user-select:none;width:min(100vw,640px);aspect-ratio:var(--ar,1170/1800)}
-.stage img{width:100%;height:100%;display:block;transform-origin:0 0;-webkit-touch-callout:none;pointer-events:none}
-.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transform-origin:0 0;-webkit-touch-callout:none;pointer-events:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;overflow:visible}
+.stage.moving img{will-change:transform,opacity}
 .lbl text{font-weight:800;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:5px;fill:#fff;font-family:inherit}
 .lbl .sub{font-weight:600}
 .pill{fill:rgba(8,20,38,.55)}
@@ -151,8 +152,8 @@ main{min-height:calc(100svh - 260px)}
 .glegend small{flex-basis:100%;text-align:center;color:#9fc7a9;font-size:11px;line-height:1.35}
 /* PILOT-007: picture area while a hole is on its way (short waits show nothing: the mark appears after 150 ms) */
 .stage .ld,.stage .lderr{position:absolute;inset:0;display:none;align-items:center;justify-content:center;line-height:1.4}
-.stage.wait .ld{display:flex;opacity:0;animation:ldIn .2s .15s forwards}.stage.err .lderr{display:flex;flex-direction:column;gap:6px;color:#d3e0d6;font-size:15px}
-.stage.wait #ov,.stage.err #ov,.stage.err #img{visibility:hidden}.stage.wait #img{animation:ldOut 0s .12s forwards}
+.stage.wait .ld{display:flex;opacity:0;animation:ldIn .2s .15s forwards}.stage.wait.hold .ld{animation-delay:.6s}.stage.err .lderr{display:flex;flex-direction:column;gap:6px;color:#d3e0d6;font-size:15px}
+.stage.wait #ov,.stage.err #ov,.stage.err img{visibility:hidden}.stage.wait #img{animation:ldOut 0s .12s forwards}
 .stage .ld i{width:56px;height:56px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#c8f135;animation:ldSpin 1.1s linear infinite}
 .yard.wait .yc strong{color:transparent;background:linear-gradient(rgba(255,255,255,.13),rgba(255,255,255,.13)) 50% 55%/58% 46% no-repeat}
 #adv.wait .advbar>*{visibility:hidden}
@@ -379,12 +380,44 @@ function fetchHole(n){
 }
 function retryHole(){var n=hole();if(S.hd&&S.hd.n===n&&S.hd.fail){delete HP[n];HTRY[n]=(HTRY[n]||0)+1;if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n}S.hd=null;render()}else if($('stage').classList.contains('err')){var i=$('img'),u=i.getAttribute('src');picState('wait');i.removeAttribute('src');i.src=u}}
 window.addEventListener('online',retryHole);
-function picState(s){var e=$('stage');e.classList.toggle('wait',s==='wait');e.classList.toggle('err',s==='err');e.setAttribute('aria-busy',String(s==='wait'))}
-function showPic(v){var i=$('img');if(i.getAttribute('src')===v.image){if(i.complete&&i.naturalWidth)picState('');return}i.src=v.image;picState(i.complete&&i.naturalWidth?'':'wait');if(i.complete&&i.naturalWidth)warmHoles()}
-$('img').onload=function(){if(holeWaiting(hole()))return;picState('');warmHoles()};
-$('img').onerror=function(){if(!holeWaiting(hole())&&this.getAttribute('src'))picState('err')};
+var waitT=0;
+function picState(s){var e=$('stage');if(s!=='wait')waitT=0;else if(!waitT)waitT=performance.now();e.classList.toggle('wait',s==='wait');e.classList.toggle('err',s==='err');e.setAttribute('aria-busy',String(s==='wait'))}
+/* BL-311 (owner 25 Dec 2026: zooming in on Hole 1 briefly flashed the whole-hole picture without markings). The zoom frame used to be
+   reset at once while the phone was still getting the next picture ready, so the old picture showed zoomed out for a moment. Now the
+   next picture is loaded and decoded unseen; until then the old one stays exactly as it was framed. Then one movement takes over
+   (startCross). #img is always the picture of the current view; 'ghost' is the one it replaces.
+   PEND: next picture not ready yet. TR: movement in progress. VB: the part of #img on screen now (S.box is where it is going). */
+var PEND=null,TR=null,VB=null,GHOST=null,PIC_MS=700,BOX_MS=450,RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+function fullBox(v){return {x:0,y:0,w:v.width,h:v.height,z:1}}
+function dropGhost(){if(GHOST&&GHOST!==$('img'))GHOST.remove();GHOST=null}
+function stopMove(){if(TR)cancelAnimationFrame(TR.raf);TR=null;$('stage').classList.remove('moving')}
+function showPic(v){
+  var i=$('img'),url=v.image,n=hole();
+  if(i.getAttribute('src')===url){i._v=v;if(i.complete&&i.naturalWidth)picState('');return}
+  var hop=i._n!==n,old=i,from=VB;
+  if(PEND||(TR&&TR.g&&TR.zoomIn&&TR.u<0.7)){old=GHOST;from=old&&old._b;if(i!==old)i.remove()}else dropGhost();   // what is on screen is still the picture before #img
+  stopMove();
+  if(!old||!old.getAttribute('src')||(hop&&waitT&&performance.now()-waitT>100)){if(old)old.remove();old=null}
+  var el=PIC[url]||(PIC[url]=new Image()),P={el:el,hop:hop,from:from};
+  if(old===el){el.style.zIndex=''}   // back to the picture that is still on screen: carry on from there
+  else{if(old){old.id='';old._b=from;old.style.zIndex=''}
+    el.style.transform='';el.style.zIndex='';el.style.opacity=0;$('stage').insertBefore(el,$('ov'))}
+  GHOST=old===el?null:old;el.id='img';el.alt='Hole flyover';el.decoding='sync';el._v=v;el._n=n;PEND=P;VB=null;$('ov').style.opacity=0;
+  el.onload=function(){if($('img')!==el||holeWaiting(hole()))return;picState('');warmHoles();ready()};
+  el.onerror=function(){if(!el.getAttribute('src'))return;delete PIC[url];if($('img')===el&&!holeWaiting(hole()))picState('err')};
+  function ready(){var go=function(){if(PEND===P)commitPic(P)};if(el.decode)el.decode().then(go,go);else go()}
+  $('stage').classList.toggle('hold',!hop);
+  if(hop&&GHOST)setTimeout(function(){if(PEND===P)dropGhost()},120);   // PILOT-007: never keep another hole's picture
+  if(el.getAttribute('src')!==url)el.src=url;
+  if(el.complete&&el.naturalWidth){picState('');warmHoles();ready()}else picState('wait');
+}
+function commitPic(P){
+  PEND=null;var el=P.el,g=GHOST,to=P.to||fullBox(el._v);el.style.opacity='';
+  if(!g&&P.from&&!P.hop){VB=P.from;moveBox(el._v,to);return}
+  if(!g||P.hop||!P.from||RM.matches||!$('stage').offsetWidth||!startCross(g,P.from,el,to))settle(el._v,to);
+}
 function warmHoles(){
-  var n=hole(),keep={},pic=function(u){if(keep[u])return;keep[u]=PIC[u];if(!keep[u]){var i=keep[u]=new Image();i.decoding='async';i.onerror=function(){delete PIC[u]};i.src=u}},hd=HD[n];
+  var n=hole(),keep={},pic=function(u){if(keep[u])return;keep[u]=PIC[u];if(!keep[u]){var i=keep[u]=new Image();i.decoding='async';i.onerror=function(){delete PIC[u]};i.src=u}},hd=HD[n];   // a picture kept here is the element shown later
   if(hd)Object.keys(hd.views).forEach(function(k){pic(hd.views[k].image)});
   [n%NH+1,(n-2+NH)%NH+1].forEach(function(k){if(k===n)return;if(HD[k])pic(HD[k].views.tee.image);else loadHole(k,function(d){if(d&&hole()===n)warmHoles()})});
   PIC=keep;
@@ -640,19 +673,45 @@ function devPoint(n,yards,beyond){
     if(!q){hi=mid;continue}pt=q;if(edgeYards(n,q)<yards)lo=mid;else hi=mid}
   return pt&&Math.abs(edgeYards(n,pt)-yards)<=1?pt:null;   // hole too short (par 3 at 150) → no button
 }
-var zoomAnim=null;
-function setBox(v,b){var img=$('img');S.box=b;
-  if(!b||b.z<=1.0001){img.style.transform='';$('ov').setAttribute('viewBox','0 0 '+v.width+' '+v.height);S.box=null;return}
-  var z=v.width/b.w;img.style.transform='scale('+z+') translate('+(-b.x/v.width*100)+'%,'+(-b.y/v.height*100)+'%)';
-  $('ov').setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h);}
-function applyBox(v,b){
-  var full={x:0,y:0,w:v.width,h:v.height,z:1},from=S.box||full,to=b||full;
-  if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;
-  if(Math.abs(from.x-to.x)+Math.abs(from.y-to.y)+Math.abs(from.w-to.w)<1||S.mode==='sim'){setBox(v,b);return}
-  var t0=performance.now();(function step(t){var u=Math.min(1,(t-t0)/450),e=u*u*(3-2*u);
-    var bb={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,w:from.w+(to.w-from.w)*e,h:from.h+(to.h-from.h)*e};bb.z=v.width/bb.w;
-    setBox(v,u<1?bb:b);if(u<1)zoomAnim=requestAnimationFrame(step);else zoomAnim=null})(t0);
-}
+function boxCss(v,b){var z=v.width/b.w;return z<=1.0001?'':'scale('+z+') translate('+(-b.x/v.width*100)+'%,'+(-b.y/v.height*100)+'%)'}
+function lerpBox(a,b,e){return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e}}
+function sameBox(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.w-b.w)<1}
+function ease(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
+/* the markings are drawn for the target box; while the picture moves they are scaled with it, so they stay on their ground points */
+function paintBox(v,b,to){VB=b;$('img').style.transform=boxCss(v,b);
+  $('ov').style.transform=!to||sameBox(b,to)?'':'translate('+((to.x-b.x)/b.w*100)+'%,'+((to.y-b.y)/b.h*100)+'%) scale('+(to.w/b.w)+')'}
+function settle(v,to){stopMove();dropGhost();$('img').style.opacity='';$('ov').style.opacity='';paintBox(v,to,null)}
+function applyBox(v,b){   // S.box and the markings take the target at once; the picture moves there
+  var to=b&&b.z>1.0001?b:fullBox(v);S.box=b&&b.z>1.0001?b:null;$('ov').setAttribute('viewBox',S.box?b.x+' '+b.y+' '+b.w+' '+b.h:'0 0 '+v.width+' '+v.height);
+  if(PEND){PEND.to=to;return}
+  if(TR&&TR.g){TR.to=to;return}
+  moveBox(v,to)}
+function moveBox(v,to){
+  if(TR&&sameBox(TR.to,to))return;
+  var from=VB;stopMove();
+  if(!from||sameBox(from,to)||RM.matches||!$('stage').offsetWidth){settle(v,to);return}
+  $('img').style.opacity='';$('ov').style.opacity='';run({v:v,from:from,to:to,ms:BOX_MS})}
+/* Tee / Fairway <-> Approach are two pictures. The green is brought to the same place and size in both: zooming in, the old picture
+   closes in on the green and the new one appears over it; zooming out is the same in reverse. Always inside the picture (no gaps). */
+function startCross(g,from,el,to){
+  var h=S.hd&&S.hd.data&&S.hd.data.hole,m=function(v){var q=h.green.map(function(p){return v.V.project(p[0],p[1])}).filter(Boolean),c=v.V.project(h.centerUV[0],h.centerUV[1]);if(!c||q.length<3)return null;
+    var xs=q.map(function(p){return p[0]});return {c:c,w:Math.max.apply(null,xs)-Math.min.apply(null,xs)}},a=h&&m(g._v),b=h&&m(el._v);
+  if(!a||!b||!(a.w>1)||!(b.w>1))return false;
+  var fit=function(v,c,w,px,py,least){w=Math.max(least,Math.min(v.width,w));var hh=w*v.height/v.width;return {x:Math.max(0,Math.min(v.width-w,c[0]-px*w)),y:Math.max(0,Math.min(v.height-hh,c[1]-py*hh)),w:w,h:hh}};
+  var gw=a.w*to.w/b.w,zoomIn=gw<=from.w,MAXZ=3.5,t={v:el._v,g:g,zoomIn:zoomIn,to:to,ms:PIC_MS};
+  if(zoomIn){t.gFrom=from;t.gTo=fit(g._v,a.c,gw,(b.c[0]-to.x)/to.w,(b.c[1]-to.y)/to.h,from.w/MAXZ)}
+  else{g._b=from;g.style.zIndex=1;t.from=fit(el._v,b.c,b.w*from.w/a.w,(a.c[0]-from.x)/from.w,(a.c[1]-from.y)/from.h,to.w/MAXZ)}
+  run(t);return true}
+function run(t){TR=t;t.t0=performance.now();$('stage').classList.add('moving');
+  (function step(now){if(TR!==t)return;var u=t.u=Math.max(0,Math.min(1,(now-t.t0)/t.ms));
+    if(u>=1){TR=null;settle(t.v,t.to);return}
+    if(!t.g)paintBox(t.v,lerpBox(t.from,t.to,ease(u)),t.to);
+    else if(t.zoomIn){t.g._b=lerpBox(t.gFrom,t.gTo,ease(u/0.85));t.g.style.transform=boxCss(t.g._v,t.g._b);paintBox(t.v,t.to,t.to);$('img').style.opacity=ease((u-0.45)/0.4);$('ov').style.opacity=ease((u-0.6)/0.4)}
+    else{t.g.style.opacity=1-ease(u/0.45);paintBox(t.v,lerpBox(t.from,t.to,ease((u-0.1)/0.9)),t.to);$('ov').style.opacity=ease((u-0.6)/0.4)}
+    t.raf=requestAnimationFrame(step)})(t.t0)}
+/* the picture under the finger, also during a movement: {v, b} or null while another hole's picture is on screen */
+function onScreen(){var i=$('img');if(PEND?PEND.hop:false)return null;var g=GHOST&&(PEND||(TR&&TR.u<(TR.zoomIn?0.65:0.2)))?GHOST:null;
+  return g?{v:g._v,b:g._b||fullBox(g._v)}:{v:i._v,b:VB||S.box||fullBox(i._v)}}
 var presetList=[];
 function simToTee(n,d){var tee=R?R.tee:prefs.tee,mt=d&&mappedTee(d,tee,n),p=null;   // v5.10.0: selected tee box of this hole (else the start of the playing line)
   if(d){renderPresets(d);p=mt?presetList[0]:null}
@@ -688,7 +747,7 @@ $('presets').addEventListener('click',function(e){var b=e.target.closest('button
   if(gps.wanted())gps.stop(true);S.mode='sim';S.me=p.ll;S.acc=null;S.meLabel=p.src;S.target=null;setTap('me');simStatus(p);render()});
 $('stage').addEventListener('click',function(e){
   if(this.classList.contains('err')){retryHole();return}
-  var hd=S.hd&&S.hd.data;if(!hd||!S.me||this.classList.contains('wait'))return;var vv=hd.views[S.view],r=$('stage').getBoundingClientRect(),bx=S.box||{x:0,y:0,w:vv.width,h:vv.height},x=bx.x+(e.clientX-r.left)/r.width*bx.w,y=bx.y+(e.clientY-r.top)/r.height*bx.h;
+  var hd=S.hd&&S.hd.data;if(!hd||!S.me||this.classList.contains('wait'))return;var on=onScreen();if(!on)return;var vv=on.v,r=$('stage').getBoundingClientRect(),bx=on.b,x=bx.x+(e.clientX-r.left)/r.width*bx.w,y=bx.y+(e.clientY-r.top)/r.height*bx.h;
   var uv=vv.V.unproject(x,y);if(!uv)return;
   if(S.tapMode==='me'){if(gps.wanted())gps.stop(true);S.mode='sim';S.me=hd.hole.frame.toLonLat(uv[0],uv[1]);S.meLabel='SIMULATED at the spot you tapped';S.target=null;setStatus('')}else S.target=uv;
   render()});
@@ -934,7 +993,7 @@ $('cardBtn').onclick=function(){openTee(R?'change':'start')};$('teeBtn2').onclic
 
 // ---------- holes / tabs
 function goHole(n,manual){if(!R||n<1||n>NH)return;if(manual&&n!==R.hole)gcHole(n);R.hole=n;saveRound();S.target=null;S.viewManual=false;S.mid=false;
-  S.view='tee';S.tf={n:n};S.zoom=null;S.box=null;if(zoomAnim)cancelAnimationFrame(zoomAnim),zoomAnim=null;   // v5.10.0: every hole is a fresh Tee View (scores/round untouched)
+  S.view='tee';S.tf={n:n};S.zoom=null;S.box=null;   // v5.10.0: every hole is a fresh Tee View (scores/round untouched)
   if(manual){prefs.autoHole=false;savePrefs();auto.reset()}
   if(S.mode==='sim'){S.me=null;S.meLabel='';S.simTee=n;setTap('me');if(S.hd&&S.hd.n===n&&S.hd.data){S.simTee=null;simToTee(n,S.hd.data)}}   // v5.10.0: Simulation stays on; player moves to the new tee box once the hole loads; GPS stays OFF
   setTab('fly')}
@@ -967,7 +1026,7 @@ else{$('fine').innerHTML='Live GPS: front/back follow the line from you through 
   'Map data © OpenStreetMap contributors; elevation USGS 3DEP; canopy from USDA NAIP.';
   $('psSec').hidden=true;$('hzNote').innerHTML='Hazard outlines are mapped from OpenStreetMap and aerial imagery, not surveyed. Treat front and carry as estimates.'}
 updWake();
-window.__play={autoViewFor:autoViewFor,resolveView:resolveView,mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
+window.__play={autoViewFor:autoViewFor,resolveView:resolveView,mappedTee:mappedTee,midBox:midBox,midPoints:midPoints,frameBox:frameBox,hzLimitYd:hzLimitYd,labelHole:labelHole,zoomTarget:zoomTarget,edgeYards:edgeYards,still:function(){return !PEND&&!TR},S:S,R:function(){return R},prefs:prefs,course:course,card:card,pins:pins,gps:gps,auto:auto,HD:HD,goHole:goHole,setTab:setTab,render:render,
   fix:function(lon,lat,acc){gps.setWanted(true);gps.fix({coords:{longitude:lon,latitude:lat,accuracy:acc==null?5:acc}})}};
 if(gps.st.on){gps.st.on=false;store.set('gps',gps.st)}   // v5.9.0: every load / reload starts with GPS OFF
 window.addEventListener('pageshow',function(e){if(e.persisted&&gps.wanted())gps.stop(true)});   // reopened from the back/forward cache: OFF
