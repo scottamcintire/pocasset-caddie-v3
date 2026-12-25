@@ -82,9 +82,9 @@ function oldAuto(par,c,cur){if(par===3)return 'tee';var v=c>300?'tee':c>=200?'mi
  await p.goto(BASE+'welcome.html#profile');await W(300);await p.click('.hub button[data-go="s-adv"]');await W(200);
  const wl=await p.$$eval('#wedgeBox .wedge span',e=>e.map(x=>x.textContent));
  await p.fill('#wedgeBox input[data-c="Gap"][data-w="q"]','25');await p.dispatchEvent('#wedgeBox input[data-c="Gap"][data-w="q"]','change');
- await p.fill('#wedgeBox input[data-c="Gap"][data-w="half"]','40-45');await p.dispatchEvent('#wedgeBox input[data-c="Gap"][data-w="half"]','change');await p.click('#advSave');await W(300);
+ await p.fill('#wedgeBox input[data-c="Gap"][data-w="half"]','42');await p.dispatchEvent('#wedgeBox input[data-c="Gap"][data-w="half"]','change');await p.click('#advSave');await W(300);
  const gap2=await p.evaluate(()=>AIC_GOLFERS.get().clubs.find(x=>x.name==='Gap'));
- ok('C2 partial swings (¾ ½ ¼, ranges) can be set for a custom wedge',wl.includes('Gap')&&gap2.quarter===25&&J(gap2.half)===J([40,45]),{wl,gap2});
+ ok('C2 partial swings (¾ ½ ¼; one number each from rc.8) can be set for a custom wedge',wl.includes('Gap')&&gap2.quarter===25&&gap2.half===42,{wl,gap2});
  await p.click('.hub button[data-go="s-bag"]');await W(200);await p.fill('#cName','Chipper');await p.click('#cAdd');await p.click('#bagNext');await W(300);
  const k2=await p.evaluate(()=>AIC_GOLFERS.get().clubs.map(x=>x.name));
  ok('C3 My caddie › Bag: add a custom club later without repeating onboarding',k2.includes('Chipper')&&k2.length===6,k2);

@@ -4,6 +4,7 @@
 // Covers: v5.16.0 header ("Pocasset AI Caddie", blue AI, small version = the build's version) and bottom FLYOVER / GREEN /
 // SCORE bar; no header Score button; no Reset to tee over the map (the tee button under the map still resets); automatic views
 // and framing (golfer and green both visible above the advice and tab bars on all 18 holes from 200 yd in, three phone sizes;
+// from rc.8 a golfer outside the Approach picture counts as shown when the "You · N yd" edge marker is visible: owner 25 Dec 2026, Approach under 200 yd;
 // the owner's Hole 1 190 yd / Hole 4 183 yd / Hole 3 95 yd cases); welcome screen with three choices; My Caddie "Fine-tune"
 // first; shortcut after onboarding; layup threshold input and its effect; separate tight-lie / rough clubs saved and used
 // (the owner's Hole 6 35 yd example); other golfers keep their own rules.
@@ -38,7 +39,7 @@ const place=(pg,h,D)=>pg.evaluate(([n,D])=>{const P=__play,hd=P.HD[n],hh=hd.hole
   const sc=uv=>{const p=v.V.project(uv[0],uv[1]);return p?[st.left+(p[0]-bx.x)/bx.w*st.width,st.top+(p[1]-bx.y)/bx.h*st.height]:null};
   const ab=document.getElementById('adv'),tb=document.querySelector('.tabs');let lim=innerHeight;if(ab&&!ab.hidden)lim=Math.min(lim,ab.getBoundingClientRect().top);if(tb)lim=Math.min(lim,tb.getBoundingClientRect().top);
   const me=sc(a),gr=sc(hh.centerUV),vis=p=>!!p&&p[0]>=8&&p[0]<=innerWidth-8&&p[1]>=st.top+8&&p[1]<=lim-8;
-  return {view:P.S.view+(P.S.mid?'/fairway':''),yC:document.getElementById('yC').textContent,me:me&&me.map(Math.round),gr:gr&&gr.map(Math.round),top:Math.round(st.top),lim:Math.round(lim),both:vis(me)&&vis(gr)}},[h,D]);
+  return {view:P.S.view+(P.S.mid?'/fairway':''),yC:document.getElementById('yC').textContent,me:me&&me.map(Math.round),gr:gr&&gr.map(Math.round),top:Math.round(st.top),lim:Math.round(lim),edge:(e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=st.top-1&&r.bottom<=lim+1})(document.querySelector('#ov .meEdge')),get both(){return (vis(me)||this.edge)&&vis(gr)}}},[h,D]);
 const shot=(pg,name)=>pg.screenshot({path:path.join(OUT,name+'.png')});
 (async()=>{b=await chromium.launch();
 // ---- 1. header, version, bottom bar, controls (three phone sizes)
@@ -76,7 +77,7 @@ for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ct
   console.log('INFO '+dev+' framing: '+(cnt-bad.length)+'/'+cnt+' both visible; not: '+JSON.stringify(bad.map(x=>x.h+'@'+x.D)));
   ok('3 '+dev+': golfer and green both on screen, above the advice and tab bars, at '+cnt+' positions (18 holes, 200 yd to 15 yd), apart from 2 reported cases',real.length===0,real.slice(0,6));
   // rc.7 (BL-252): Hole 13 from 215 to 185 yd, golfer at least 12 px above the advice bar
-  {await hole(pg,13);const low=[];for(let D=215;D>=185;D-=5){const r=await place(pg,13,D);if(!r.both||r.me[1]>r.lim-12)low.push(Object.assign({D},r));if(D===200){await W(300);await shot(pg,'rc7_h13_200_'+dev.replace(/ /g,'_'))}}
+  {await hole(pg,13);const low=[];for(let D=215;D>=185;D-=5){const r=await place(pg,13,D);if(!r.both||(!r.edge&&r.me[1]>r.lim-12))low.push(Object.assign({D},r));if(D===200){await W(300);await shot(pg,'rc7_h13_200_'+dev.replace(/ /g,'_'))}}
     ok('3 '+dev+': Hole 13 at 215 to 185 yd, golfer clear of the advice bar and green visible',low.length===0,low)}
   if(dev==='iPhone 13'){for(const [h,D] of [[1,190],[4,183],[3,95]]){await hole(pg,h);const r=await place(pg,h,D);await W(500);
       ok('3 owner case Hole '+h+' at '+D+' yd: golfer and green visible ('+r.view+')',r.both,r);await shot(pg,'rc6_h'+h+'_'+D)}
@@ -119,7 +120,7 @@ for(const dev of ['iPhone SE','iPhone 13','iPhone 15 Pro Max']){const c=await ct
   await c.close()}
 {const c=await b.newContext(devices['iPhone 13']);const pg=await c.newPage();await pg.goto(BASE+'welcome.html#setup');await W(400);
   const d=await pg.evaluate(()=>{const x=document.getElementById('doneFine');return {txt:x&&x.textContent,inDone:!!(x&&x.closest('#s-done'))}});
-  ok('5 after onboarding: optional "fine-tune your AI Caddie" shortcut on the done screen (not a required step)',d.inDone&&/Optional: fine-tune your AI Caddie/.test(d.txt),d);await c.close()}
+  ok('5 after onboarding: optional short-game step on the done screen (rc.8: prominent card, see test_mc_rc8)',d.inDone&&/Customize my short game/.test(d.txt),d);await c.close()}
 // ---- 6. short game: owner's Hole 6 example, rough preference, other golfers unchanged
 const sg=async(pg,h,Ds)=>{await hole(pg,h);return pg.evaluate(([n,Ds])=>{const P=__play,hd=P.HD[n],hh=hd.hole,cfg=ADVISOR_CONFIG,out={};
   for(const D of Ds){let a=null,best=1e9;for(let d=Math.max(0,D-15);d<=D+15;d+=0.25){const q=hh.alongFromGreen(d);if(!q)continue;const y=Math.hypot(q[0]-hh.centerUV[0],q[1]-hh.centerUV[1])/0.9144;if(Math.abs(y-D)<best){best=Math.abs(y-D);a=q}}

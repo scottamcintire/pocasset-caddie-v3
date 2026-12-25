@@ -318,7 +318,7 @@ var prefs=store.get('prefs')||{}; if(!card.yards(prefs.tee||''))prefs.tee=DEF_TE
 function savePrefs(){store.set('prefs',prefs)}
 var R=store.get('round');            // current V3 round (null until started)
 function saveRound(){if(R)store.set('round',R)}
-var S={tab:'fly',view:'tee',mid:false,viewManual:false,gpsErr:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
+var S={tab:'fly',view:'tee',mid:false,viewManual:false,manAt:null,gpsErr:false,me:null,meSrc:null,meLabel:'',target:null,tapMode:'target',acc:null,mode:'off',hd:null,offCourse:false};
 var RULE={corridor_m:40*YD,max:4};
 /* Minimalist display (Phase 1: Hole 2 only). Header (v5.3.0): beyond MIN_FAR_YD from the green centre (the header's
    V2.3.1 yardage) → centre only. Hazard labels (v5.3.1), independent of the green distance: a hazard is labelled when its
@@ -439,24 +439,22 @@ function renderReadout(){
    Now resolveView is the only code that sets S.view/S.mid automatically (same rule as v5.10.0, unchanged: a new hole stays in
    Tee View until the player moves; then par 3 or more than 200 yd to the centre = Tee View, otherwise Approach; a manual choice
    holds for the hole), and syncViewButton runs at the END of render, after every view change, so the button and the picture
-   always come from the same state. Thresholds and zoom unchanged. */
+   always come from the same state. Thresholds and zoom unchanged.
+   25 Dec 2026 (owner: Hole 1 at a simulated 155 yd stayed zoomed out). Two causes, both corrected here:
+   BL-303: rc.6 replaced Approach by the Fairway frame wherever the fixed Approach picture does not reach back to the golfer (Hole 1:
+     94 to 200 yd). Under 200 yd is Approach again, as in v5.16.0; a golfer outside the picture gets the edge marker (PFly.overlay hidden).
+   BL-304: a manual view was kept for the rest of the hole however far the golfer moved. It now holds until the golfer is MAN_HOLD_YD
+     (a new shot, not GPS drift) from where they chose it; then automatic switching resumes. */
+var MAN_HOLD_YD=40;
 function resolveView(n,r){
   var tf=S.viewManual?null:S.tf;if(tf&&tf.n===n){if(tf.me===undefined)tf.me=S.me&&S.me.join();if((S.me&&S.me.join())!==tf.me)S.tf=null}else S.tf=null;   // v5.10.0: a new hole opens in Tee View until the player moves
+  if(S.viewManual&&r&&r.onCourse){   // BL-304: see the note above
+    if(!S.manAt)S.manAt=S.me.slice();else{var mv=K.xy(S.me,S.manAt);if(Math.hypot(mv.x,mv.y)*K.YARDS_PER_METER>=MAN_HOLD_YD){S.viewManual=false;S.manAt=null}}}
   if(S.tf||S.viewManual){S.autoView=null;if(S.tf){S.view='tee';S.mid=false}return}
   if(!(r&&r.onCourse))return;
   var a=autoViewFor(n,r.center,S.mode==='live'?S.autoView:null);
-  if(a==='approach'&&!approachShowsMe(n,S.mode==='live'?S.autoView:null))a=PARS[n-1]===3?'tee':'mid';   // rc.6: golfer outside the Approach picture
   S.autoView=a;S.view=a==='approach'?'approach':'tee';S.mid=a==='mid';
 }
-/* rc.6 framing (owner 22 Dec 2026: Hole 1 at 190 yd golfer off the right edge, Hole 4 at 183 yd golfer below the map). The
-   Approach picture is a fixed camera; at 170-200 yd on some holes the golfer is outside it (same picture and thresholds as
-   v5.16.0, where the bottom of the picture is also covered by the advice and tab bars). When the golfer would not be visible
-   on the Approach picture (inside the part not covered by the bars, with a margin), the automatic view stays on the Fairway
-   frame (par 4/5; the tee picture fitted to golfer, line, green and hazards) or the Tee View (par 3) until the golfer is. A
-   manual view choice is unchanged. Live GPS keeps a small hold so the view does not flip at the edge. */
-function approachShowsMe(n,cur){var hd=S.hd&&S.hd.n===n?S.hd.data:null,v=hd&&hd.views.approach;if(!v||!S.me)return true;
-  var p=v.V.project.apply(v.V,meUV(hd));if(!p)return false;var m=cur==='approach'?0.02:cur?0.09:0.05,hb=midHiddenFrac();
-  return p[0]>=m*v.width&&p[0]<=(1-m)*v.width&&p[1]>=m*v.height&&p[1]<=(1-hb-m)*v.height}
 /* v5.15.0 automatic view with Mid-Hole (owner, 10 Dec 2026): centre yardage (the header's, V2.3.1 engine) over 300 = Tee View,
    200 to 300 = Mid-Hole, under 200 = Approach. Par 3s stay in Tee View (unchanged rule). Same function for simulated and live
    positions. Live GPS only: once a view is showing, it is kept until the golfer is AUTO_HYST_YD past a boundary, so GPS jitter
@@ -500,7 +498,7 @@ function renderFly(){
     if(!S.me||S.offCourse){applyBox(v,null);$('ov').innerHTML='';$('haz').innerHTML=S.offCourse?'':'<table><tr><td>Start GPS or pick a simulated position to see hazard yardages.</td></tr></table>';$('hzSum').textContent='Hazard yardages'}
     else{
       var mh=MIN_HOLES.indexOf(n)>=0,rule=mh?{corridor_m:RULE.corridor_m,max:MIN_HZ_LABELS}:RULE,fh=labelHole(hd.hole,hzLimitYd(n,hd),mh);
-      var pl=pins.placed(n),o=PFly.overlay(v,fh,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null}),rows='';
+      var pl=pins.placed(n),o=PFly.overlay(v,fh,me,{name:S.view,target:S.target,pinUV:pl.src!=='sample'&&pl.res.uv?pl.res.uv:null,rule:rule,box:zb&&zb.z>1?zb:null,hidden:S.view==='approach'?Math.max(0,midHiddenFrac()-0.025):null}),rows='';
       (mh?fh.hazards(me,RULE):o.hz).forEach(function(h){rows+='<tr><td>'+(h.cls==='water'?'Pond':'Bunker')+' · '+PFly.posText(h.position)+'</td><td class="n">'+PFly.yd(h.reach)+'</td><td class="n">'+PFly.yd(h.carry)+'</td></tr>'});
       var hzList=mh?fh.hazards(me,RULE):o.hz,unv=hzList.some(function(h){return h.status==='unverified'});
       $('haz').innerHTML='<table><tr><td style="color:#9fb3cf">Hazard ahead</td><td class="n" style="color:#9fb3cf">front</td><td class="n" style="color:#9fb3cf">carry</td></tr>'+(rows||'<tr><td colspan="3">None ahead</td></tr>')+'</table>';
@@ -707,7 +705,7 @@ var VIEW_NAMES={tee:'Tee View',mid:'Fairway',approach:'Approach',green:'Green',s
 function curView(){return S.tab==='green'?'green':S.tab!=='fly'?'score':S.view==='approach'?'approach':S.mid?'mid':'tee'}
 function nextViewName(){var p3=PARS[hole()-1]===3;return {tee:p3?'Approach':'Fairway',mid:'Approach',approach:'Green',green:'Tee',score:'Tee'}[curView()]}   // v6.3: no Fairway on a par 3
 function syncViewButton(){var c=curView(),b=$('nextView'),nx=nextViewName();b.textContent=nx+' ↻';b.dataset.view=c;b.dataset.next=nx;b.setAttribute('aria-label','Now: '+VIEW_NAMES[c]+'. Tap for '+nx)}
-$('nextView').onclick=function(){var c=curView();S.viewManual=true;
+$('nextView').onclick=function(){var c=curView();S.viewManual=true;S.manAt=null;
   if(c==='tee'&&PARS[hole()-1]===3){S.view='approach';S.mid=false;render()}else if(c==='tee'){S.view='tee';S.mid=true;render()}else if(c==='mid'){S.view='approach';S.mid=false;render()}
   else if(c==='approach')setTab('green');else{S.view='tee';S.mid=false;setTab('fly')}};
 

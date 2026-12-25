@@ -183,11 +183,22 @@
     }
     return { swaps: swaps, favoured: tr, layup: al };
   }
+  /* 25 Dec 2026: one swing distance as the engine needs it: a number or [low, high]. Normal values pass through unchanged; a
+     distance stored as text ("45", "40-50") is read whole, anything else is left out, so it can never become a wrong yardage. */
+  function swing(v) {
+    var ok = function (n) { return typeof n === 'number' && isFinite(n) && n > 0; };
+    if (ok(v)) return v;
+    if (typeof v === 'string') { var m = /^\s*(\d+)\s*(?:(?:-|–|—|to)\s*(\d+)\s*)?$/.exec(v); v = m ? (m[2] ? [+m[1], +m[2]] : +m[1]) : null; if (ok(v)) return v; }
+    return Array.isArray(v) && v.length === 2 && ok(v[0]) && ok(v[1]) ? (v[0] < v[1] ? v : v[0] > v[1] ? [v[1], v[0]] : v[0]) : undefined;
+  }
+  /* The onboarding answers apply to every profile saved by this app's own screens. Those saved from 20 to 25 Dec 2026 lack the
+     'answers: 2' mark (BL-305), but carry all three answer lists, which no other profile does. */
+  function answered(p) { return p.answers === 2 || (p.answers == null && Array.isArray(p.trusted_clubs) && Array.isArray(p.struggle_clubs) && Array.isArray((p.tendencies || {}).miss)); }
   function toConfig(p) {
     var pr = p.preferences || {}, sg = pr.short_game || null, al = pr.approach_layup, cs = ((p.course_strategy || {})[COURSE]) || {}, ex = strList(cs.exclude_clubs);
-    var clubs = p.clubs.filter(function (c) { return ex.indexOf(cn(c.name)) < 0; }).map(function (c) { return { name: cn(c.name), quarter: c.quarter, half: c.half, three_quarter: c.three_quarter, controlled: c.controlled, full: c.full, tee_only: !!c.tee_only }; });
+    var clubs = p.clubs.filter(function (c) { return ex.indexOf(cn(c.name)) < 0; }).map(function (c) { return { name: cn(c.name), quarter: swing(c.quarter), half: swing(c.half), three_quarter: swing(c.three_quarter), controlled: swing(c.controlled), full: swing(c.full), tee_only: !!c.tee_only }; });
     var own = (pr.reliable_swaps || []).map(function (x) { return { instead_of: cn(x.instead_of), use: cn(x.use), swing: 'full', off_tee_favoured: /tee/i.test(x.when || ''), note: x.note || ('Your preference: ' + cn(x.use) + ' over ' + cn(x.instead_of)) }; });
-    var v2 = p.answers === 2 ? derived(p, clubs) : null;   // pilot.2 onboarding answers; older profiles keep their explicit preferences
+    var v2 = answered(p) ? derived(p, clubs) : null;   // pilot.2 onboarding answers; older profiles keep their explicit preferences
     /* v6.2: the golfer's distances are used exactly as entered (owner 19 Dec 2026: the pilot.2 rule that planned each club 5%
        shorter/longer for a usual short/long miss, or as a +/-5% range when inconsistent, is removed; tendencies only change risk
        margins in rulesFor). Explicit preferences win over derived ones. */

@@ -3,6 +3,8 @@
    overlay(view, hole, me, opts) -> {svg, fcb, hz}
      view: {width, height, V: PGeo.View}   hole: PGeo.Hole   me: [u,v] hole-frame metres
      opts: {name:'tee'|'approach', target:[u,v]|null, pinUV:[u,v]|null, rule:{corridor_m,max},
+            hidden: optional share (0-1) of the picture's bottom covered by the advice and tab bars; with it, a golfer who is
+                  not visible gets a 'You · N yd' marker on the edge of the picture where the playing line leaves it,
             box: optional visible rectangle {x,y,w,h} in image pixels (GPS zoom, /play/ only)}
    With a box, labels are laid out inside it and every mark is drawn at 1/zoom size so it keeps its on-screen size;
    positions are unchanged (same projection), so marks stay on their ground points. Without a box: output identical. */
@@ -11,9 +13,9 @@
   var G = root.PGeo || (typeof require !== 'undefined' ? require('./geo.js') : null), YD = 0.9144;
   function yd(m) { return m == null ? '—' : String(Math.round(m / YD)); }
   function n(v) { return v; }   // numbers written as before (no rounding), so output without a box is byte-identical
-  function layout(LB, W, H, B, k) {   // labels placed with collision avoidance so numbers never overlap
+  function layout(LB, W, H, B, k, taken) {   // labels placed with collision avoidance so numbers never overlap
     B = B || { x: 0, y: 0, w: W, h: H }; k = k || 1;
-    var placed = [], out = '';
+    var placed = taken ? [taken] : [], out = '';
     LB.sort(function (a, b) { return a.prio - b.prio; });
     LB.forEach(function (L) {
       var w = (Math.max.apply(null, L.lines.map(function (t, i) { return t.length * (i ? 12.5 : 23); })) + 24) * k, h = (L.lines.length > 1 ? 78 : 50) * k;
@@ -83,14 +85,27 @@
       }
     }
     // me (if outside the visible area: a "You" pill at its bottom edge)
-    var m = P(me), bx = B ? B.x : 0, by = B ? B.y : 0, bw = B ? B.w : W, bh = B ? B.h : H;
-    if (m && m[0] >= bx && m[0] <= bx + bw && m[1] >= by && m[1] <= by + bh) {
+    var m = P(me), bx = B ? B.x : 0, by = B ? B.y : 0, bw = B ? B.w : W, bh = B ? B.h : H, vis = by + bh * (1 - (opts.hidden || 0));
+    function seen(p) { return !!p && p[0] >= bx + 0.02 * bw && p[0] <= bx + 0.98 * bw && p[1] >= by && p[1] <= vis; }
+    var taken = null;
+    /* 25 Dec 2026 (BL-303): under 200 yd the view is always Approach (owner's rule, as in v5.16.0). Where that fixed picture does not
+       reach back to the golfer, the marker below says where they are and how far; it was hidden under the advice bar before. */
+    if (opts.hidden != null && !seen(m)) {
+      var rt = hole.route(me), ex = null, side = 'down', L = 0, i, q, prev = pc && seen(pc) ? pc : null;
+      for (i = 0; i < rt.length - 1; i++) L += G.dist(rt[i], rt[i + 1]);
+      for (var t = L; t >= 0; t -= 1) { q = P(G.pointAlong(rt, t)); if (!seen(q)) { if (prev) { ex = prev; if (q) side = q[0] < bx ? 'left' : q[0] > bx + bw ? 'right' : 'down'; break; } } else prev = q; }
+      ex = ex || [bx + bw / 2, vis];
+      var pw = 330 * k, ph = 72 * k, x0 = Math.max(bx + 8 * k, Math.min(bx + bw - pw - 8 * k, ex[0] - (side === 'left' ? 0 : side === 'right' ? pw : pw / 2))), y0 = Math.max(by + 8 * k, Math.min(vis - ph - 8 * k, ex[1] - (side === 'down' ? ph : ph / 2)));
+      taken = [x0, y0, x0 + pw, y0 + ph];
+      s += '<g class="meEdge" data-side="' + side + '"><rect x="' + n(x0) + '" y="' + n(y0) + '" width="' + n(pw) + '" height="' + n(ph) + '" rx="' + n(36 * k) + '" fill="#1d6fe0" stroke="#fff" stroke-width="' + n(5 * k) + '"/><text x="' + n(x0 + pw / 2) + '" y="' + n(y0 + 48 * k) + '" text-anchor="middle" font-size="' + n(34 * k) + '" font-weight="800" fill="#fff">' +
+        (side === 'left' ? '◀ ' : side === 'down' ? '▼ ' : '') + 'You · ' + yd(fcb.center) + ' yd' + (side === 'right' ? ' ▶' : '') + '</text></g>';
+    } else if (m && m[0] >= bx && m[0] <= bx + bw && m[1] >= by && m[1] <= by + bh) {
       s += '<circle cx="' + m[0] + '" cy="' + m[1] + '" r="' + n(20 * k) + '" fill="#1d6fe0" stroke="#fff" stroke-width="' + n(7 * k) + '"/>';
     } else if (m) {
       var cx = Math.max(bx + 60 * k, Math.min(bx + bw - 60 * k, m[0])), cy = by + bh - 70 * k;
       s += '<g><rect x="' + n(cx - 150 * k) + '" y="' + n(cy - 46 * k) + '" width="' + n(300 * k) + '" height="' + n(70 * k) + '" rx="' + n(35 * k) + '" fill="#0a1a30" fill-opacity=".85"/><text x="' + n(cx) + '" y="' + n(cy + 2 * k) + '" text-anchor="middle" font-size="' + n(32 * k) + '" font-weight="800" fill="#fff">▼ You · ' + yd(fcb.center) + ' yd</text></g>';
     }
-    s += layout(LB, W, H, B, k);
+    s += layout(LB, W, H, B, k, taken);
     return { svg: s, fcb: fcb, hz: hz };
   }
   /* GPS zoom (/play/): the visible rectangle for a distance to the green (the caller passes the nearest-edge distance).

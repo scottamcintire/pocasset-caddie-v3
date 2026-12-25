@@ -39,8 +39,12 @@ input[type=email],input[type=text]{width:100%;font-size:17px;padding:13px;border
 .hub button.fine{background:#123a26;border-color:#2f9a5e;align-items:center;margin-top:6px}.hub .fine b{display:block;font-size:17px;color:#fff}.hub .fine span small{display:block;text-align:left;margin:3px 0 0;color:#cfeedd}.hub .fine .chev{color:#9fd8b4;font-size:22px}
 .hub small{color:var(--mut);font-weight:400;text-align:right;margin-left:10px}
 .baglist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}.baglist b{grid-column:1/-1;font-size:11px;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin:2px 0 4px}.baglist span{overflow-wrap:anywhere;padding:3px 0;border-top:1px solid #1b3558}.baglist span.d{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.baglist .e{color:var(--amber)}select.ren{margin-top:6px;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--amber);background:var(--card);color:var(--txt);max-width:100%}
-.wedge{font-size:12px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;padding:2px 0 8px}
-.wedge label{display:flex;gap:4px;align-items:center}.wedge input{width:64px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
+.wedge{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr));gap:6px;align-items:center;padding:4px 0;font-size:14px}
+.wedge.hd{color:var(--mut);font-size:12px;font-weight:700;text-align:center;padding:8px 0 0}.wedge>span:first-child{font-weight:700;overflow-wrap:anywhere;text-align:left}
+.wedge input{width:100%;min-height:44px;padding:6px 2px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;font-variant-numeric:tabular-nums}
+.wedge input[data-w=full]{border-style:dashed}.wedge input.bad{border-color:#ff8a7a;outline:1px solid #ff8a7a}
+.wedge .msg{grid-column:1/-1;font-size:13px;margin:0;color:var(--mut)}.wedge .msg.bad,.werr{color:#ffb3a6}.werr{font-size:14px;font-weight:700}
+.next{margin-top:14px;padding:16px;border-radius:16px;border:2px solid var(--blue);background:var(--card)}.next h2{margin:6px 0 4px}.next .tag{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--amber)}.next .mut{margin:8px 0 0}
 textarea{width:100%;min-height:96px;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);margin-top:8px}
 input[type=number]{width:90px;font-size:17px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt)}
 .est .sub b{color:var(--amber)}.ok{color:var(--green)}
@@ -123,28 +127,34 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
   </section>
 
   <section id="s-adv" hidden>
-    <h2>Advanced playing preferences</h2>
-    <p class="mut">For golfers who want finer control. Leave blank for the default.</p>
-    <div class="grp"><b>My distances are</b><div class="seg" id="ct"><button data-v="carry">Carry</button><button data-v="total">Total (with roll)</button><button data-v="unsure">Not sure</button></div></div>
-    <div class="grp"><b>Lay up on approaches longer than:</b><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" id="layOver" inputmode="numeric" min="50" max="300" style="width:96px" aria-label="Lay up on approaches longer than, in yards"> <span>yards</span></div><p class="mut" style="margin:6px 0 0">Leave blank to base recommendations on your club distances.</p></div>
+    <h2>Fine-tune your AI Caddie</h2>
+    <p class="mut">Your scoring shots, inside 100 yards. Fill in what you know and leave the rest blank.</p>
+    <div class="grp"><b>Wedge distances (yards)</b><p class="mut" style="margin:2px 0 0">One number for each swing: your typical distance. Full is your full swing, for reference; change it here if it is off.</p><div id="wedgeBox"></div></div>
     <div class="grp"><b>Preferred chipping club from a tight lie</b><p class="mut" style="margin:2px 0 0">Optional. Used when one of its swings fits the distance.</p><div class="chips" id="chip"></div></div>
     <div class="grp"><b>Preferred chipping club from the rough</b><p class="mut" style="margin:2px 0 0">Optional. Used when one of its swings fits the distance.</p><div class="chips" id="rchip"></div></div>
-    <div class="grp"><b>Partial wedge swings (yd)</b><div id="wedgeBox"></div></div>
-    <button class="btn" id="advSave">Save advanced preferences</button>
+    <div class="grp"><b>Lay up on approaches longer than:</b><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" id="layOver" inputmode="numeric" min="50" max="300" style="width:96px" aria-label="Lay up on approaches longer than, in yards"> <span>yards</span></div><p class="mut" style="margin:6px 0 0">Leave blank to base recommendations on your club distances.</p></div>
+    <div class="grp"><b>My distances are</b><div class="seg" id="ct"><button data-v="carry">Carry</button><button data-v="total">Total (with roll)</button><button data-v="unsure">Not sure</button></div></div>
+    <p class="werr" id="advErr" role="alert" hidden></p>
+    <button class="btn" id="advSave">Save my short game</button>
     <button class="btn ghost" data-exit>Cancel</button>
   </section>
 
   <section id="s-done" data-step="5" hidden>
     <h1>You're set</h1>
     <p id="doneTxt"></p>
-    <p class="mut" style="font-size:14px">Course maps and yardages are approximate and may not reflect recent course changes.</p>
     <div class="card mut" id="doneSaved">✓ Saved on this device. You won't need to set up again here. Change it any time: Menu › My caddie.</div>
     <div class="warn" id="doneFail" hidden><b>Couldn't save on this device</b> (storage blocked or Private Browsing). Your answers are kept on this screen: copy your code now and paste it later in a normal browser window or the Home Screen app.<button class="btn" id="failCopy">Copy my caddie code</button></div>
+    <div class="next" id="doneNext"><span class="tag">Recommended next step</span>
+      <h2>Make your caddie even smarter</h2>
+      <p><b>Personalize your scoring shots.</b> Tell us how you play inside 100 yards so your caddie can recommend the right club and swing for your game.</p>
+      <p>Includes partial wedge distances, preferred chipping clubs and layup preferences.</p>
+      <button class="btn" id="doneFine">Customize my short game</button>
+      <p class="mut">Optional, about 2 minutes. You can also do it later: Menu › My caddie.</p></div>
+    <p class="mut" style="font-size:14px">Course maps and yardages are approximate and may not reflect recent course changes.</p>
     <div class="grow"></div>
     <a class="btn" href="index.html#pick/explore" id="doneExplore" hidden>Explore a course from home</a>
     <a class="btn" href="index.html">Start playing</a>
     <a class="btn sec" href="#copy" id="doneBackup">Back up my caddie (recommended)<br><span class="mut" style="font-weight:400">a code to restore it in another browser or app</span></a>
-    <button class="btn ghost" id="doneFine">Optional: fine-tune your AI Caddie ›<br><span class="mut" style="font-weight:400">partial wedge distances, short-game preferences, layup strategy</span></button>
   </section>
 
   <section id="s-profile" hidden>
@@ -152,6 +162,7 @@ window.AICADDIE_ANALYTICS={account:'ai-caddie',course:'pocasset-v6a',label:'Poca
     <p class="mut" id="profSum"></p>
     <div class="hub">
       <button data-go="s-adv" class="fine"><span><b>Fine-tune your AI Caddie</b><small>Partial wedge distances, short-game preferences and layup strategy.</small></span><span class="chev">›</span></button>
+      <p class="werr" id="hCheck" hidden></p>
       <button data-go="s-me">About me <small id="hMe"></small></button>
       <button data-go="s-bag">Bag <small id="hBag"></small></button>
       <button data-go="s-dist">Distances <small id="hDist"></small></button>
@@ -220,7 +231,7 @@ function fresh(){return {id:null,name:'',abil:'',hcp:'',bag:[],dist:{},conf:{},c
 function cn(n){return /^\d{2}°$/.test(n)?n+' Wedge':n}
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 function fromProfile(p){var s=fresh();s.id=p.id;s.name=p.golfer&&p.golfer!=='me'?p.golfer:'';s.abil=p.ability||'';s.hcp=p.handicap!=null?String(p.handicap):'';
-  p.clubs.forEach(function(c){var n=cn(c.name);s.bag.push(n);var f=Array.isArray(c.full)?c.full[0]:c.full;if(Array.isArray(c.full))s.rng[n]=c.full[1]-c.full[0];if(f){s.dist[n]=f;if(!c.estimated)s.conf[n]=1}if(c.half||c.three_quarter||c.quarter)s.wedge[n]={half:c.half,tq:c.three_quarter,q:c.quarter};if(c.kind)s.kind[n]=c.kind;if(c.loft!=null)s.loft[n]=c.loft});
+  p.clubs.forEach(function(c){var n=cn(c.name);s.bag.push(n);var f=Array.isArray(c.full)?c.full[0]:c.full;if(Array.isArray(c.full))s.rng[n]=c.full[1]-c.full[0];if(f){s.dist[n]=f;if(!c.estimated)s.conf[n]=1}if(c.half||c.three_quarter||c.quarter||c.controlled)s.wedge[n]={half:c.half,tq:c.three_quarter,q:c.quarter,ctrl:c.controlled};if(c.kind)s.kind[n]=c.kind;if(c.loft!=null)s.loft[n]=c.loft});
   s.ct=p.distances_are==='carry'?'carry':p.distances_are==='total'?'total':'unsure';var pr=p.preferences||{};
   s.fav=(p.trusted_clubs||pr.favoured_clubs||[]).map(cn);s.avoid=(p.struggle_clubs||[]).map(cn);   // v6.2: "avoid unless necessary" (lay-ups) is a lower-confidence club, not a struggle answer
   s.miss=G.misses(p);if(!s.miss.length&&p.tendencies&&(p.tendencies.miss||[]).indexOf('notsure')>=0)s.miss=['notsure'];s.strat=p.strategy||'balanced';
@@ -234,7 +245,7 @@ var cur='s-welcome',hist=[];
 function show(id,noPush){if(!noPush&&cur!==id)hist.push(cur);document.querySelectorAll('section').forEach(function(s){s.hidden=s.id!==id});cur=id;
   var step=+($(id).dataset.step||0);$('dots').innerHTML=edit||!step?'':[1,2,3,4].map(function(i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('');
   $('back').style.visibility=id==='s-done'?'hidden':'visible';$('back').textContent='‹ '+(hist.length||!(id==='s-welcome'||id==='s-profile')?'Back':(CI.back||'Back'));$('skip').style.visibility=(id==='s-pref')&&!edit?'visible':'hidden';
-  if(id==='s-me')drawMe();if(id==='s-bag')drawBag();if(id==='s-dist')drawDist();if(id==='s-pref')drawPref();if(id==='s-adv')drawAdv();if(id==='s-profile')drawHub();if(id==='s-welcome')drawWelcome();
+  if(id!=='s-adv')bad={};if(id==='s-me')drawMe();if(id==='s-bag')drawBag();if(id==='s-dist')drawDist();if(id==='s-pref')drawPref();if(id==='s-adv')drawAdv();if(id==='s-profile')drawHub();if(id==='s-welcome')drawWelcome();
   if(step)saveDraft();window.scrollTo(0,0)}
 /* v6.3 navigation (sprint: no dead ends): every screen has a way out. Back returns to the previous screen of this page; with
    none (opened directly, e.g. Menu › Backup my caddie or Send feedback from a course), it returns to the page that opened it,
@@ -310,24 +321,58 @@ function drawPref(){clubChips('fav','fav','avoid');clubChips('avoid','avoid','fa
   $('band').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){st.band=b.dataset.v||null;drawPref();saveDraft()}});
   $('prefNext').textContent=edit?'Save playing style':'Save my caddie'}
 $('prefNext').onclick=function(){AN(edit?'profile-edit':'onboard-style');if(edit)save(true);else finish()};
-function finish(){try{localStorage.setItem('aic_maps_note_v1','1')}catch(e){}var r=save(false);if(r!=='ok'){AN('onboard-save-fail');$('doneSaved').hidden=true;$('doneFail').hidden=false}else{AN('onboard-done');$('doneSaved').hidden=false;$('doneFail').hidden=true;try{sessionStorage.removeItem(DRAFT)}catch(e){}
+function finish(){try{localStorage.setItem('aic_maps_note_v1','1')}catch(e){}var r=save(false);if(r!=='ok'){AN('onboard-save-fail');$('doneSaved').hidden=true;$('doneNext').hidden=true;$('doneFail').hidden=false}else{AN('onboard-done');$('doneSaved').hidden=false;$('doneFail').hidden=true;$('doneNext').hidden=false;$('doneExplore').classList.add('sec');try{sessionStorage.removeItem(DRAFT)}catch(e){}
     try{history.replaceState(null,'',location.pathname+location.search+'#profile-saved')}catch(e){}}   // pilot (23 Dec 2026): browser Back after setup opens My caddie, never a blank new setup
   var n=st.bag.filter(function(c){return !st.conf[c]}).length;$('doneTxt').textContent=(st.name?st.name+', ':'')+st.bag.length+' clubs, driver '+val('Driver')+' yd'+(n?' ('+n+' estimated: confirm or adjust them any time)':'')+'. The caddie now suggests clubs from your own numbers.';show('s-done')}
 function fmtW(v){return v==null?'':Array.isArray(v)?v[0]+'–'+v[1]:v}
 function drawAdv(){$('ct').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st.ct);b.onclick=function(){st.ct=b.dataset.v;drawAdv()}});$('layOver').value=st.layOver;
-  var w=st.bag.filter(function(c){return /Wedge|PW|9-Iron|8-Iron/.test(c)});
+  var w=st.bag.filter(function(c){return isWedge(c)||/^[89]-Iron$/.test(c)});
   $('chip').innerHTML=w.map(function(c){return '<button class="chip'+(st.chip===c?' on':'')+'" data-c="'+c+'">'+short(c)+'</button>'}).join('');
   $('chip').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){st.chip=st.chip===b.dataset.c?'':b.dataset.c;drawAdv()}});
   $('rchip').innerHTML=w.map(function(c){return '<button class="chip'+(st.rchip===c?' on':'')+'" data-c="'+c+'">'+short(c)+'</button>'}).join('');   // rc.6
   $('rchip').querySelectorAll('.chip').forEach(function(b){b.onclick=function(){st.rchip=st.rchip===b.dataset.c?'':b.dataset.c;drawAdv()}});
-  $('wedgeBox').innerHTML=st.bag.filter(function(c){return isWedge(c)||st.wedge[c]}).map(function(c){var wd=st.wedge[c]||{};return '<div class="wedge"><span style="min-width:90px">'+esc(short(c))+'</span><label>¾ <input inputmode="numeric" data-w="tq" data-c="'+esc(c)+'" value="'+fmtW(wd.tq)+'" placeholder="yd"></label><label>½ <input inputmode="numeric" data-w="half" data-c="'+esc(c)+'" value="'+fmtW(wd.half)+'" placeholder="yd"></label><label>¼ <input inputmode="numeric" data-w="q" data-c="'+esc(c)+'" value="'+fmtW(wd.q)+'" placeholder="yd"></label></div>'}).join('')||'<p class="mut">No wedges in your bag.</p>';
-  $('wedgeBox').querySelectorAll('input').forEach(function(i){i.onchange=function(){var c=i.dataset.c;st.wedge[c]=st.wedge[c]||{};var m=/^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(i.value),n=parseInt(i.value,10);st.wedge[c][i.dataset.w]=m&&+m[2]>+m[1]?[+m[1],+m[2]]:n>0?n:undefined}})}   // v6.3: a range (e.g. 15–25) stays a range
+  drawWedges()}
 $('layOver').oninput=function(){st.layOver=$('layOver').value};
-$('advSave').onclick=function(){AN('profile-advanced');save(true)};
+/* 25 Dec 2026 (BL-306): one whole number per swing (the iPhone number pad has no dash). Before, "40 to 50", "40—50" or "50-40" was
+   cut to its first number without a word. Now anything that is not one whole number is refused with a message, nothing is saved
+   until it is corrected, and each longer swing must go farther. A range saved earlier (a profile made before this rule) is kept
+   exactly, shown as it is, and used as before (its middle is the typical distance) until the golfer types a number over it. */
+var WK=[['q','¼'],['half','½'],['tq','¾'],['full','Full']],bad={};
+function fullV(c){var w=(st.rng||{})[c];return w?[val(c),val(c)+w]:val(c)}
+function stored(c,k){return k==='full'?fullV(c):(st.wedge[c]||{})[k]}
+function midV(v){return Array.isArray(v)?(v[0]+v[1])/2:v}
+function parseYd(t){t=String(t).trim();if(!t)return {v:null};if(!/^\d{1,3}$/.test(t)||+t<1)return {err:/\d\D+\d/.test(t)?'enter one number, not a range (for example '+Math.round(((t.match(/\d+/g)||[0,0]).slice(0,2).map(Number).reduce(function(a,b){return a+b}))/2)+').':'enter a whole number of yards.'};return +t>350?{err:'that is more than 350 yards.'}:{v:+t}}
+function rowIssue(c){var last=null,b=bad[c]||{};   // first problem in one club's row, shortest swing first
+  for(var i=0;i<WK.length;i++){var k=WK[i][0];if(b[k])return {k:k,text:WK[i][1]+': '+b[k].err}}
+  if(!st.wedge[c])return null;
+  var seq=[['q','¼'],['half','½'],['tq','¾'],['ctrl','controlled'],['full','Full']];
+  for(i=0;i<seq.length;i++){var v=stored(c,seq[i][0]);if(v==null)continue;if(last&&midV(v)<=midV(last.v))return {k:seq[i][0]==='ctrl'?'tq':seq[i][0],text:seq[i][1]+' ('+fmtW(v)+') should be longer than '+last.n+' ('+fmtW(last.v)+').'};last={v:v,n:seq[i][1]}}
+  return null}
+function estOf(c){var o=((st.extra&&st.extra.p||{}).clubs||[]).filter(function(x){return cn(x.name)===c})[0]||{},K={q:'quarter',half:'half',tq:'three_quarter'},   // which numbers are still estimates
+  e=WK.filter(function(k){return k[0]==='full'?!st.conf[c]:(o.estimated_swings||[]).indexOf(K[k[0]])>=0&&same(stored(c,k[0]),o[K[k[0]]])}).map(function(k){return k[1]});var f=e.indexOf('Full');if(f>=0)e.splice(f,1);return [e.length?'Still an estimate: '+e.join(', ')+'.':'',f>=0?'Full is still an estimate: confirm it under Distances.':''].filter(Boolean).join(' ')}
+function rowMsg(c){var e=rowIssue(c),r=Array.prototype.filter.call(document.querySelectorAll('#wedgeBox .wedge[data-row]'),function(x){return x.dataset.row===c})[0];if(!r)return;
+  r.querySelectorAll('input').forEach(function(i){var on=!!e&&(i.dataset.w===e.k||!!(bad[c]||{})[i.dataset.w]);i.classList.toggle('bad',on);i.setAttribute('aria-invalid',String(on))});
+  var w=st.wedge[c]||{},rg=WK.some(function(k){return Array.isArray(stored(c,k[0]))&&!(bad[c]||{})[k[0]]}),m=r.querySelector('.msg'),t=e?e.text:[rg?'Saved range kept. Type one number to replace it.':'',w.ctrl!=null?'Also saved: controlled swing '+fmtW(w.ctrl)+'.':'',estOf(c)].filter(Boolean).join(' ');
+  m.textContent=t;m.className='msg'+(e?' bad':'');m.hidden=!t}
+function readField(i){var c=i.dataset.c,k=i.dataset.w,s=stored(c,k),t=i.value.trim();bad[c]=bad[c]||{};delete bad[c][k];
+  if(s!=null&&t===String(fmtW(s)))return;                                   // unchanged (a saved range stays a range)
+  var r=parseYd(t);if(r.err){bad[c][k]={err:r.err,raw:i.value};return}
+  if(k==='full'){if(r.v==null){i.value=fmtW(s);return}st.dist[c]=r.v;st.conf[c]=1;delete st.rng[c];return}   // the full swing is never emptied here
+  st.wedge[c]=st.wedge[c]||{};if(r.v==null)delete st.wedge[c][k];else st.wedge[c][k]=r.v}
+function drawWedges(){var L=st.bag.filter(function(c){return isWedge(c)||st.wedge[c]});
+  $('wedgeBox').innerHTML=L.length?'<div class="wedge hd"><span>Club</span><span>Full</span><span>¾</span><span>½</span><span>¼</span></div>'+L.map(function(c){return '<div class="wedge" data-row="'+esc(c)+'"><span>'+esc(short(c))+'</span>'+['full','tq','half','q'].map(function(k){var b=(bad[c]||{})[k],v=stored(c,k);
+    return '<input inputmode="numeric" autocomplete="off" maxlength="9" data-w="'+k+'" data-c="'+esc(c)+'" value="'+esc(b?b.raw:fmtW(v))+'" aria-label="'+esc(short(c))+' '+{full:'full',tq:'three-quarter',half:'half',q:'quarter'}[k]+' swing, yards">'}).join('')+'<p class="msg" hidden></p></div>'}).join(''):'<p class="mut">No wedges in your bag.</p>';
+  $('wedgeBox').querySelectorAll('input').forEach(function(i){i.onfocus=function(){i.select()};i.onchange=function(){readField(i);rowMsg(i.dataset.c);$('advErr').hidden=true}});L.forEach(rowMsg)}
+$('advSave').onclick=function(){$('wedgeBox').querySelectorAll('input').forEach(readField);st.bag.forEach(rowMsg);   // also a field still being typed in
+  var f=$('wedgeBox').querySelector('input.bad'),l=$('layOver'),lb=!!(l.validity&&l.validity.badInput)||(st.layOver!==''&&!(+st.layOver>=50&&+st.layOver<=300&&/^\d+$/.test(st.layOver)));
+  if(f||lb){$('advErr').hidden=false;$('advErr').textContent=f?'Not saved yet. Please correct the marked distance ('+short(f.dataset.c)+').':'Not saved yet. The lay-up distance is one whole number from 50 to 300, or blank.';(f||l).focus();return}
+  $('advErr').hidden=true;AN('profile-advanced');save(true)};
 $('doneFine').onclick=function(){edit=true;show('s-adv')};   // rc.6: optional shortcut after onboarding (never a required step)
 function build(){var old=(st.extra&&st.extra.p)||{},oc={};(old.clubs||[]).forEach(function(c){oc[cn(c.name)]=c});
   var p=JSON.parse(JSON.stringify(old));p.schema=SCHEMA;p.id=st.id||undefined;p.golfer=st.name||'Golfer';p.ability=st.abil||undefined;var h=parseFloat(st.hcp);p.handicap=isFinite(h)?h:undefined;
-  p.status=old.status||'entered by the golfer on this device (v6 pilot)';p.distances_are=st.ct==='unsure'?(old.distances_are&&!/^(carry|total)$/.test(old.distances_are)?old.distances_are:old.distances_are==null&&old.clubs?undefined:'unknown'):st.ct;   // v6.3: an unanswered field stays unanswered on an editp.answers=2;
+  p.status=old.status||'entered by the golfer on this device (v6 pilot)';p.distances_are=st.ct==='unsure'?(old.distances_are&&!/^(carry|total)$/.test(old.distances_are)?old.distances_are:old.distances_are==null&&old.clubs?undefined:'unknown'):st.ct;   // v6.3: an unanswered field stays unanswered on an edit
+  p.answers=2;   // BL-305 (25 Dec 2026): this line was swallowed by the comment above in v6.3 (20 Dec), so trusted and struggle clubs, the favourite distance and the lay-up distance of golfers set up since then did not reach the advice
+  if((p.migrations=p.migrations||[]).indexOf('v6.2-repair')<0)p.migrations.push('v6.2-repair');   // distances saved here are the golfer's own: the old-profile repair must never fill or widen them afterwards
   p.clubs=st.bag.map(function(c){var src=oc[c]||oc[(st.ren||{})[c]],o=src?JSON.parse(JSON.stringify(src)):{};o.name=oc[c]?oc[c].name:c;o.full=(st.rng||{})[c]?[val(c),val(c)+st.rng[c]]:val(c);if(st.conf[c])delete o.estimated;else o.estimated=true;var w=st.wedge[c];
     if(w){var es=o.estimated_swings;if(es&&!same(w.tq,o.three_quarter))es=es.filter(function(k){return k!=='three_quarter'});if(es&&!same(w.half,o.half))es=es.filter(function(k){return k!=='half'});if(es&&!same(w.q,o.quarter))es=es.filter(function(k){return k!=='quarter'});if(es)o.estimated_swings=es;if(w.tq)o.three_quarter=w.tq;else delete o.three_quarter;if(w.half)o.half=w.half;else delete o.half;if(w.q)o.quarter=w.q;else delete o.quarter}
     if(st.kind[c])o.kind=st.kind[c];else delete o.kind;if(st.loft[c]!=null)o.loft=st.loft[c];else delete o.loft;if(!src&&!std(c))o.custom=true;if(c==='Driver')o.tee_only=true;return o});
@@ -335,6 +380,7 @@ function build(){var old=(st.extra&&st.extra.p)||{},oc={};(old.clubs||[]).forEac
   var bd=st.band?st.band.split('-').map(Number):null;p.approach_band=bd?{lo:bd[0],hi:bd[1]}:undefined;var lo=parseInt(st.layOver,10);p.layup_over_yd=lo>0?lo:undefined;
   var pr=p.preferences=p.preferences||{};   // v6.2: explicit preferences are kept (the pilot editor deleted them); the answers above stay in sync with them
   if(pr.favoured_clubs)pr.favoured_clubs=st.fav.slice();if(pr.approach_layup&&lo>0)pr.approach_layup.min_distance_yd=lo;
+  if(st.chip&&pr.short_game&&Array.isArray(pr.short_game.tight_lie_avoid))pr.short_game.tight_lie_avoid=pr.short_game.tight_lie_avoid.filter(function(n){return cn(n)!==st.chip});   // choosing a club for tight lies ends an earlier 'avoid from tight lies'
   if(st.chip||st.rchip){pr.short_game=Object.assign({below_yd:Math.min(90,Math.max(st.chip?val(st.chip):0,st.rchip?val(st.rchip):0)),tight_lie_avoid:[],prefer_partial_over_full:true},pr.short_game||{});   // rc.6: tight lie and rough are separate, both optional
     if(st.chip)pr.short_game.tight_lie_club=cn(pr.short_game.tight_lie_club||'')===st.chip?pr.short_game.tight_lie_club:st.chip;else delete pr.short_game.tight_lie_club;
     if(st.rchip)pr.short_game.rough_club=cn(pr.short_game.rough_club||'')===st.rchip?pr.short_game.rough_club:st.rchip;else delete pr.short_game.rough_club}else delete pr.short_game;
@@ -353,6 +399,7 @@ function drawHub(){var p=G.get();if(!p){show('s-welcome',true);return}
   $('profName').textContent=(p.golfer||'My')+(p.golfer?"'s caddie":' caddie');var n=p.clubs.filter(function(c){return c.estimated}).length;
   $('profSum').textContent=p.clubs.length+' clubs'+(n?' · '+n+' estimated':'')+' · saved on this device';
   var a=ABIL.filter(function(x){return x[0]===p.ability})[0];$('hMe').textContent=[a?a[1]:'',p.handicap!=null?'hcp '+p.handicap:''].filter(Boolean).join(' · ');
+  var bad=st.bag.map(function(c){var e=rowIssue(c);return e?short(c)+': '+e.text:''}).filter(Boolean);$('hCheck').hidden=!bad.length;$('hCheck').textContent=bad.length?'Please check your wedge distances. '+bad.join(' '):'';
   $('hBag').textContent=p.clubs.length+' clubs ›';$('hBagList').innerHTML='<b>Your bag · typical full swing</b>'+p.clubs.map(function(c){var n=cn(c.name),f=c.full;return '<span>'+esc(label(n))+'</span><span class="d'+(c.estimated?' e':'')+'">'+(Array.isArray(f)?f[0]+'–'+f[1]:f!=null?f:'—')+' yd'+(c.estimated?' est.':'')+'</span>'}).join('');$('hDist').textContent='Driver '+(st.dist.Driver||'—')+' yd';
   var m=G.misses(p);$('hPref').textContent=[{safe:'plays safe',aggressive:'aggressive'}[p.strategy]||'balanced',m.length?'misses '+m.join('/'):'',(p.trusted_clubs||[]).length?'trusts '+p.trusted_clubs.map(short).join(', '):''].filter(Boolean).join(' · ')}
 document.querySelectorAll('.hub button').forEach(function(b){b.onclick=function(){edit=true;show(b.dataset.go)}});
