@@ -32,7 +32,8 @@ const LIB=()=>{window.T8={
   put(D,mode){const P=__play,S=P.S,h=S.hd.data.hole,a=this.at(D);S.mode=mode||'sim';S.acc=mode==='live'?4:null;S.me=h.frame.toLonLat(a[0],a[1]);P.render();return this.state()},
   auto(D){const S=__play.S;S.viewManual=false;S.tf=null;S.autoView=null;return this.put(D)},
   par(){return +document.getElementById('par').textContent.replace(/\D/g,'')},len(){return __play.S.hd.data.hole.lineLen/0.9144}}};
-const tapAt=async(p,D)=>{const q=await p.evaluate(D=>{const S=__play.S,v=S.hd.data.views[S.view],a=T8.at(D),x=v.V.project(a[0],a[1]),bx=S.box||{x:0,y:0,w:v.width,h:v.height},r=document.getElementById('stage').getBoundingClientRect();return [r.left+(x[0]-bx.x)/bx.w*r.width,r.top+(x[1]-bx.y)/bx.h*r.height]},D);await p.mouse.click(q[0],q[1]);await W(60);return p.evaluate(()=>T8.state())};
+// rc.9 (BL-311): the picture moves to its new frame; aim once it stands still. Taps during a movement are checked in test_mc_rc9.
+const tapAt=async(p,D)=>{await p.waitForFunction(()=>!__play.still||__play.still(),null,{timeout:5000});const q=await p.evaluate(D=>{const S=__play.S,v=S.hd.data.views[S.view],a=T8.at(D),x=v.V.project(a[0],a[1]),bx=S.box||{x:0,y:0,w:v.width,h:v.height},r=document.getElementById('stage').getBoundingClientRect();return [r.left+(x[0]-bx.x)/bx.w*r.width,r.top+(x[1]-bx.y)/bx.h*r.height]},D);await p.mouse.click(q[0],q[1]);await W(60);return p.evaluate(()=>T8.state())};
 const btn=(p,c,k)=>`#wedgeBox input[data-c="${c}"][data-w="${k}"]`;
 async function views(){
  const plain=G('g_v',LONG.concat(fixClubs()));

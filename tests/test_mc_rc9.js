@@ -2,7 +2,7 @@
 // of a view change, also with the next picture arriving late, on all three courses. Emulated Chromium: not a physical phone, not Safari.
 //   MC_DIR=<build> [OUT_DIR=<screenshots>] node tests/test_mc_rc9.js
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const DIR=path.resolve(process.env.MC_DIR),OUT=process.env.OUT_DIR,PORT=+process.env.PORT||8899,ROOTP='/pocasset-caddie-v3/ai-caddie/',BASE='http://localhost:'+PORT+ROOTP;
+const DIR=path.resolve(process.env.MC_DIR),OUT=process.env.OUT_DIR,PORT=+process.env.PORT||8891,ROOTP='/pocasset-caddie-v3/ai-caddie/',BASE='http://localhost:'+PORT+ROOTP;
 const MIME={'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.js':'application/javascript','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]).slice(ROOTP.length-1);if(p.endsWith('/'))p+='index.html';const f=path.join(DIR,p);
   if(!f.startsWith(DIR)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream','cache-control':'no-cache'});fs.createReadStream(f).pipe(r)}).listen(PORT);
