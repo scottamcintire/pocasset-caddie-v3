@@ -1,0 +1,656 @@
+{
+ "schema": "ai-caddie-platform/green-slope-style@1",
+ "course": "pocasset",
+ "status": "EXPERIMENTAL - not surveyed",
+ "style": {
+  "id": "four-color-1.0.0",
+  "approved": "Owner, 25 Dec 2026 13:01 UTC, on Pocasset Hole 5 (DECISIONS_LOG.md, BL-311). Universal: never per green or per course.",
+  "breaks_pct": [
+   2.0,
+   4.0,
+   6.0
+  ],
+  "classes": [
+   {
+    "name": "Gentle",
+    "label": "under 2%",
+    "color": "#45b06a"
+   },
+   {
+    "name": "Moderate",
+    "label": "2–4%",
+    "color": "#ecb84c"
+   },
+   {
+    "name": "Steep",
+    "label": "4–6%",
+    "color": "#dd7a2c"
+   },
+   {
+    "name": "Severe",
+    "label": "6% and over",
+    "color": "#c23f36"
+   }
+  ]
+ },
+ "area_share_pct": [
+  27.6,
+  41.4,
+  18.8,
+  12.1
+ ],
+ "greens": [
+  {
+   "hole": 1,
+   "file": "h01.png",
+   "sha256": "54a61fdffdfb7ee4050fd0dbe7afeb31c66e49994d89d34acb0382e04eb30c94",
+   "replaces_sha256": "a79105ebded0c18dbf282ca8e3796e629176b0e9cbf8e6c38eda4afcdad7e525",
+   "width_px": 1029,
+   "height_px": 1461,
+   "arrows": 26,
+   "share_pct": [
+    24.0,
+    56.3,
+    18.2,
+    1.4
+   ],
+   "cells": [
+    339,
+    794,
+    257,
+    20
+   ],
+   "max_slope_pct": 9.8,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.833,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 2,
+   "file": "h02.png",
+   "sha256": "1f9a86a2d7a0366b73cad6cd93e0515bad497025d1dd00f3a3dd43049e665e55",
+   "replaces_sha256": "6963db318bcdb275a4fa07b988ce2f12662a7a1907344ee74f62b5084a323471",
+   "width_px": 1334,
+   "height_px": 1540,
+   "arrows": 22,
+   "share_pct": [
+    64.6,
+    33.2,
+    2.2,
+    0.0
+   ],
+   "cells": [
+    1342,
+    690,
+    45,
+    0
+   ],
+   "max_slope_pct": 5.0,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.881,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 3,
+   "file": "h03.png",
+   "sha256": "93c194dca543cdcc47b976dca871834d7b316a28e092545f882d881cf04762c5",
+   "replaces_sha256": "e80bd654c659bf6d16fc942e6350d6c6f99919bfef2b16c04ea787a501a36faf",
+   "width_px": 1163,
+   "height_px": 1514,
+   "arrows": 26,
+   "share_pct": [
+    0.8,
+    15.6,
+    52.4,
+    31.2
+   ],
+   "cells": [
+    13,
+    254,
+    856,
+    510
+   ],
+   "max_slope_pct": 12.6,
+   "colour_agree_pct": 99.66,
+   "min_slope_changed": 3.8,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 4,
+   "file": "h04.png",
+   "sha256": "40bc2d8cd38ec3957a7fab8b731a633db795f9f3b3c37a0fa44dd989b49b8f4a",
+   "replaces_sha256": "baa1ac4d3495e96152b9fc66b70534bf25368781e64bcc1fa74f231c8d3e803a",
+   "width_px": 1322,
+   "height_px": 1316,
+   "arrows": 17,
+   "share_pct": [
+    80.8,
+    15.6,
+    3.0,
+    0.6
+   ],
+   "cells": [
+    1275,
+    246,
+    47,
+    10
+   ],
+   "max_slope_pct": 7.3,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.804,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 5,
+   "file": "h05.png",
+   "sha256": "e9c49dc64b676134798d2e0a22b311cba434d38e1a7b56542c0457003a6b8c22",
+   "replaces_sha256": "f705b689244d2c6f0ac01e29968a09eff88e1f8acbd859753fd4f13a68c9ad9c",
+   "width_px": 1300,
+   "height_px": 1577,
+   "arrows": 35,
+   "share_pct": [
+    16.7,
+    57.2,
+    15.5,
+    10.5
+   ],
+   "cells": [
+    336,
+    1150,
+    312,
+    211
+   ],
+   "max_slope_pct": 10.6,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.883,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 6,
+   "file": "h06.png",
+   "sha256": "aaa461c97a252d4761c68a95a996f4111b2fe6a1a1ca7a49b301df2ecf09812a",
+   "replaces_sha256": "97b1079722ae5548222b121470b5d8ce5d0a2a17e06587a6ad92037d5ec3d23b",
+   "width_px": 1264,
+   "height_px": 1563,
+   "arrows": 28,
+   "share_pct": [
+    25.1,
+    72.0,
+    3.0,
+    0.0
+   ],
+   "cells": [
+    414,
+    1188,
+    49,
+    0
+   ],
+   "max_slope_pct": 6.0,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.857,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 7,
+   "file": "h07.png",
+   "sha256": "3686f0e5f2acd9a94e6b6e61c04c8ce6c41067a67d51d61cc5ec8b759b3480f7",
+   "replaces_sha256": "54dff9d3581a3f2f9afb3b8321caddcfbac050c8e861ade420c8a7cb16949e25",
+   "width_px": 1052,
+   "height_px": 1543,
+   "arrows": 20,
+   "share_pct": [
+    48.3,
+    41.1,
+    6.5,
+    4.1
+   ],
+   "cells": [
+    681,
+    579,
+    92,
+    58
+   ],
+   "max_slope_pct": 9.0,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.859,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 8,
+   "file": "h08.png",
+   "sha256": "1ebcef9e3c1074f1306679ddac8d6a409001a287b7ecde13c76c54a4e848ad71",
+   "replaces_sha256": "73338b8795b88117e593c84782da85f0b53b773861c8ca2acf442c272f8048f2",
+   "width_px": 1089,
+   "height_px": 1542,
+   "arrows": 26,
+   "share_pct": [
+    25.9,
+    51.2,
+    6.9,
+    16.1
+   ],
+   "cells": [
+    453,
+    896,
+    120,
+    282
+   ],
+   "max_slope_pct": 16.3,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.801,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 9,
+   "file": "h09.png",
+   "sha256": "63bce391901fd4b0c3a93e8e99802f4b9df463744facaeb80c773aa73b39dea6",
+   "replaces_sha256": "04783e4256700d7ff0a64c711c3aab1c9f0153a5f1ce5c0875d0a0fb9619a896",
+   "width_px": 1070,
+   "height_px": 1646,
+   "arrows": 26,
+   "share_pct": [
+    39.0,
+    31.4,
+    21.7,
+    8.0
+   ],
+   "cells": [
+    666,
+    536,
+    371,
+    136
+   ],
+   "max_slope_pct": 9.0,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.865,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 10,
+   "file": "h10.png",
+   "sha256": "582cd6be459f2b49d96cd7450e2c838488a4c29fb199611a282c3b97b4e0a7e5",
+   "replaces_sha256": "c52771ba48ff18bfd8da666acc20ab7a246ac4e31815f47d0da1d09dfaca831f",
+   "width_px": 1305,
+   "height_px": 1334,
+   "arrows": 24,
+   "share_pct": [
+    7.4,
+    49.4,
+    31.4,
+    11.8
+   ],
+   "cells": [
+    118,
+    788,
+    501,
+    189
+   ],
+   "max_slope_pct": 11.0,
+   "colour_agree_pct": 99.91,
+   "min_slope_changed": 3.754,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 11,
+   "file": "h11.png",
+   "sha256": "f81596fc6c88879a83971075c6ccc8958522c0f74704c4fe95c9e204372d4f64",
+   "replaces_sha256": "cf29a070b5ff1e6499b5d6ae74132dbc0c266fab1d1e4c7b8f22445348cbdb2e",
+   "width_px": 1395,
+   "height_px": 1511,
+   "arrows": 27,
+   "share_pct": [
+    20.8,
+    27.7,
+    28.9,
+    22.6
+   ],
+   "cells": [
+    372,
+    496,
+    516,
+    404
+   ],
+   "max_slope_pct": 10.2,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.889,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 12,
+   "file": "h12.png",
+   "sha256": "179a5a86d1c81930f9ac9ed38c792ae596b4a900036ac225d854a33da78e5ea4",
+   "replaces_sha256": "e3804941ca5224cca3e6117b4a89e2b79b09469995ddb6bb2fd1aaff27c7473b",
+   "width_px": 1247,
+   "height_px": 1570,
+   "arrows": 28,
+   "share_pct": [
+    36.8,
+    54.9,
+    7.9,
+    0.4
+   ],
+   "cells": [
+    668,
+    998,
+    143,
+    8
+   ],
+   "max_slope_pct": 7.1,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.857,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 13,
+   "file": "h13.png",
+   "sha256": "422750796cb9acb92c70696ecdfe46409dde31a8aef4e866e1b27cea64a795c4",
+   "replaces_sha256": "40e858100f73bf96fb28b3634c6b038d10f2fdb99d5cb01ab3f963ebf497eb86",
+   "width_px": 1265,
+   "height_px": 1321,
+   "arrows": 21,
+   "share_pct": [
+    18.8,
+    34.6,
+    36.1,
+    10.5
+   ],
+   "cells": [
+    295,
+    542,
+    566,
+    164
+   ],
+   "max_slope_pct": 10.8,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.848,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 14,
+   "file": "h14.png",
+   "sha256": "cd9402335225350aaac92ad3b4618af42787d0b8e1d1188174656ac049ef9fa3",
+   "replaces_sha256": "8dc151ebec6e56c1510654a6371601ae0e8b4b8836788023f179e3a7337e009b",
+   "width_px": 1194,
+   "height_px": 1322,
+   "arrows": 24,
+   "share_pct": [
+    7.1,
+    42.3,
+    40.9,
+    9.7
+   ],
+   "cells": [
+    102,
+    608,
+    589,
+    140
+   ],
+   "max_slope_pct": 8.2,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.869,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 15,
+   "file": "h15.png",
+   "sha256": "c64f8435ed3558963091c7054831af53a3c1beb5574023e85f4d73cccc14008a",
+   "replaces_sha256": "89a081c252517b0cf98ae0a3b466d58d82f0b0cfed3ef250a327ecab9d8ee139",
+   "width_px": 1274,
+   "height_px": 2137,
+   "arrows": 43,
+   "share_pct": [
+    14.6,
+    37.4,
+    20.0,
+    28.0
+   ],
+   "cells": [
+    367,
+    939,
+    502,
+    704
+   ],
+   "max_slope_pct": 18.1,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.863,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 16,
+   "file": "h16.png",
+   "sha256": "e8b683e678ed1c275ef987a0fbb39bfd61cd7015d2259c35720ab2351a69df79",
+   "replaces_sha256": "76db2f07d950b67fc2f71f4c7a35dbc84ae7770ec85851ad3642e4e7d1515673",
+   "width_px": 1352,
+   "height_px": 1390,
+   "arrows": 29,
+   "share_pct": [
+    31.7,
+    34.5,
+    10.8,
+    23.1
+   ],
+   "cells": [
+    567,
+    617,
+    193,
+    414
+   ],
+   "max_slope_pct": 10.6,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.882,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 17,
+   "file": "h17.png",
+   "sha256": "bb92332c681d5198afdab86bbac96727912e9e96e5f6673e2f46eaae49ab3a08",
+   "replaces_sha256": "318f4f3ee4e496caf8bac7a6d4e736f25500230616cc12bd2b5714e1c68b10fb",
+   "width_px": 957,
+   "height_px": 1564,
+   "arrows": 22,
+   "share_pct": [
+    27.9,
+    34.1,
+    21.6,
+    16.4
+   ],
+   "cells": [
+    382,
+    466,
+    295,
+    225
+   ],
+   "max_slope_pct": 18.3,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.86,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  },
+  {
+   "hole": 18,
+   "file": "h18.png",
+   "sha256": "1002369fe04f60f021362fcf8ff3ba3058ec8965d961f29d5b743878b251187c",
+   "replaces_sha256": "6bde5ee1e8686a9ed0f21ed06d5a843c83ef27400e7d5cd5d7ac9dba0a4f2d13",
+   "width_px": 1591,
+   "height_px": 1703,
+   "arrows": 38,
+   "share_pct": [
+    12.4,
+    53.3,
+    19.5,
+    14.7
+   ],
+   "cells": [
+    286,
+    1228,
+    450,
+    338
+   ],
+   "max_slope_pct": 9.8,
+   "colour_agree_pct": 100.0,
+   "min_slope_changed": 3.813,
+   "checks": {
+    "refined_c_identical": true,
+    "arrows_equal": true,
+    "no_arrow_below_1pct": true,
+    "no_dots": true,
+    "same_slope_field": true,
+    "same_outline": true,
+    "unchanged_below": true,
+    "colours_match_slope": true
+   }
+  }
+ ]
+}

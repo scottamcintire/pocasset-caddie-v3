@@ -7,6 +7,6 @@
    "prefix": "talon_beta_v1:", "profile_course": "talon", "analytics": "aic-talon", "start": "auto", "data_version": "v0.4.0",
    "tee_positions": ["multicourse/tee_positions/talon_h08.json"]},
   {"id": "pocasset", "name": "Pocasset Golf Club", "short": "Pocasset", "club": "Pocasset Golf Club", "folder": "pocasset", "family": "v3-pocasset-v6", "featured": true,
-   "prefix": "pocasset_v6a:", "profile_course": "pocasset", "analytics": "aic-pocasset", "start": "auto", "data_version": "v6.0.0-pilot.2"}
+   "prefix": "pocasset_v6a:", "profile_course": "pocasset", "analytics": "aic-pocasset", "start": "auto", "green_style": "multicourse/green_styles/pocasset", "data_version": "v6.0.0-pilot.2"}
  ]
 }
