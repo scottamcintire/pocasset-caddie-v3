@@ -1,0 +1,30 @@
+{
+ "gate": "ai-caddie-personalization-v1",
+ "passed": true,
+ "digest": "b5faa737e270d50b8a6498f5f112890f16b4071b2dab7002ffd10558cdc75764",
+ "platform_commit": "eaa8d1b863c8add1caca4a6341c5ae52284d66b0",
+ "at": "2026-12-26T15:38:32+00:00",
+ "results": [
+  "== modules   PASS",
+  "== recommendations   PASS 33/33 passed",
+  "== profiles   PASS 43/43 passed",
+  "== test_mc_journey   PASS 94/94 passed",
+  "== test_mc_pilot2   PASS 94/94 passed",
+  "== test_mc_offline   PASS 11/11 passed",
+  "== test_mc_rc6   PASS 45/45 passed",
+  "== test_mc_corrections   PASS 43/43 passed",
+  "== test_mc_pilot3   PASS 36/36 passed",
+  "== test_h8_bunker   PASS 13/13 passed",
+  "== test_mc_advice   PASS 21/21 passed",
+  "== test_mc_rc5   PASS 84/84 passed",
+  "== test_mc_rc9   PASS 18/18 passed",
+  "== test_mc_rc10   PASS 19/19 passed",
+  "== test_mc_rc8   PASS 99/99 passed",
+  "== test_multicourse   PASS 63/63 passed",
+  "== test_mc_pilot   PASS 44/44 passed",
+  "== test_v63_phaseb   PASS 39/39 passed",
+  "== test_landing_area   PASS 51/51 passed",
+  "== test_mc_rc11   PASS 26/26 passed",
+  "== asset_protection   PASS 277/277"
+ ]
+}
